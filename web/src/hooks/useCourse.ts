@@ -1,0 +1,36 @@
+"use client";
+
+// 코스 화면의 상태(시간·권역·테마·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
+import { useMemo, useState } from "react";
+import { loadCoastPlaces, popularTags, type CoastArea } from "@/lib/coast";
+import { buildCourse, type Duration } from "@/lib/course";
+
+export function useCourse() {
+  const places = useMemo(() => loadCoastPlaces(), []);
+  const [duration, setDuration] = useState<Duration>("하루");
+  const [area, setArea] = useState<CoastArea>("동부");
+  const [tag, setTag] = useState<string | null>(null);
+  const [variant, setVariant] = useState(0);
+
+  const course = useMemo(() => buildCourse(places, { duration, area, tag, variant }), [places, duration, area, tag, variant]);
+  // 테마 칩은 구경할 곳의 태그만 씁니다. (맛집 태그 "카페"·"시장"은 코스의 테마가 아니라서)
+  const tags = useMemo(() => popularTags(places.filter((p) => p.kind !== "맛집")), [places]);
+
+  // 조건을 바꾸면 첫 번째 코스부터 다시 보여 줍니다.
+  const change = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setVariant(0);
+  };
+
+  return {
+    duration,
+    area,
+    tag,
+    tags,
+    course,
+    setDuration: change(setDuration),
+    setArea: change(setArea),
+    toggleTag: (t: string) => change(setTag)(tag === t ? null : t),
+    reshuffle: () => setVariant((v) => v + 1),
+  };
+}

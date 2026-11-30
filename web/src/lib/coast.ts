@@ -1,0 +1,58 @@
+// 해안 명소·포구 데이터와 거르는 순수 함수.
+// 1일차 브랜치에는 서버가 없어서 임시 데이터(coast-sample.json)를 읽습니다.
+// 서버가 생기면 loadCoastPlaces 한 곳만 lib/api.ts 호출로 바꾸면 화면은 그대로 둘 수 있습니다.
+import samples from "./coast-sample.json";
+
+export const COAST_KINDS = ["해변", "해안 명소", "포구", "맛집"] as const;
+export type CoastKind = (typeof COAST_KINDS)[number];
+
+// 비짓제주와 같은 네 권역으로 나눕니다.
+export const COAST_AREAS = ["제주시", "동부", "서귀포시", "서부"] as const;
+export type CoastArea = (typeof COAST_AREAS)[number];
+
+export type CoastPlace = {
+  id: number;
+  title: string;
+  kind: CoastKind;
+  area: CoastArea;
+  address: string;
+  lat: number;
+  lng: number;
+  one_liner: string;
+  tags: string[];
+};
+
+/** 고른 조건. null 이면 "전체" 입니다. */
+export type CoastFilter = { area: CoastArea | null; tag: string | null };
+
+export function loadCoastPlaces(): CoastPlace[] {
+  return samples as CoastPlace[];
+}
+
+/** 권역과 해시태그 두 조건을 모두 만족하는 곳만 남깁니다. */
+export function filterCoast(places: CoastPlace[], filter: CoastFilter): CoastPlace[] {
+  return places.filter(
+    (p) => (filter.area === null || p.area === filter.area) && (filter.tag === null || p.tags.includes(filter.tag)),
+  );
+}
+
+/** 종류별로 나눕니다. 화면은 이 순서(해변 → 해안 명소 → 포구 → 맛집)대로 섹션을 그립니다. */
+export function groupByKind(places: CoastPlace[]): Record<CoastKind, CoastPlace[]> {
+  const groups: Record<CoastKind, CoastPlace[]> = { 해변: [], "해안 명소": [], 포구: [], 맛집: [] };
+  for (const p of places) groups[p.kind].push(p);
+  return groups;
+}
+
+/** 권역 탭에 붙일 개수. */
+export function countByArea(places: CoastPlace[]): Record<CoastArea, number> {
+  const counts: Record<CoastArea, number> = { 제주시: 0, 동부: 0, 서귀포시: 0, 서부: 0 };
+  for (const p of places) counts[p.area] += 1;
+  return counts;
+}
+
+/** 해시태그 줄. 많이 쓰인 태그가 앞에 오고, 같으면 가나다순입니다. */
+export function popularTags(places: CoastPlace[]): string[] {
+  const counts = new Map<string, number>();
+  for (const p of places) for (const t of p.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).map(([t]) => t);
+}
