@@ -22,12 +22,12 @@ export const GUIDE_TEXT = {
 
 // 메인(해안·포구) 화면 문구
 export const COAST_TEXT = {
-  menu: "해안·포구",
+  menu: "바다 둘러보기",
   eyebrow: "바당길 따라 걷는 제주",
   // 제주어(제주 방언): 바당 = 바다, 가젠 = 가려고, 마씸 = 요(높임). 아래 titleMeaning 으로 표준어 뜻을 함께 보여 줍니다.
   title: "오늘은 어느 바당 가젠 마씸?",
   titleMeaning: "제주어로 “오늘은 어느 바다로 갈까요?”",
-  subtitle: "해변, 해안 명소, 포구와 바닷가 맛집을 한곳에서 찾아보세요.",
+  subtitle: "제주의 바다를 발견하고, 나만의 바당길을 만들어 보세요",
   searchLabel: "해안·포구 검색",
   searchPlaceholder: "함덕, 노을, 포구처럼 검색해 보세요",
   searchButton: "검색하기",
@@ -54,7 +54,7 @@ export const COAST_TEXT = {
 
 // 장소 상세 화면(/coast/[id]) 문구
 export const PLACE_TEXT = {
-  back: "해안·포구로 돌아가기",
+  back: "바다 둘러보기로 돌아가기",
   basicHeading: "기본 정보",
   travelHeading: "여행할 때 알아 두세요",
   mapHeading: "지도",
@@ -75,9 +75,9 @@ export const PLACE_TEXT = {
 
 // 코스 짜기 화면(/coast/course) 문구
 export const COURSE_TEXT = {
-  menu: "코스 짜기",
-  eyebrow: "바다 따라 제주 한 바퀴",
-  title: "해안 코스 짜기",
+  menu: "나만의 코스 만들기",
+  eyebrow: "바당길 따라 걷는 제주",
+  title: "나만의 해안 코스 만들기",
   subtitle: "시간과 권역, 함께 가는 사람을 고르면 해안 명소, 포구, 맛집을 섬을 도는 순서로 이어 드려요.",
   companionLabel: "누구와 가요? (골라도 되고 안 골라도 돼요)",
   // 동행을 골랐을 때 코스 위에 보여 주는 안내. lib/course.ts 의 COMPANION_PREFS 와 뜻이 맞아야 합니다.
