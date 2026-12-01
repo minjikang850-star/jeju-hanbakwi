@@ -158,8 +158,6 @@ export function CoastMain() {
       ) : (
         COAST_KINDS.map((kind) => <KindSection key={kind} kind={kind} places={f.groups[kind]} />)
       )}
-
-      <p className="text-xs text-muted">{COAST_TEXT.notice}</p>
     </div>
   );
 }

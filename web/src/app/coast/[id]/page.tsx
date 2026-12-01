@@ -143,8 +143,6 @@ export default function PlaceDetailPage() {
           </section>
         </aside>
       </div>
-
-      <p className="text-xs text-muted">{COAST_TEXT.notice}</p>
     </article>
   );
 }

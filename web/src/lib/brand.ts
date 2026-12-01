@@ -49,7 +49,6 @@ export const COAST_TEXT = {
   loading: "바다 정보를 불러오는 중이에요...",
   error: "해안 정보를 불러오지 못했어요.",
   errorHint: "서버가 꺼져 있거나 인터넷 연결이 끊겼을 수 있어요.",
-  notice: "학습용 임시 데이터입니다. 운영 시간·입장 가능 여부는 방문 전에 꼭 확인하세요.",
 } as const;
 
 // 장소 상세 화면(/coast/[id]) 문구
