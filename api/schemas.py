@@ -31,3 +31,25 @@ class Meta(BaseModel):
     themes: list[str]
     areas: list[str]
     categories: list[str]
+
+
+class CoastPlace(BaseModel):
+    """해안·포구 한 곳. 사진이 없으면 image_* 가 null 이고 화면이 대체 그림을 그립니다."""
+
+    id: int
+    title: str
+    kind: str          # 해변 · 해안 명소 · 포구 · 맛집
+    area: str          # 제주시 · 동부 · 서귀포시 · 서부
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    one_liner: str = ""
+    tags: list[str] = []
+    image_url: str | None = None
+    image_credit: str | None = None       # 사진 출처 표시 (저작자 · 라이선스)
+    image_source_url: str | None = None   # 사진 원본 설명 쪽 주소
+
+
+class CoastList(BaseModel):
+    items: list[CoastPlace]
+    total: int

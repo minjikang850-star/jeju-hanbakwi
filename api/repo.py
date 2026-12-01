@@ -6,6 +6,8 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
+  list_coast(area, kind, tag) → 해안·포구 목록 (조건이 None 이면 거르지 않음)
+  get_coast_place(place_id) → 해안·포구 한 곳 또는 None
 """
 
 from functools import lru_cache
@@ -37,6 +39,25 @@ class SupabaseRepo:
 
     def get_spot(self, spot_id: int):
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    # ---------- 해안·포구 (내 주제) ----------
+    # 화면에 꼭 필요한 칸만 고릅니다. (source·updated_at 은 관리용이라 내보내지 않음)
+    COAST_COLUMNS = "id,title,kind,area,address,lat,lng,one_liner,tags,image_url,image_credit,image_source_url"
+
+    def list_coast(self, area=None, kind=None, tag=None):
+        """해안·포구를 id 순서로 돌려줍니다. 50곳이 안 되어 쪽을 나누지 않습니다."""
+        query = self.db.table("coast_places").select(self.COAST_COLUMNS)
+        if area:
+            query = query.eq("area", area)
+        if kind:
+            query = query.eq("kind", kind)
+        if tag:
+            query = query.contains("tags", [tag])   # tags 배열에 이 태그가 들어 있는 곳
+        return query.order("id").execute().data
+
+    def get_coast_place(self, place_id: int):
+        result = self.db.table("coast_places").select(self.COAST_COLUMNS).eq("id", place_id).limit(1).execute()
         return result.data[0] if result.data else None
 
 

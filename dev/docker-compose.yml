@@ -14,12 +14,15 @@ services:
     environment:
       POSTGRES_PASSWORD: postgres
     ports:
-      - "54329:5432"
+      # 54329 는 Windows(Hyper-V)가 예약하는 범위(54328~)에 들 때가 있어 55432 로 엽니다. (서버는 54321 을 씀)
+      - "55432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./00_supabase_stub.sql:/docker-entrypoint-initdb.d/00_supabase_stub.sql:ro
       - ../supabase/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
       - ../supabase/migrations/002_image_credit.sql:/docker-entrypoint-initdb.d/02_image_credit.sql:ro
+      - ../supabase/migrations/003_coast_places.sql:/docker-entrypoint-initdb.d/03_coast_places.sql:ro
+      - ../supabase/seed_coast.sql:/docker-entrypoint-initdb.d/04_seed_coast.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

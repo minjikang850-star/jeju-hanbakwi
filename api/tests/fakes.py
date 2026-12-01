@@ -38,9 +38,39 @@ SPOTS = [
 ]
 
 
+def make_coast(place_id: int, title: str, kind: str, area: str, tags: list[str], image: bool = False) -> dict:
+    """필드는 schemas.CoastPlace 와 같습니다."""
+    return {
+        "id": place_id,
+        "title": title,
+        "kind": kind,
+        "area": area,
+        "address": f"제주 {title}",
+        "lat": 33.4,
+        "lng": 126.5,
+        "one_liner": f"{title} 한 줄 소개입니다.",
+        "tags": tags,
+        "image_url": f"https://example.com/{place_id}.jpg" if image else None,
+        "image_credit": "찍은 사람 · CC0" if image else None,
+        "image_source_url": f"https://example.com/{place_id}" if image else None,
+    }
+
+
+# 테스트 안에 직접 적은 해안·포구 6곳
+COAST = [
+    make_coast(1, "함덕해수욕장", "해변", "동부", ["해수욕", "산책"], image=True),
+    make_coast(2, "협재해수욕장", "해변", "서부", ["해수욕", "노을"]),
+    make_coast(3, "성산일출봉", "해안 명소", "동부", ["일출", "지질"], image=True),
+    make_coast(4, "한림항", "포구", "서부", ["노을"]),
+    make_coast(5, "서귀포항 · 새연교", "포구", "서귀포시", ["산책", "야경"]),
+    make_coast(6, "동문재래시장", "맛집", "제주시", ["시장"]),
+]
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.coast = [dict(place) for place in COAST]
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -48,3 +78,12 @@ class FakeRepo:
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
+
+    def list_coast(self, area=None, kind=None, tag=None):
+        return [
+            p for p in self.coast
+            if (area is None or p["area"] == area) and (kind is None or p["kind"] == kind) and (tag is None or tag in p["tags"])
+        ]
+
+    def get_coast_place(self, place_id):
+        return next((p for p in self.coast if p["id"] == place_id), None)

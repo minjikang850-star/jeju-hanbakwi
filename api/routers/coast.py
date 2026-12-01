@@ -1,0 +1,40 @@
+"""해안·포구 주소 (내 주제 "바다 따라 제주 한 바퀴"): 선택지, 목록(거르기), 한 곳. 누구나 볼 수 있습니다."""
+
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from constants import COAST_AREAS, COAST_KINDS
+from repo import get_repo
+from schemas import CoastList, CoastPlace
+
+router = APIRouter(prefix="/coast", tags=["해안·포구"])
+
+# 정해진 값만 받습니다. 그 밖의 값은 FastAPI 가 422 로 돌려보냅니다.
+# (constants.py 의 목록과 같아야 해서 테스트에서 둘을 비교합니다)
+CoastArea = Literal["제주시", "동부", "서귀포시", "서부"]
+CoastKind = Literal["해변", "해안 명소", "포구", "맛집"]
+
+
+@router.get("/meta")
+def coast_meta():
+    return {"kinds": COAST_KINDS, "areas": COAST_AREAS}
+
+
+@router.get("", response_model=CoastList)
+def list_coast(
+    area: CoastArea | None = None,
+    kind: CoastKind | None = None,
+    tag: str | None = Query(default=None, min_length=1, max_length=20),
+    repo=Depends(get_repo),
+):
+    items = repo.list_coast(area=area, kind=kind, tag=tag)
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/{place_id}", response_model=CoastPlace)
+def get_coast_place(place_id: int, repo=Depends(get_repo)):
+    place = repo.get_coast_place(place_id)
+    if place is None:
+        raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.")
+    return place
