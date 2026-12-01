@@ -85,7 +85,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 |---|---|
 | `003_coast_places.sql`·`seed_coast.sql` 을 로컬 Docker DB 에 실행, 두 번 실행해도 32곳 유지 | ✅ |
 | 실제 서버(localhost:8000)에서 `/coast/meta`, `/coast`, `/coast?area=&kind=&tag=`, `/coast/{id}`, 404, 422 | ✅ 거른 결과가 웹 임시 데이터 거르기 결과와 같음 |
-| 진짜 Supabase 프로젝트에 003·seed 실행 | ⏳ 아직 로컬 DB 만 씀 |
+| 진짜 Supabase 프로젝트에 003·seed 실행 | ✅ 아래 "Supabase + Vercel 배포" |
 | 웹 `/coast` 화면이 서버에서 받아 오기 | ✅ 아래 "웹 해안 화면을 서버에 연결" |
 
 ### my-jeju — 더미 데이터 15곳 추가 (2026-12-01)
@@ -111,6 +111,22 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 로컬 웹 → 로컬 서버 → Docker DB: `/coast` 47곳, 권역 개수 같음 | ✅ 브라우저에서 `localhost:8000/coast` 호출 확인 |
 | 서버를 못 부를 때 오류 안내 + "다시 시도" → 누르면 코스가 다시 나옴 | ✅ 브라우저에서 요청을 일부러 실패시켜 확인 |
 | 탐색·상세(`/explore`, `/spots`) | ⏳ step-2 그대로 임시 데이터 (강사 step-3 에서 서버 연결) |
+
+### my-jeju — Supabase + Vercel 배포 (2026-12-01)
+
+웹 `jeju-hanbakwi-web` → 서버 `jeju-hanbakwi-api`(서울 icn1) → Supabase(서울). `my-jeju` 코드를 Vercel CLI 로 프로덕션 배포했습니다.
+
+| 항목 | 확인 |
+|---|---|
+| Supabase 에 001·002·003 + `seed_step2.sql`(12건) + `seed_coast.sql`(47곳) 실행 | ✅ 로컬 서버를 Supabase 에 붙여 `/coast` 47 · 포구 10 · 서부+노을 8 · `/spots` 12 (Docker DB 와 같음) |
+| 배포 서버 `/health`, `/coast`, `/coast?kind=`, `/coast?area=&tag=`, `/coast/47`, `/coast/999`(404), `/spots` | ✅ |
+| CORS: 웹 주소만 허용, 다른 주소는 허용 헤더 없음 | ✅ |
+| 배포 웹 `/coast` 가 배포 서버에서 47곳, 권역 개수 같음, 사진 9장 모두 로드 | ✅ 브라우저 |
+| 배포 웹 `/coast/course` 서부 + 연인과 → 6곳 코스와 안내 문구 | ✅ 브라우저 |
+| 두 프로젝트 Root Directory(`api`, `web`) 설정 | ✅ 설정만. GitHub 푸시로 다시 빌드되는지는 ⏳ (프로덕션 브랜치가 `main` 이라 `my-jeju` 푸시는 미리보기 배포) |
+| 환경변수 값 앞에 BOM 이 붙어 `Invalid URL` | ✅ 다시 넣고 고침 → deploy.md "자주 막히는 곳" |
+| 구글 로그인(공개 키 `NEXT_PUBLIC_SUPABASE_*`) | ⏳ 이번 단계 화면에 로그인이 없어 넣지 않음 |
+| 휴대폰 폭에서 배포 화면 | ⏳ 로컬에서만 확인 (같은 코드) |
 
 (아직 받지 않음 — 로그인·활용 신청은 사람이 해야 함):
 
