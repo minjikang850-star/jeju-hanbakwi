@@ -31,3 +31,11 @@ export const COURSE_TEXT = {
   empty: "이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.",
   notice: "학습용 임시 데이터로 만든 예시 일정입니다. 차로 가는 시간은 직선거리로 어림한 값이에요. 영업시간·물때는 방문 전에 꼭 확인하세요.",
 } as const;
+
+// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+export const NAV_ITEMS = [
+  { href: "/", label: "홈", icon: "home" },
+  { href: "/explore", label: "탐색", icon: "compass" },
+  { href: "/coast", label: COAST_TEXT.menu, icon: "waves" },
+  { href: "/coast/course", label: COURSE_TEXT.menu, icon: "route" },
+] as const;

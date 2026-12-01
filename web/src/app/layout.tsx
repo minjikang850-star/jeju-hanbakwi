@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Link from "next/link";
-import { BRAND, COAST_TEXT, COURSE_TEXT } from "@/lib/brand";
+import { Header } from "@/components/Header";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -21,22 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased">
-        <header className="border-b border-line bg-surface">
-          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4" aria-label="주 메뉴">
-            <Link href="/" className="text-lg font-extrabold text-primary">
-              {BRAND.name}
-            </Link>
-            <div className="flex gap-1">
-              <Link href="/coast" className="rounded-pill px-3 py-1.5 text-sm font-semibold hover:bg-sand">
-                {COAST_TEXT.menu}
-              </Link>
-              <Link href="/coast/course" className="rounded-pill px-3 py-1.5 text-sm font-semibold hover:bg-sand">
-                {COURSE_TEXT.menu}
-              </Link>
-            </div>
-          </nav>
-        </header>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
+        <Header />
+        {/* 아래 pb-24 는 좁은 화면에서 하단 탭에 내용이 가리지 않게 하는 여백 */}
+        <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
       </body>
     </html>
   );
