@@ -1,13 +1,15 @@
 """해안·포구 주소 (내 주제 "바다 따라 제주 한 바퀴"): 선택지, 목록(거르기), 도로 경로, 한 곳. 누구나 볼 수 있습니다."""
 
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import COAST_AREAS, COAST_KINDS
 from repo import get_repo
-from schemas import CoastList, CoastPlace, CoastRoute
+from schemas import CoastList, CoastPlace, CoastRoute, SunTimes
 from services.road_route import PlaceNotFound, RouteUnavailable, coast_route
+from services.sun_times import SunUnavailable, sun_times, today_kst
 
 router = APIRouter(prefix="/coast", tags=["해안·포구"])
 
@@ -33,7 +35,16 @@ def list_coast(
     return {"items": items, "total": len(items)}
 
 
-# /{place_id} 보다 먼저 적어야 "route" 를 장소 번호로 읽지 않습니다.
+# /{place_id} 보다 먼저 적어야 "sun"·"route" 를 장소 번호로 읽지 않습니다.
+@router.get("/sun", response_model=SunTimes)
+def get_sun_times(day: date | None = Query(default=None, alias="date")):
+    try:
+        return sun_times(day or today_kst())
+    except SunUnavailable as error:
+        raise HTTPException(status_code=503, detail="일출·일몰 시각을 지금 가져올 수 없습니다.") from error
+
+
+
 @router.get("/route", response_model=CoastRoute)
 def get_coast_route(
     # 숫자 2~10개를 쉼표로. 모양이 틀리면 FastAPI 가 422 로 돌려보냅니다.

@@ -55,6 +55,15 @@ class CoastList(BaseModel):
     total: int
 
 
+class SunTimes(BaseModel):
+    date: str           # "2026-12-01"
+    location: str       # "제주" (한국천문연구원 지역 이름)
+    sunrise: str        # "07:24"
+    sunset: str         # "17:25"
+    source: str
+    source_url: str
+
+
 class RouteLeg(BaseModel):
     from_id: int
     to_id: int

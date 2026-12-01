@@ -29,6 +29,9 @@ class Settings:
     # 예: ^https://jeju-hanbakwi-[a-z0-9-]+-내계정\.vercel\.app$  (내 계정 주소만 맞도록 끝을 계정 이름으로 고정)
     allowed_origin_regex = _env("ALLOWED_ORIGIN_REGEX")
 
+    # 한국천문연구원 출몰시각(공공데이터포털) 인증키 — 비밀 값. Decoding 인증키를 넣습니다.
+    kasi_api_key = _env("KASI_API_KEY")
+
     # 도로 경로(길찾기) 서버. 비밀 값이 아니라서 기본값을 둡니다. (공개 시험 서버 — 학습용)
     osrm_url = _env("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
 
