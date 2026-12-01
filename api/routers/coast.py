@@ -1,4 +1,4 @@
-"""해안·포구 주소 (내 주제 "바다 따라 제주 한 바퀴"): 선택지, 목록(거르기), 한 곳. 누구나 볼 수 있습니다."""
+"""해안·포구 주소 (내 주제 "바다 따라 제주 한 바퀴"): 선택지, 목록(거르기), 도로 경로, 한 곳. 누구나 볼 수 있습니다."""
 
 from typing import Literal
 
@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import COAST_AREAS, COAST_KINDS
 from repo import get_repo
-from schemas import CoastList, CoastPlace
+from schemas import CoastList, CoastPlace, CoastRoute
+from services.road_route import PlaceNotFound, RouteUnavailable, coast_route
 
 router = APIRouter(prefix="/coast", tags=["해안·포구"])
 
@@ -30,6 +31,21 @@ def list_coast(
 ):
     items = repo.list_coast(area=area, kind=kind, tag=tag)
     return {"items": items, "total": len(items)}
+
+
+# /{place_id} 보다 먼저 적어야 "route" 를 장소 번호로 읽지 않습니다.
+@router.get("/route", response_model=CoastRoute)
+def get_coast_route(
+    # 숫자 2~10개를 쉼표로. 모양이 틀리면 FastAPI 가 422 로 돌려보냅니다.
+    ids: str = Query(pattern=r"^\d+(,\d+){1,9}$", examples=["12,9,41"]),
+    repo=Depends(get_repo),
+):
+    try:
+        return coast_route(repo, [int(i) for i in ids.split(",")])
+    except PlaceNotFound as error:
+        raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.") from error
+    except RouteUnavailable as error:
+        raise HTTPException(status_code=503, detail="도로 경로를 지금 가져올 수 없습니다.") from error
 
 
 @router.get("/{place_id}", response_model=CoastPlace)

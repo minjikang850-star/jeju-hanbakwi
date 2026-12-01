@@ -8,6 +8,7 @@
   get_spot(spot_id) → 한 곳 또는 None
   list_coast(area, kind, tag) → 해안·포구 목록 (조건이 None 이면 거르지 않음)
   get_coast_place(place_id) → 해안·포구 한 곳 또는 None
+  get_coast_places(ids) → 그 번호들의 해안·포구 (순서는 상관없음, 없는 번호는 빠짐)
 """
 
 from functools import lru_cache
@@ -59,6 +60,9 @@ class SupabaseRepo:
     def get_coast_place(self, place_id: int):
         result = self.db.table("coast_places").select(self.COAST_COLUMNS).eq("id", place_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    def get_coast_places(self, ids: list[int]):
+        return self.db.table("coast_places").select(self.COAST_COLUMNS).in_("id", ids).execute().data
 
 
 def get_repo() -> SupabaseRepo:

@@ -87,3 +87,6 @@ class FakeRepo:
 
     def get_coast_place(self, place_id):
         return next((p for p in self.coast if p["id"] == place_id), None)
+
+    def get_coast_places(self, ids):
+        return [p for p in self.coast if p["id"] in ids]
