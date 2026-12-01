@@ -2,11 +2,12 @@
 
 // 코스 화면의 상태(시간·권역·테마·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
 import { useMemo, useState } from "react";
-import { loadCoastPlaces, popularTags, type CoastArea } from "@/lib/coast";
+import { popularTags, type CoastArea } from "@/lib/coast";
 import { buildCourse, type Companion, type Duration } from "@/lib/course";
+import { useCoastPlaces } from "./useCoastPlaces";
 
 export function useCourse() {
-  const places = useMemo(() => loadCoastPlaces(), []);
+  const { places, status, retry } = useCoastPlaces();
   const [duration, setDuration] = useState<Duration>("하루");
   const [area, setArea] = useState<CoastArea>("동부");
   const [tag, setTag] = useState<string | null>(null);
@@ -27,6 +28,8 @@ export function useCourse() {
   };
 
   return {
+    status,
+    retry,
     duration,
     area,
     tag,

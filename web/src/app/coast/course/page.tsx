@@ -3,11 +3,12 @@
 // "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
 import { RefreshCw } from "lucide-react";
 import { CourseTimeline } from "@/components/CourseTimeline";
+import { ErrorBox, Loading } from "@/components/States";
 import { chip } from "@/components/ui";
 import { useCourse } from "@/hooks/useCourse";
 import { COAST_AREAS } from "@/lib/coast";
 import { COMPANIONS, DURATIONS } from "@/lib/course";
-import { COURSE_TEXT } from "@/lib/brand";
+import { COAST_TEXT, COURSE_TEXT } from "@/lib/brand";
 
 export default function CoursePage() {
   const c = useCourse();
@@ -62,7 +63,11 @@ export default function CoursePage() {
 
         {/* 결과 */}
         <section aria-label="코스" aria-live="polite" className="space-y-4">
-          {stops.length === 0 ? (
+          {c.status === "loading" ? (
+            <Loading text={COAST_TEXT.loading} />
+          ) : c.status === "error" ? (
+            <ErrorBox title={COAST_TEXT.error} hint={COAST_TEXT.errorHint} onRetry={c.retry} />
+          ) : stops.length === 0 ? (
             <div className="rounded-card border border-dashed border-line bg-surface px-6 py-12 text-center font-bold">{COURSE_TEXT.empty}</div>
           ) : (
             <>

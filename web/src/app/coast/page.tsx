@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { Route, Waves } from "lucide-react";
 import { CoastCard } from "@/components/CoastCard";
+import { ErrorBox, Loading } from "@/components/States";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
 import { COAST_AREAS, COAST_KINDS, type CoastKind, type CoastPlace } from "@/lib/coast";
@@ -68,7 +69,11 @@ export default function CoastPage() {
         </p>
       </section>
 
-      {f.total === 0 ? (
+      {f.status === "loading" ? (
+        <Loading text={COAST_TEXT.loading} />
+      ) : f.status === "error" ? (
+        <ErrorBox title={COAST_TEXT.error} hint={COAST_TEXT.errorHint} onRetry={f.retry} />
+      ) : f.total === 0 ? (
         <EmptyState onReset={f.reset} />
       ) : (
         COAST_KINDS.map((kind) => <KindSection key={kind} kind={kind} places={f.groups[kind]} />)

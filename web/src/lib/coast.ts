@@ -1,6 +1,6 @@
-// 해안 명소·포구 데이터와 거르는 순수 함수.
-// 1일차 브랜치에는 서버가 없어서 임시 데이터(coast-sample.json)를 읽습니다.
-// 서버가 생기면 loadCoastPlaces 한 곳만 lib/api.ts 호출로 바꾸면 화면은 그대로 둘 수 있습니다.
+// 해안 명소·포구 데이터 모양과 거르는 순수 함수.
+// 화면은 서버(GET /coast)에서 받습니다 → lib/api.ts 의 fetchCoastPlaces.
+// coast-sample.json 은 DB 시드(supabase/seed_coast.sql)의 원본이라 남겨 두고, 테스트에서 값을 검사합니다.
 import samples from "./coast-sample.json";
 
 export const COAST_KINDS = ["해변", "해안 명소", "포구", "맛집"] as const;
@@ -30,8 +30,33 @@ export type CoastImage = { src: string; author: string; license: string; page: s
 /** 고른 조건. null 이면 "전체" 입니다. */
 export type CoastFilter = { area: CoastArea | null; tag: string | null };
 
+/** 시드 원본 JSON. 화면에서는 쓰지 않고 테스트에서만 읽습니다. */
 export function loadCoastPlaces(): CoastPlace[] {
   return samples as CoastPlace[];
+}
+
+/** 서버가 돌려주는 한 곳의 모양 (docs/api.md 의 CoastPlace). 사진은 세 칸으로 나뉘어 옵니다. */
+export type ApiCoastPlace = Omit<CoastPlace, "image"> & {
+  image_url: string | null;
+  image_credit: string | null; // "지은이 · 라이선스"
+  image_source_url: string | null;
+};
+
+/** 서버 모양 → 화면 모양. 사진 출처 "지은이 · 라이선스" 를 다시 둘로 나눕니다. */
+export function fromApiCoast(p: ApiCoastPlace): CoastPlace {
+  const { image_url, image_credit, image_source_url, ...rest } = p;
+  if (!image_url) return rest;
+  const credit = image_credit ?? "";
+  const cut = credit.lastIndexOf(" · ");
+  return {
+    ...rest,
+    image: {
+      src: image_url,
+      author: cut < 0 ? credit : credit.slice(0, cut),
+      license: cut < 0 ? "" : credit.slice(cut + 3),
+      page: image_source_url ?? "",
+    },
+  };
 }
 
 /** 권역과 해시태그 두 조건을 모두 만족하는 곳만 남깁니다. */

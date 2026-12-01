@@ -18,7 +18,8 @@
 ## 1. DB — Supabase
 
 1. 새 프로젝트를 만듭니다. **지역은 Northeast Asia (Seoul)** 을 고릅니다.
-2. SQL Editor 에서 [`supabase/migrations/`](../supabase/migrations) 의 파일을 **번호 순서대로** 붙여 넣고 실행합니다 (001 → 002).
+2. SQL Editor 에서 [`supabase/migrations/`](../supabase/migrations) 의 파일을 **번호 순서대로** 붙여 넣고 실행합니다 (001 → 002 → 003).
+   해안·포구(내 주제) 데이터는 이어서 [`supabase/seed_coast.sql`](../supabase/seed_coast.sql) 을 실행하면 47곳이 들어갑니다.
 3. Project Settings 의 API 화면에서 세 값을 적어 둡니다.
 
 | 값 | 어디에 쓰나 | 공개해도 되나 |

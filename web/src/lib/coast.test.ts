@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COAST_AREAS, COAST_KINDS, countByArea, filterCoast, groupByKind, loadCoastPlaces, popularTags, type CoastPlace } from "./coast";
+import { COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupByKind, loadCoastPlaces, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
 
 const place = (id: number, kind: CoastPlace["kind"], area: CoastPlace["area"], tags: string[]): CoastPlace => ({
   id, title: `곳${id}`, kind, area, address: "", lat: 33.4, lng: 126.5, one_liner: "", tags,
@@ -34,6 +34,27 @@ describe("groupByKind · countByArea · popularTags", () => {
   });
   it("많이 쓰인 태그가 앞에 온다", () => {
     expect(popularTags(places)[0]).toBe("노을");
+  });
+});
+
+describe("fromApiCoast (서버 모양 → 화면 모양)", () => {
+  it("사진이 없으면 image 칸이 없다", () => {
+    const p = fromApiCoast({ ...place(1, "포구", "서부", []), image_url: null, image_credit: null, image_source_url: null });
+    expect(p).not.toHaveProperty("image");
+    expect(p).not.toHaveProperty("image_url");
+  });
+
+  it("시드가 넣은 모양을 되돌리면 원본 JSON 과 같다 (seed_coast.sql 은 출처를 '지은이 · 라이선스' 로 합침)", () => {
+    for (const original of loadCoastPlaces()) {
+      const { image, ...rest } = original;
+      const api: ApiCoastPlace = {
+        ...rest,
+        image_url: image?.src ?? null,
+        image_credit: image ? `${image.author} · ${image.license}` : null,
+        image_source_url: image?.page ?? null,
+      };
+      expect(fromApiCoast(api)).toEqual(original);
+    }
   });
 });
 
