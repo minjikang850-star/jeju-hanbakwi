@@ -17,7 +17,7 @@ export function CoastHero({ hero, draft, onDraft, onSearch }: Props) {
   const image = hero?.image;
 
   return (
-    <section className="relative -mx-4 -mt-6 flex min-h-[380px] flex-col justify-end overflow-hidden bg-linear-to-br from-secondary to-ink px-5 pb-8 pt-16 text-white md:mx-0 md:mt-0 md:min-h-[440px] md:rounded-card md:px-12 md:pb-12">
+    <section className="relative -mx-4 -mt-6 flex min-h-[380px] flex-col justify-end overflow-hidden bg-linear-to-br from-primary to-ink px-5 pb-8 pt-16 text-white md:mx-0 md:mt-0 md:min-h-[440px] md:rounded-card md:px-12 md:pb-12">
       {image && (
         <Image src={image.src} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
       )}

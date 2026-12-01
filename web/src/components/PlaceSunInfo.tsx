@@ -17,10 +17,10 @@ export function PlaceSunInfo({ spots, times, status }: Props) {
           const Icon = spot === "일출" ? Sunrise : Sunset;
           const time = spot === "일출" ? times?.sunrise : times?.sunset;
           return (
-            <li key={spot} className="flex items-center gap-3 rounded-card bg-primary/10 px-4 py-3">
-              <Icon size={28} className="shrink-0 text-primary-dark" aria-hidden="true" />
+            <li key={spot} className="flex items-center gap-3 rounded-card bg-jejustone/15 px-4 py-3">
+              <Icon size={28} className="shrink-0 text-secondary" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold text-primary-dark">{PLACE_TEXT.sunHeading[spot]}</p>
+                <p className="text-xs font-bold text-secondary">{PLACE_TEXT.sunHeading[spot]}</p>
                 <p className="text-sm text-ink">
                   {PLACE_TEXT.sunTimeLabel[spot]}{" "}
                   <strong className="text-xl font-extrabold">{status === "ready" && time ? time : "--:--"}</strong>

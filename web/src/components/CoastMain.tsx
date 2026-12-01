@@ -17,16 +17,16 @@ import { COAST_TEXT } from "@/lib/brand";
 
 // 색은 globals.css 토큰만 씁니다. (옅은 바탕 = 토큰 색에 투명도)
 const KIND_ICON: Record<CoastKind, { Icon: LucideIcon; tone: string }> = {
-  해변: { Icon: Waves, tone: "bg-secondary/10 text-secondary" },
-  "해안 명소": { Icon: Mountain, tone: "bg-primary/10 text-primary-dark" },
-  포구: { Icon: Anchor, tone: "bg-ink/10 text-ink" },
-  맛집: { Icon: Utensils, tone: "bg-primary/10 text-primary" },
+  해변: { Icon: Waves, tone: "bg-seaglass/30 text-primary" },
+  "해안 명소": { Icon: Mountain, tone: "bg-jejustone/15 text-secondary" },
+  포구: { Icon: Anchor, tone: "bg-primary/10 text-primary-dark" },
+  맛집: { Icon: Utensils, tone: "bg-ink/10 text-ink" },
 };
 
 const THEME_TONE = {
-  primary: "bg-primary/10 text-primary-dark",
-  secondary: "bg-secondary/10 text-secondary",
-  ink: "bg-ink/5 text-ink",
+  primary: "bg-jejustone/15 text-secondary", // 노을: 따뜻한 jeju stone
+  secondary: "bg-seaglass/25 text-primary-dark", // 해수욕: sea glass
+  ink: "bg-ink/5 text-ink", // 일출: forest green
 } as const;
 
 const kindId = (kind: CoastKind) => `kind-${COAST_KINDS.indexOf(kind)}`;

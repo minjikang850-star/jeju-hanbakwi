@@ -12,7 +12,7 @@ type Props = {
   onSelect: (index: number) => void;
 };
 
-// 식사는 주황, 구경은 바다 틸로 구분합니다. (지도 핀 색과 같음)
+// 구경은 deep ocean(primary), 식사는 jeju stone(secondary) 으로 구분합니다. (지도 핀 색과 같음)
 const isMeal = (label: string) => label === "점심" || label === "저녁";
 
 export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
@@ -28,7 +28,7 @@ export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
               <span className="text-sm font-bold">{s.time}</span>
               <span
                 className={`mt-1 flex size-7 items-center justify-center rounded-pill text-xs font-extrabold text-white ${
-                  selected ? "bg-ink" : meal ? "bg-primary" : "bg-secondary"
+                  selected ? "bg-ink" : meal ? "bg-secondary" : "bg-primary"
                 }`}
                 aria-hidden="true"
               >
@@ -49,7 +49,7 @@ export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <span className={`rounded-pill px-2.5 py-0.5 text-xs font-bold text-white ${meal ? "bg-primary" : "bg-secondary"}`}>
+                  <span className={`rounded-pill px-2.5 py-0.5 text-xs font-bold text-white ${meal ? "bg-secondary" : "bg-primary"}`}>
                     {s.label}
                   </span>
                   <span className="text-xs text-muted">{s.minutes}분 머무르기</span>

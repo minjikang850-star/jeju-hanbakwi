@@ -113,7 +113,7 @@ export default function CoursePage() {
                 <CourseMapView stops={stops} legs={legs} roadPath={c.roadPath} active={c.active} onSelect={c.select} />
               </div>
               {/* 거리·시간이 무엇을 기준으로 했는지 늘 밝힙니다. */}
-              <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-primary-dark" : "text-muted"}`} aria-live="polite">
+              <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-secondary" : "text-muted"}`} aria-live="polite">
                 {COURSE_TEXT.roadNote[c.roadStatus]}
               </p>
               <CourseTimeline stops={stops} legs={legs} road={road} active={c.active} onSelect={selectFromList} />

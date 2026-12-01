@@ -12,7 +12,7 @@ export function PlaceGuideNotes({ place }: { place: CoastPlace }) {
   return (
     <div className="space-y-2">
       {guide.cautions.map((c) => (
-        <p key={c} className="flex gap-1.5 rounded-md bg-primary/10 px-2.5 py-2 text-xs font-medium text-primary-dark">
+        <p key={c} className="flex gap-1.5 rounded-md bg-jejustone/15 px-2.5 py-2 text-xs font-medium text-secondary">
           <Eye size={14} className="mt-px shrink-0" aria-hidden="true" />
           {GUIDE_TEXT.cautions[c]}
         </p>

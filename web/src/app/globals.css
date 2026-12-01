@@ -5,13 +5,16 @@
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
 */
 @theme {
-  --color-primary: #f26b1d; /* 감귤 오렌지: 주요 버튼, 선택된 칩 */
-  --color-primary-dark: #d4560f; /* 버튼 눌림·호버 */
-  --color-secondary: #0f766e; /* 바다 틸: 태그, 링크 */
-  --color-ink: #1f2430; /* 본문 글자 */
-  --color-muted: #6b7280; /* 보조 글자 */
-  --color-line: #e7e2da; /* 테두리 */
-  --color-sand: #faf7f2; /* 페이지 바탕 */
+  /* 바당올레 색: deep ocean · sea glass · sand beige · warm ivory · jeju stone · forest green */
+  --color-primary: #164b55; /* deep ocean: 주요 버튼, 선택된 칩, 구경할 곳 핀, 코스 선 */
+  --color-primary-dark: #0f3a42; /* 더 깊은 바다: 버튼 눌림·호버, 옅은 바탕 위 강조 글자 */
+  --color-secondary: #9a6342; /* jeju stone 을 한 단계 진하게: 링크·태그 글자, 식사 핀 (흰 바탕 글자 대비 4.5:1 이상) */
+  --color-jejustone: #b77b55; /* jeju stone: 일출·일몰, 주의 같은 따뜻한 강조 바탕 */
+  --color-seaglass: #83bfc0; /* sea glass: 해변·바다 느낌의 옅은 강조 */
+  --color-ink: #34433c; /* forest green: 본문 글자, 어두운 바탕 */
+  --color-muted: #63706a; /* 보조 글자 (forest green 쪽 회색, 대비 4.5:1 이상) */
+  --color-line: #e8e3d7; /* sand beige: 테두리 */
+  --color-sand: #f7f5ef; /* warm ivory: 페이지 바탕 */
   --color-surface: #ffffff; /* 카드 바탕 */
 
   --radius-card: 16px;
@@ -29,7 +32,7 @@ body {
 
 /* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
 :focus-visible {
-  outline: 3px solid var(--color-secondary);
+  outline: 3px solid var(--color-seaglass);
   outline-offset: 2px;
 }
 
@@ -50,7 +53,7 @@ body {
   height: 30px;
   border-radius: 999px;
   border: 3px solid #fff;
-  background: var(--color-secondary); /* 구경할 곳 */
+  background: var(--color-primary); /* 구경할 곳 */
   color: #fff;
   font-weight: 800;
   font-size: 13px;
@@ -58,14 +61,14 @@ body {
   transition: transform 0.15s;
 }
 .course-pin.is-meal {
-  background: var(--color-primary); /* 식사 */
+  background: var(--color-secondary); /* 식사 */
 }
 .course-pin.is-active {
   background: var(--color-ink);
   transform: scale(1.25);
 }
 .course-line {
-  stroke: var(--color-secondary);
+  stroke: var(--color-primary);
 }
 .course-leg {
   display: inline-block;

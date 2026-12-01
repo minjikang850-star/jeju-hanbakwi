@@ -12,10 +12,10 @@ import { PlaceGuideNotes } from "./PlaceGuideNotes";
 
 // 색은 globals.css 토큰(primary·secondary·ink)만 씁니다.
 const LOOK: Record<CoastKind, { Icon: typeof Waves; bg: string }> = {
-  해변: { Icon: Waves, bg: "bg-linear-to-br from-secondary to-secondary/50" },
-  "해안 명소": { Icon: Mountain, bg: "bg-linear-to-br from-primary to-primary/50" },
-  포구: { Icon: Anchor, bg: "bg-linear-to-br from-ink to-secondary/80" },
-  맛집: { Icon: Utensils, bg: "bg-linear-to-br from-primary-dark to-ink/70" },
+  해변: { Icon: Waves, bg: "bg-linear-to-br from-primary to-seaglass" },
+  "해안 명소": { Icon: Mountain, bg: "bg-linear-to-br from-jejustone to-ink/70" },
+  포구: { Icon: Anchor, bg: "bg-linear-to-br from-ink to-primary" },
+  맛집: { Icon: Utensils, bg: "bg-linear-to-br from-secondary to-jejustone/70" },
 };
 
 export function CoastCard({ place, wide = false }: { place: CoastPlace; wide?: boolean }) {
@@ -41,7 +41,7 @@ export function CoastCard({ place, wide = false }: { place: CoastPlace; wide?: b
         {/* 일출·일몰 명소 표시 (해시태그 #일출 · #노을) */}
         <span className="absolute right-3 top-3 flex flex-col items-end gap-1">
           {sunSpots(place).map((s) => (
-            <span key={s} className="inline-flex items-center gap-1 rounded-md bg-surface/95 px-2 py-0.5 text-xs font-bold text-primary-dark shadow-sm">
+            <span key={s} className="inline-flex items-center gap-1 rounded-md bg-surface/95 px-2 py-0.5 text-xs font-bold text-secondary shadow-sm">
               {s === "일출" ? <Sunrise size={13} aria-hidden="true" /> : <Sunset size={13} aria-hidden="true" />}
               {PLACE_TEXT.sunHeading[s]}
             </span>

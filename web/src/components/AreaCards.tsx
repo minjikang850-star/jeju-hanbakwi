@@ -21,7 +21,7 @@ export function AreaCards({ covers, counts, selected, onToggle }: Props) {
               type="button"
               onClick={() => onToggle(area)}
               aria-pressed={active}
-              className={`relative block aspect-[4/3] w-full overflow-hidden rounded-card bg-linear-to-br from-secondary to-ink text-left text-white transition ${
+              className={`relative block aspect-[4/3] w-full overflow-hidden rounded-card bg-linear-to-br from-primary to-ink text-left text-white transition ${
                 active ? "ring-4 ring-primary ring-offset-2" : "hover:opacity-95"
               }`}
             >

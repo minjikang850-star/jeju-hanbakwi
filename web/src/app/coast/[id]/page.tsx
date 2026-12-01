@@ -42,7 +42,7 @@ export default function PlaceDetailPage() {
       {back}
 
       {/* 사진과 이름 */}
-      <header className="relative -mx-4 overflow-hidden bg-linear-to-br from-secondary to-ink text-white md:mx-0 md:rounded-card">
+      <header className="relative -mx-4 overflow-hidden bg-linear-to-br from-primary to-ink text-white md:mx-0 md:rounded-card">
         <div className="relative aspect-[16/9] max-h-[420px] w-full md:aspect-[21/9]">
           {image && <Image src={image.src} alt={p.title} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />}
           <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/20 to-transparent" aria-hidden="true" />
@@ -51,7 +51,7 @@ export default function PlaceDetailPage() {
               <span className="rounded-md bg-primary px-2 py-0.5">{p.kind}</span>
               <span className="rounded-md bg-white/20 px-2 py-0.5">{p.area}</span>
               {d.spots.map((s) => (
-                <span key={s} className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-primary-dark">
+                <span key={s} className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-secondary">
                   {s === "일출" ? <Sunrise size={13} aria-hidden="true" /> : <Sunset size={13} aria-hidden="true" />}
                   {PLACE_TEXT.sunHeading[s]}
                 </span>
@@ -128,7 +128,7 @@ export default function PlaceDetailPage() {
               {d.nearby.map((n, i) => (
                 <li key={n.place.id}>
                   <Link href={`/coast/${n.place.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-sand">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-white">{i + 1}</span>
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{n.place.title}</span>
                       <span className="text-xs text-muted">{n.place.kind}</span>

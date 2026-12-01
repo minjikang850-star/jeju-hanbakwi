@@ -21,11 +21,11 @@ export function SunToday({ onPick }: { onPick: (tag: string) => void }) {
             key={spot}
             type="button"
             onClick={() => onPick(tag)}
-            className="flex items-center gap-3 rounded-card bg-primary/10 px-3 py-3 text-left hover:bg-primary/15 md:px-4"
+            className="flex items-center gap-3 rounded-card bg-jejustone/15 px-3 py-3 text-left hover:bg-jejustone/25 md:px-4"
           >
-            <Icon size={28} className="shrink-0 text-primary-dark" aria-hidden="true" />
+            <Icon size={28} className="shrink-0 text-secondary" aria-hidden="true" />
             <span>
-              <span className="block text-xs font-bold text-primary-dark">
+              <span className="block text-xs font-bold text-secondary">
                 {PLACE_TEXT.sunTimeLabel[spot]} · {PLACE_TEXT.sunHeading[spot]} 보기
               </span>
               <span className="text-xl font-extrabold text-ink">{status === "ready" && time ? time : "--:--"}</span>

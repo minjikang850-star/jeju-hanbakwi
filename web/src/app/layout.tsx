@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#F26B1D" };
+export const viewport: Viewport = { themeColor: "#164B55" }; // deep ocean (globals.css 의 primary 와 같게)
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
