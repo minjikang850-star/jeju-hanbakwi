@@ -3,7 +3,7 @@
 // 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 2개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Route, Waves, type LucideIcon } from "lucide-react";
+import { Footprints, Route, Waves, type LucideIcon } from "lucide-react";
 import { BRAND, NAV_ITEMS } from "@/lib/brand";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
@@ -32,8 +32,9 @@ export function Header() {
       <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-ink">
+            {/* 로고: 바당길(올레)을 걷는 발자국. (물결 아이콘은 "해안·포구" 메뉴에서 씀) */}
             <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
-              <Waves size={18} aria-hidden="true" />
+              <Footprints size={18} aria-hidden="true" />
             </span>
             {BRAND.name}
           </Link>
