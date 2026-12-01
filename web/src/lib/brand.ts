@@ -23,10 +23,10 @@ export const GUIDE_TEXT = {
 // 메인(해안·포구) 화면 문구
 export const COAST_TEXT = {
   menu: "해안·포구",
-  eyebrow: "바다 따라 제주 한 바퀴",
+  eyebrow: "바당길 따라 걷는 제주",
   // 제주어(제주 방언): 바당 = 바다, 가젠 = 가려고, 마씸 = 요(높임). 아래 titleMeaning 으로 표준어 뜻을 함께 보여 줍니다.
   title: "오늘은 어느 바당 가젠 마씸?",
-  titleMeaning: "제주어로 “오늘은 어느 바다로 가려고요?”",
+  titleMeaning: "제주어로 “오늘은 어느 바다로 갈까요?”",
   subtitle: "해변, 해안 명소, 포구와 바닷가 맛집을 한곳에서 찾아보세요.",
   searchLabel: "해안·포구 검색",
   searchPlaceholder: "함덕, 노을, 포구처럼 검색해 보세요",
