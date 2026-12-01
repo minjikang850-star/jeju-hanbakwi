@@ -17,12 +17,20 @@ from routers import coast, spots, system
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
+# 개발 중에는 localhost 의 어떤 포트든 허용 (Flutter 웹은 실행할 때마다 포트가 바뀝니다)
+LOCAL_ORIGINS = r"http://(localhost|127\.0\.0\.1)(:\d+)?"
+
+
+def origin_regex(extra: str) -> str:
+    """localhost 허용 규칙에 .env 의 ALLOWED_ORIGIN_REGEX(배포 미리보기 주소 등)를 더합니다."""
+    return f"(?:{LOCAL_ORIGINS})|(?:{extra})" if extra else LOCAL_ORIGINS
+
+
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    # 개발 중에는 localhost 의 어떤 포트든 허용 (Flutter 웹은 실행할 때마다 포트가 바뀝니다)
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origin_regex=origin_regex(settings.allowed_origin_regex),
     allow_methods=["*"],
     allow_headers=["*"],
 )

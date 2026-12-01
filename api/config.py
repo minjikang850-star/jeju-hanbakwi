@@ -25,6 +25,10 @@ class Settings:
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
+    # 배포할 때마다 바뀌는 화면 주소(Vercel 미리보기·배포별 주소)를 허용하는 정규식. 비우면 쓰지 않습니다.
+    # 예: ^https://jeju-hanbakwi-[a-z0-9-]+-내계정\.vercel\.app$  (내 계정 주소만 맞도록 끝을 계정 이름으로 고정)
+    allowed_origin_regex = _env("ALLOWED_ORIGIN_REGEX")
+
     # 도로 경로(길찾기) 서버. 비밀 값이 아니라서 기본값을 둡니다. (공개 시험 서버 — 학습용)
     osrm_url = _env("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
 
