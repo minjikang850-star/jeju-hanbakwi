@@ -65,3 +65,21 @@
 | `S065.jpg` | 성산일출축제 | Sukkim1996 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Sunrise_with_Seongsan_Ilchulbong.jpg) |
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
+
+## 해안·포구 카드 사진 (my-jeju 브랜치)
+
+`web/src/lib/coast-sample.json` 의 `image` 칸. 이 화면에는 **저작권 걱정 없는 사진(CC0 · 퍼블릭 도메인)만** 썼습니다. 파일을 저장소에 넣지 않고 위키미디어 공용의 가로 960px 주소를 바로 불러옵니다(`next.config.ts` 의 `images.remotePatterns`). 카드에 "사진: 저작자 · 라이선스" 를 원본 링크와 함께 보여 줍니다.
+
+사진이 있는 곳 9 / 전체 47. 나머지는 CC BY · CC BY-SA 사진만 있거나 사진을 찾지 못해 대체 그림으로 나옵니다.
+
+| 장소 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|
+| 함덕해수욕장 | Hong Da Hyeon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg) |
+| 성산일출봉 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg) |
+| 용머리해안 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Yongmeori_Coast.jpg) |
+| 대포동 주상절리대 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_01.jpg) |
+| 용두암 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Yongduam_in_jeju.jpg) |
+| 서귀포항 · 새연교 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Saeyeongyo_Bridge_01.jpg) |
+| 성산항 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Harbor.JPG) |
+| 동문재래시장 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Dongmun_Market_01.JPG) |
+| 곽지해수욕장 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gwakji_Beach_in_Jeju_Island,_2022.jpg) |

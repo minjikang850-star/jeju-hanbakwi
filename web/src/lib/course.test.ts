@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { COAST_AREAS, loadCoastPlaces } from "./coast";
-import { buildCourse, distanceKm, formatTime, loopOrder, moveMinutes, type CourseOptions } from "./course";
+import {
+  buildCourse,
+  COMPANION_PREFS,
+  COMPANIONS,
+  distanceKm,
+  formatTime,
+  loopOrder,
+  MEAL_DETOUR_KM,
+  moveMinutes,
+  pickMeal,
+  type CourseOptions,
+} from "./course";
+import { COURSE_TEXT } from "./brand";
 
 const places = loadCoastPlaces();
-const opts = (o: Partial<CourseOptions> = {}): CourseOptions => ({ duration: "반나절", area: "동부", tag: null, variant: 0, ...o });
+const opts = (o: Partial<CourseOptions> = {}): CourseOptions => ({ duration: "반나절", area: "동부", tag: null, companion: null, variant: 0, ...o });
 
 describe("formatTime · distanceKm", () => {
   it("분을 시:분으로 바꾼다", () => {
@@ -67,5 +79,56 @@ describe("buildCourse", () => {
 
   it("장소가 없으면 빈 코스", () => {
     expect(buildCourse([], opts()).stops).toEqual([]);
+  });
+});
+
+describe("누구와 가는지(동행)", () => {
+  const byId = (id: number) => places.find((p) => p.id === id)!;
+  const sights = (o: Partial<CourseOptions>) => buildCourse(places, opts(o)).stops.filter((s) => s.place.kind !== "맛집");
+
+  it("동행마다 안내 문구가 있고, 고를 태그가 실제 데이터에 있다", () => {
+    const allTags = new Set(places.flatMap((p) => p.tags));
+    for (const who of COMPANIONS) {
+      expect(COURSE_TEXT.companionHints[who]).toBeTruthy();
+      for (const t of [...COMPANION_PREFS[who].sights, ...COMPANION_PREFS[who].meals]) expect(allTags).toContain(t);
+    }
+  });
+
+  it("연인과: 서부의 해변·해안 명소는 노을·산책 태그가 있는 곳만 넣는다", () => {
+    // 서부 포구(한림항·모슬포항)에는 노을·산책 태그가 없어서 포구 칸은 원래대로 채워진다
+    const stops = sights({ duration: "하루", area: "서부", companion: "연인과" }).filter((s) => s.place.kind !== "포구");
+    expect(stops.length).toBeGreaterThan(0);
+    expect(stops.every((s) => s.place.tags.some((t) => ["노을", "산책"].includes(t)))).toBe(true);
+  });
+
+  it("동행에 따라 같은 권역이라도 다른 코스가 나온다", () => {
+    const ids = (companion: CourseOptions["companion"]) =>
+      buildCourse(places, opts({ duration: "하루", area: "동부", companion })).stops.map((s) => s.place.id).join();
+    expect(ids("친구와")).not.toBe(ids("연인과"));
+  });
+
+  it("직접 고른 테마 태그가 동행보다 먼저다", () => {
+    const stops = sights({ area: "동부", tag: "일출", companion: "아이와 가족" });
+    expect(stops.some((s) => s.place.tags.includes("일출"))).toBe(true);
+  });
+
+  it("맞는 곳이 없어도 코스가 비지 않는다 (모든 권역 · 모든 동행)", () => {
+    for (const area of COAST_AREAS) {
+      for (const companion of COMPANIONS) {
+        expect(buildCourse(places, opts({ duration: "하루", area, companion })).stops.length).toBeGreaterThanOrEqual(5);
+      }
+    }
+  });
+
+  it("식사: 가까운 곳에 동행에게 맞는 식당이 있으면 그곳, 너무 멀면 가장 가까운 곳", () => {
+    const meals = places.filter((p) => p.kind === "맛집");
+    const hallim = byId(17); // 한림항: 한림항 앞 식당가(해산물)가 가장 가깝고 한담 카페 거리가 조금 떨어져 있음
+    expect(pickMeal(meals, hallim, null)!.title).toBe("한림항 앞 식당가");
+    const cafe = pickMeal(meals, hallim, "연인과")!;
+    expect(cafe.tags).toContain("카페");
+    expect(distanceKm(hallim, cafe)).toBeLessThanOrEqual(MEAL_DETOUR_KM);
+    // 성산항 근처에는 8km 안에 카페가 없어서 가장 가까운 식당을 그대로 쓴다
+    const seongsan = byId(21);
+    expect(pickMeal(meals, seongsan, "연인과")!.id).toBe(pickMeal(meals, seongsan, null)!.id);
   });
 });

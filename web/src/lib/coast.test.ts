@@ -47,4 +47,20 @@ describe("임시 데이터", () => {
     }
     expect(new Set(data.map((p) => p.id)).size).toBe(data.length);
   });
+
+  it("id 가 1부터 빠짐없이 이어진다 (DB 시드 supabase/seed_coast.sql 이 같은 번호를 씀)", () => {
+    const ids = loadCoastPlaces().map((p) => p.id);
+    expect(ids).toEqual(ids.map((_, i) => i + 1));
+  });
+
+  it("사진은 저작권 걱정 없는 것(CC0·퍼블릭 도메인)만, next.config 가 허용한 주소에서 쓴다", () => {
+    const images = loadCoastPlaces().flatMap((p) => (p.image ? [p.image] : []));
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) {
+      expect(["CC0", "Public domain"]).toContain(img.license);
+      expect(img.src.startsWith("https://thumb.wikimedia.org/wikipedia/commons/")).toBe(true);
+      expect(img.author).not.toBe("");
+      expect(img.page.startsWith("https://commons.wikimedia.org/wiki/File:")).toBe(true);
+    }
+  });
 });

@@ -25,6 +25,24 @@ const PLANS: Record<Duration, Slot[]> = {
   ],
 };
 
+// 누구와 가는지. 고르면 그 사람들이 좋아할 만한 태그가 있는 곳을 먼저 씁니다. (고르지 않아도 됨)
+export const COMPANIONS = ["혼자", "친구와", "연인과", "아이와 가족", "부모님과"] as const;
+export type Companion = (typeof COMPANIONS)[number];
+
+// sights: 구경할 곳에서 먼저 고를 태그 / meals: 식사할 곳에서 먼저 고를 태그
+// 태그를 더 붙이고 싶으면 coast-sample.json 의 tags 와 같은 낱말을 씁니다.
+export const COMPANION_PREFS: Record<Companion, { sights: string[]; meals: string[] }> = {
+  혼자: { sights: ["산책", "일출", "지질"], meals: ["시장"] },
+  친구와: { sights: ["서핑", "배 타기", "해수욕"], meals: ["회"] },
+  연인과: { sights: ["노을", "산책"], meals: ["카페"] },
+  "아이와 가족": { sights: ["해수욕", "배 타기", "해녀"], meals: ["시장", "해산물"] },
+  부모님과: { sights: ["산책", "배 타기", "노을"], meals: ["회", "해산물"] },
+};
+
+// 식사는 원래 바로 앞 장소에서 가장 가까운 곳인데, 이 거리(km) 안에 동행에게 맞는 곳이 있으면 그곳으로 갑니다.
+// 맞는 곳을 찾느라 너무 멀리 돌아가지 않게 하려는 한도입니다.
+export const MEAL_DETOUR_KM = 8;
+
 export const START_MINUTES = 9 * 60; // 오전 9시 출발
 
 /**
@@ -35,7 +53,13 @@ export function moveMinutes(km: number): number {
   return Math.max(10, Math.ceil(((km * 1.3) / 40) * 6) * 10);
 }
 
-export type CourseOptions = { duration: Duration; area: CoastArea; tag: string | null; variant: number };
+export type CourseOptions = {
+  duration: Duration;
+  area: CoastArea;
+  tag: string | null;
+  companion: Companion | null;
+  variant: number;
+};
 export type CourseStop = {
   time: string;
   label: string;
@@ -70,12 +94,32 @@ export function loopOrder(p: CoastPlace): number {
   return (150 - deg + 720) % 360;
 }
 
-/** 틀에 맞는 후보 중 하나를 고릅니다. 태그가 맞는 곳을 먼저 쓰고, variant 로 차례를 돌립니다. */
-function pick(candidates: CoastPlace[], tag: string | null, turn: number): CoastPlace | null {
+/** 후보 중 태그가 하나라도 맞는 곳만 남깁니다. 하나도 없으면 후보를 그대로 둡니다(코스가 비지 않게). */
+function narrow(candidates: CoastPlace[], tags: string[]): CoastPlace[] {
+  const matched = candidates.filter((p) => p.tags.some((t) => tags.includes(t)));
+  return matched.length > 0 ? matched : candidates;
+}
+
+/**
+ * 틀에 맞는 후보 중 하나를 고릅니다. 직접 고른 테마 태그를 가장 먼저, 그다음 동행에게 맞는 태그를 따르고,
+ * variant 로 차례를 돌립니다.
+ */
+function pick(candidates: CoastPlace[], tag: string | null, companion: Companion | null, turn: number): CoastPlace | null {
   if (candidates.length === 0) return null;
-  const tagged = tag ? candidates.filter((p) => p.tags.includes(tag)) : [];
-  const pool = tagged.length > 0 ? tagged : candidates;
+  let pool = tag ? narrow(candidates, [tag]) : candidates;
+  if (companion) pool = narrow(pool, COMPANION_PREFS[companion].sights);
   return pool[turn % pool.length];
+}
+
+/** 식사할 곳: 가장 가까운 곳. 단, MEAL_DETOUR_KM 안에 동행에게 맞는 곳이 있으면 그중 가장 가까운 곳. */
+export function pickMeal(meals: CoastPlace[], prev: CoastPlace | undefined, companion: Companion | null): CoastPlace | null {
+  const near = prev ? [...meals].sort((a, b) => distanceKm(prev, a) - distanceKm(prev, b)) : meals;
+  if (companion) {
+    const liked = COMPANION_PREFS[companion].meals;
+    const fit = near.find((p) => p.tags.some((t) => liked.includes(t)) && (!prev || distanceKm(prev, p) <= MEAL_DETOUR_KM));
+    if (fit) return fit;
+  }
+  return near[0] ?? null;
 }
 
 export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
@@ -88,7 +132,7 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
   slots.forEach((slot, i) => {
     if (slot.meal) return;
     for (const kind of slot.kinds) {
-      const place = pick(inArea.filter((p) => p.kind === kind && !used.has(p.id)), opts.tag, opts.variant + i);
+      const place = pick(inArea.filter((p) => p.kind === kind && !used.has(p.id)), opts.tag, opts.companion, opts.variant + i);
       if (place) {
         used.add(place.id);
         sights.push({ slot, place });
@@ -101,7 +145,7 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
   const ordered = sights.map((s) => s.place).sort((a, b) => loopOrder(a) - loopOrder(b));
   const sightSlots = slots.filter((s) => !s.meal).slice(0, ordered.length);
 
-  // 3) 식사 칸은 바로 앞 장소에서 가장 가까운 맛집으로 채웁니다.
+  // 3) 식사 칸은 바로 앞 장소에서 가까운 맛집으로 채웁니다. (동행에게 맞는 곳이 가까이 있으면 그곳)
   const chosen: { place: CoastPlace; stay: number; label: string }[] = [];
   let sightIndex = 0;
   for (const slot of slots) {
@@ -112,12 +156,11 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
       }
       continue;
     }
-    const prev = chosen.at(-1)?.place;
     const meals = inArea.filter((p) => p.kind === "맛집" && !used.has(p.id));
-    const near = prev ? [...meals].sort((a, b) => distanceKm(prev, a) - distanceKm(prev, b)) : meals;
-    if (near[0]) {
-      used.add(near[0].id);
-      chosen.push({ place: near[0], stay: slot.stay, label: slot.meal });
+    const meal = pickMeal(meals, chosen.at(-1)?.place, opts.companion);
+    if (meal) {
+      used.add(meal.id);
+      chosen.push({ place: meal, stay: slot.stay, label: slot.meal });
     }
   }
 

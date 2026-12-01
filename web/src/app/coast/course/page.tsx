@@ -1,12 +1,12 @@
 "use client";
 
-// "바다 따라 한 바퀴" 코스 짜기. 시간·권역·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
+// "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
 import { RefreshCw } from "lucide-react";
 import { CourseTimeline } from "@/components/CourseTimeline";
 import { chip } from "@/components/ui";
 import { useCourse } from "@/hooks/useCourse";
 import { COAST_AREAS } from "@/lib/coast";
-import { DURATIONS } from "@/lib/course";
+import { COMPANIONS, DURATIONS } from "@/lib/course";
 import { COURSE_TEXT } from "@/lib/brand";
 
 export default function CoursePage() {
@@ -38,6 +38,19 @@ export default function CoursePage() {
               </button>
             ))}
           </Choice>
+          <Choice label={COURSE_TEXT.companionLabel}>
+            {COMPANIONS.map((who) => (
+              <button
+                key={who}
+                type="button"
+                onClick={() => c.toggleCompanion(who)}
+                aria-pressed={c.companion === who}
+                className={chip(c.companion === who)}
+              >
+                {who}
+              </button>
+            ))}
+          </Choice>
           <Choice label="이런 바다면 좋겠어요 (골라도 되고 안 골라도 돼요)">
             {c.tags.map((t) => (
               <button key={t} type="button" onClick={() => c.toggleTag(t)} aria-pressed={c.tag === t} className={chip(c.tag === t)}>
@@ -56,7 +69,7 @@ export default function CoursePage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-extrabold">
-                    {c.area} {c.duration} 코스
+                    {c.area} {c.duration} 코스{c.companion && ` · ${c.companion}`}
                   </h2>
                   <p className="text-sm text-muted">
                     {stops.length}곳 · {stops[0].time} ~ {endTime}
@@ -71,6 +84,9 @@ export default function CoursePage() {
                   {COURSE_TEXT.reshuffle}
                 </button>
               </div>
+              {c.companion && (
+                <p className="rounded-card bg-sand px-4 py-3 text-sm font-medium">{COURSE_TEXT.companionHints[c.companion]}</p>
+              )}
               <CourseTimeline stops={stops} />
             </>
           )}

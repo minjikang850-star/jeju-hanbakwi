@@ -20,7 +20,12 @@ export type CoastPlace = {
   lng: number;
   one_liner: string;
   tags: string[];
+  /** 사진. 저작권 걱정 없는 사진(CC0·퍼블릭 도메인)을 찾은 곳만 있고, 없으면 카드가 대체 그림을 그립니다. */
+  image?: CoastImage;
 };
+
+/** 사진 주소와 출처. 출처는 의무가 아니어도 화면에 적어 두어야 나중에 확인할 수 있습니다. */
+export type CoastImage = { src: string; author: string; license: string; page: string };
 
 /** 고른 조건. null 이면 "전체" 입니다. */
 export type CoastFilter = { area: CoastArea | null; tag: string | null };
