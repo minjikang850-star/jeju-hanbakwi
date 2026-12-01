@@ -1,0 +1,7 @@
+# Vercel 에 올리지 않을 것. 비밀 값(.env)은 Vercel 환경변수로 따로 넣습니다.
+.env
+.env.*
+.venv
+__pycache__
+.pytest_cache
+tests
