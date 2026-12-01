@@ -5,11 +5,17 @@ import {
   COMPANION_PREFS,
   COMPANIONS,
   distanceKm,
+  formatDuration,
   formatTime,
+  kakaoRouteUrl,
   loopOrder,
   MEAL_DETOUR_KM,
   moveMinutes,
   pickMeal,
+  applyRoadLegs,
+  roadMoveMinutes,
+  summarizeCourse,
+  toMinutes,
   type CourseOptions,
 } from "./course";
 import { COURSE_TEXT } from "./brand";
@@ -130,5 +136,77 @@ describe("누구와 가는지(동행)", () => {
     // 성산항 근처에는 8km 안에 카페가 없어서 가장 가까운 식당을 그대로 쓴다
     const seongsan = byId(21);
     expect(pickMeal(meals, seongsan, "연인과")!.id).toBe(pickMeal(meals, seongsan, null)!.id);
+  });
+});
+
+describe("summarizeCourse (지도·구간 안내)", () => {
+  it("구간은 장소 수보다 하나 적고, 번호·시각이 일정과 맞는다", () => {
+    const course = buildCourse(places, opts({ duration: "하루", area: "서부" }));
+    const { legs } = summarizeCourse(course);
+    expect(legs).toHaveLength(course.stops.length - 1);
+    legs.forEach((leg, i) => {
+      const [a, b] = [course.stops[i], course.stops[i + 1]];
+      expect([leg.fromNo, leg.toNo]).toEqual([i + 1, i + 2]);
+      expect([leg.from.id, leg.to.id]).toEqual([a.place.id, b.place.id]);
+      // 떠나는 시각 = 도착 시각 + 머무는 시간, 다음 장소 도착 = 떠나는 시각 + 이동 시간
+      expect(toMinutes(leg.depart)).toBe(toMinutes(a.time) + a.minutes);
+      expect(toMinutes(leg.arrive)).toBe(toMinutes(leg.depart) + leg.minutes);
+    });
+  });
+
+  it("합계: 이동 시간 + 머무는 시간 = 출발부터 끝까지", () => {
+    const course = buildCourse(places, opts({ duration: "하루", area: "동부" }));
+    const sum = summarizeCourse(course);
+    expect(sum.driveMinutes + sum.stayMinutes).toBe(toMinutes(course.endTime) - toMinutes(course.stops[0].time));
+    expect(sum.driveKm).toBeGreaterThan(0);
+  });
+
+  it("빈 코스면 구간도 합계도 0", () => {
+    expect(summarizeCourse({ stops: [], endTime: "09:00", basis: "straight" })).toEqual({ legs: [], driveMinutes: 0, driveKm: 0, stayMinutes: 0 });
+  });
+});
+
+describe("formatDuration · toMinutes · kakaoRouteUrl", () => {
+  it("분을 읽기 쉽게", () => {
+    expect([formatDuration(40), formatDuration(60), formatDuration(90), formatDuration(130)]).toEqual(["40분", "1시간", "1시간 30분", "2시간 10분"]);
+  });
+  it("시각 글자 → 분", () => {
+    expect(toMinutes("09:30")).toBe(570);
+  });
+  it("길찾기 주소에 출발·도착 이름과 좌표가 들어간다", () => {
+    const [a, b] = places;
+    const url = kakaoRouteUrl(a, b);
+    expect(url.startsWith("https://map.kakao.com/link/from/")).toBe(true);
+    expect(url).toContain(`${encodeURIComponent(b.title)},${b.lat},${b.lng}`);
+  });
+});
+
+describe("applyRoadLegs (실제 도로 거리·시간으로 바꾸기)", () => {
+  const course = buildCourse(places, opts({ duration: "하루", area: "동부" }));
+  const legsFor = (km: number, minutes: number) =>
+    course.stops.slice(1).map((s, i) => ({ from_id: course.stops[i].place.id, to_id: s.place.id, km, minutes }));
+
+  it("도로 시간은 5분 단위로 올리고 최소 5분", () => {
+    expect([roadMoveMinutes(0), roadMoveMinutes(2), roadMoveMinutes(11), roadMoveMinutes(30)]).toEqual([5, 5, 15, 30]);
+  });
+
+  it("거리·시간을 바꾸고 시각을 다시 계산한다 (출발 시각·머무는 시간은 그대로)", () => {
+    const road = applyRoadLegs(course, legsFor(24.5, 28));
+    expect(road.basis).toBe("road");
+    expect(road.stops[0].time).toBe(course.stops[0].time);
+    expect(road.stops[0].next).toEqual({ km: 24.5, minutes: 30 });
+    road.stops.slice(1).forEach((s, i) => {
+      const prev = road.stops[i];
+      expect(toMinutes(s.time)).toBe(toMinutes(prev.time) + prev.minutes + prev.next!.minutes);
+      expect(s.minutes).toBe(course.stops[i + 1].minutes);
+    });
+    const sum = summarizeCourse(road);
+    expect(sum.driveKm).toBe(Math.round(24.5 * road.stops.length * 10 - 245) / 10);
+  });
+
+  it("구간이 코스와 맞지 않으면(코스가 그새 바뀜) 원래 코스 그대로", () => {
+    const wrong = legsFor(1, 1).reverse();
+    expect(applyRoadLegs(course, wrong)).toBe(course);
+    expect(applyRoadLegs(course, legsFor(1, 1).slice(1))).toBe(course);
   });
 });

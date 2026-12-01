@@ -1,48 +1,102 @@
-// 코스를 시간 순서대로 세로 줄에 늘어놓습니다. 장소 사이에는 이동 시간과 거리를 적습니다.
-import { Car, MapPin } from "lucide-react";
-import type { CourseStop } from "@/lib/course";
+// 코스를 시간 순서대로 세로 줄에 늘어놓습니다. 번호는 지도 핀 번호와 같습니다.
+// 장소 사이에는 "① → ② 차로 약 N분 · 거리 · 떠나는 시각 → 닿는 시각" 과 길찾기 링크를 둡니다.
+import { ArrowRight, Car, ExternalLink, MapPin } from "lucide-react";
+import { kakaoRouteUrl, type CourseLeg, type CourseStop } from "@/lib/course";
+import { PlaceGuideNotes } from "./PlaceGuideNotes";
 
-// 식사는 주황, 구경은 바다 틸로 구분합니다.
+type Props = {
+  stops: CourseStop[];
+  legs: CourseLeg[];
+  road: boolean; // true 면 실제 도로 거리, false 면 직선 어림
+  active: number | null;
+  onSelect: (index: number) => void;
+};
+
+// 식사는 주황, 구경은 바다 틸로 구분합니다. (지도 핀 색과 같음)
 const isMeal = (label: string) => label === "점심" || label === "저녁";
 
-export function CourseTimeline({ stops }: { stops: CourseStop[] }) {
+export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
   return (
-    <ol className="space-y-0">
-      {stops.map((s, i) => (
-        <li key={s.place.id} className="grid grid-cols-[3.5rem_1fr] gap-3">
-          <div className="flex flex-col items-center">
-            <span className="text-sm font-bold">{s.time}</span>
-            <span className={`mt-1 size-3 rounded-pill ${isMeal(s.label) ? "bg-primary" : "bg-secondary"}`} aria-hidden="true" />
-            {i < stops.length - 1 && <span className="w-px flex-1 bg-line" aria-hidden="true" />}
-          </div>
+    <ol>
+      {stops.map((s, i) => {
+        const meal = isMeal(s.label);
+        const selected = active === i;
+        const leg = legs[i]; // i 번째 장소에서 떠나는 구간 (마지막 장소는 없음)
+        return (
+          <li key={s.place.id} className="grid grid-cols-[3.5rem_1fr] gap-3">
+            <div className="flex flex-col items-center">
+              <span className="text-sm font-bold">{s.time}</span>
+              <span
+                className={`mt-1 flex size-7 items-center justify-center rounded-pill text-xs font-extrabold text-white ${
+                  selected ? "bg-ink" : meal ? "bg-primary" : "bg-secondary"
+                }`}
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              {leg && <span className="w-px flex-1 bg-line" aria-hidden="true" />}
+            </div>
 
-          <div className="pb-2">
-            <article className="rounded-card border border-line bg-surface p-4">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`rounded-pill px-2.5 py-0.5 text-xs font-bold text-white ${isMeal(s.label) ? "bg-primary" : "bg-secondary"}`}
-                >
-                  {s.label}
+            <div className="pb-2">
+              {/* 카드 전체를 누르면 지도가 이 장소로 옮겨 갑니다. */}
+              <button
+                type="button"
+                onClick={() => onSelect(i)}
+                aria-pressed={selected}
+                aria-label={`${i + 1}번 ${s.place.title} 지도에서 보기`}
+                className={`block w-full rounded-card border bg-surface p-4 text-left transition ${
+                  selected ? "border-ink ring-2 ring-ink/20" : "border-line hover:border-secondary"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span className={`rounded-pill px-2.5 py-0.5 text-xs font-bold text-white ${meal ? "bg-primary" : "bg-secondary"}`}>
+                    {s.label}
+                  </span>
+                  <span className="text-xs text-muted">{s.minutes}분 머무르기</span>
                 </span>
-                <span className="text-xs text-muted">{s.minutes}분 머무르기</span>
+                <span className="mt-2 block font-bold">{s.place.title}</span>
+                <span className="mt-1 block text-sm text-muted">{s.place.one_liner}</span>
+                <span className="mt-2 flex items-center gap-1 text-xs text-muted">
+                  <MapPin size={13} aria-hidden="true" />
+                  {s.place.address}
+                </span>
+              </button>
+              {/* 링크는 버튼 안에 넣을 수 없어서 카드 바로 아래에 둡니다. */}
+              <div className="mt-2 empty:hidden">
+                <PlaceGuideNotes place={s.place} />
               </div>
-              <h3 className="mt-2 font-bold">{s.place.title}</h3>
-              <p className="mt-1 text-sm text-muted">{s.place.one_liner}</p>
-              <p className="mt-2 flex items-center gap-1 text-xs text-muted">
-                <MapPin size={13} aria-hidden="true" />
-                {s.place.address}
-              </p>
-            </article>
 
-            {s.next && (
-              <p className="flex items-center gap-1.5 py-3 pl-1 text-xs text-muted">
-                <Car size={14} aria-hidden="true" />
-                차로 약 {s.next.minutes}분 · 직선 {s.next.km}km
-              </p>
-            )}
-          </div>
-        </li>
-      ))}
+              {leg && <LegRow leg={leg} road={road} />}
+            </div>
+          </li>
+        );
+      })}
     </ol>
+  );
+}
+
+function LegRow({ leg, road }: { leg: CourseLeg; road: boolean }) {
+  return (
+    <div className="my-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-sand px-3 py-2.5 text-xs">
+      <span className="flex items-center gap-1.5 font-bold text-ink">
+        <Car size={15} aria-hidden="true" />
+        {leg.fromNo}
+        <ArrowRight size={12} aria-hidden="true" />
+        {leg.toNo} · 차로 약 {leg.minutes}분
+      </span>
+      <span className="text-muted">{road ? `도로 ${leg.km}km` : `직선 ${leg.km}km (어림)`}</span>
+      <span className="text-muted">
+        {leg.depart} 출발 → {leg.arrive} 도착
+      </span>
+      <a
+        href={kakaoRouteUrl(leg.from, leg.to)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ml-auto inline-flex items-center gap-0.5 font-semibold text-secondary hover:underline"
+      >
+        길찾기
+        <ExternalLink size={12} aria-hidden="true" />
+      </a>
+    </div>
   );
 }

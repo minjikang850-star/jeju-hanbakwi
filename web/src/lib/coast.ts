@@ -27,8 +27,8 @@ export type CoastPlace = {
 /** 사진 주소와 출처. 출처는 의무가 아니어도 화면에 적어 두어야 나중에 확인할 수 있습니다. */
 export type CoastImage = { src: string; author: string; license: string; page: string };
 
-/** 고른 조건. null 이면 "전체" 입니다. */
-export type CoastFilter = { area: CoastArea | null; tag: string | null };
+/** 고른 조건. null(검색어는 빈 글자)이면 "전체" 입니다. */
+export type CoastFilter = { area: CoastArea | null; tag: string | null; query?: string };
 
 /** 시드 원본 JSON. 화면에서는 쓰지 않고 테스트에서만 읽습니다. */
 export function loadCoastPlaces(): CoastPlace[] {
@@ -59,11 +59,38 @@ export function fromApiCoast(p: ApiCoastPlace): CoastPlace {
   };
 }
 
-/** 권역과 해시태그 두 조건을 모두 만족하는 곳만 남깁니다. */
+/** 권역·해시태그·검색어 조건을 모두 만족하는 곳만 남깁니다. */
 export function filterCoast(places: CoastPlace[], filter: CoastFilter): CoastPlace[] {
+  // 띄어쓰기는 matchesQuery 가 낱말을 나누는 데 쓰므로 여기서 지우지 않습니다.
+  const q = (filter.query ?? "").trim();
   return places.filter(
-    (p) => (filter.area === null || p.area === filter.area) && (filter.tag === null || p.tags.includes(filter.tag)),
+    (p) =>
+      (filter.area === null || p.area === filter.area) &&
+      (filter.tag === null || p.tags.includes(filter.tag)) &&
+      (q === "" || matchesQuery(p, q)),
   );
+}
+
+// 대소문자와 띄어쓰기 차이로 못 찾는 일이 없게 맞춥니다.
+function normalize(text: string) {
+  return text.toLowerCase().replace(/\s+/g, "");
+}
+
+/**
+ * 검색어를 띄어쓰기로 나눠, 낱말마다 이름·주소·소개·태그·종류·권역 중 어딘가에 있으면 맞는 곳입니다.
+ * 예: "월정리 해변" → "월정리"(이름) 와 "해변"(종류) 이 모두 있어야 함. 낱말 앞의 # 은 무시합니다.
+ */
+export function matchesQuery(place: CoastPlace, query: string): boolean {
+  const words = query.split(/\s+/).map((w) => normalize(w).replace(/^#/, "")).filter(Boolean);
+  const haystack = [place.title, place.address, place.one_liner, place.kind, place.area, ...place.tags].map(normalize);
+  return words.every((w) => haystack.some((text) => text.includes(w)));
+}
+
+/** 권역 카드의 대표 사진: 권역마다 사진이 있는 첫 번째 곳. 사진이 하나도 없으면 null 이라 대체 그림을 씁니다. */
+export function areaCovers(places: CoastPlace[]): Record<CoastArea, CoastPlace | null> {
+  const covers: Record<CoastArea, CoastPlace | null> = { 제주시: null, 동부: null, 서귀포시: null, 서부: null };
+  for (const p of places) if (p.image && covers[p.area] === null) covers[p.area] = p;
+  return covers;
 }
 
 /** 종류별로 나눕니다. 화면은 이 순서(해변 → 해안 명소 → 포구 → 맛집)대로 섹션을 그립니다. */

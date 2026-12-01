@@ -67,7 +67,8 @@ export type CourseStop = {
   place: CoastPlace;
   next: { km: number; minutes: number } | null; // 다음 장소까지 (마지막 장소는 null)
 };
-export type Course = { stops: CourseStop[]; endTime: string };
+/** basis: 거리·시간의 근거. straight = 직선 어림, road = 실제 도로(서버 GET /coast/route) */
+export type Course = { stops: CourseStop[]; endTime: string; basis: "straight" | "road" };
 
 /** 분(자정 기준) → "09:00" */
 export function formatTime(minutes: number): string {
@@ -175,5 +176,103 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
     return stop;
   });
 
-  return { stops, endTime: formatTime(clock) };
+  return { stops, endTime: formatTime(clock), basis: "straight" };
+}
+
+/** 서버가 준 도로 구간 (docs/api.md 의 GET /coast/route 의 legs) */
+export type RoadLeg = { from_id: number; to_id: number; km: number; minutes: number };
+
+/**
+ * 도로 시간(분) → 일정에 쓰는 이동 시간. 5분 단위로 올리고 최소 5분.
+ * 도로 시간에는 신호·주차가 빠져 있어서 조금 넉넉하게 잡습니다.
+ */
+export function roadMoveMinutes(minutes: number): number {
+  return Math.max(5, Math.ceil(minutes / 5) * 5);
+}
+
+/**
+ * 직선 어림으로 짠 코스에 실제 도로 거리·시간을 끼우고 시각을 다시 계산합니다.
+ * 구간이 코스와 맞지 않으면(코스가 그새 바뀐 경우) 원래 코스를 그대로 돌려줍니다.
+ */
+export function applyRoadLegs(course: Course, legs: RoadLeg[]): Course {
+  const { stops } = course;
+  const fits =
+    legs.length === stops.length - 1 &&
+    legs.every((leg, i) => leg.from_id === stops[i].place.id && leg.to_id === stops[i + 1].place.id);
+  if (stops.length === 0 || !fits) return course;
+
+  let clock = toMinutes(stops[0].time);
+  const updated = stops.map((s, i) => {
+    const leg = legs[i];
+    const next = leg ? { km: leg.km, minutes: roadMoveMinutes(leg.minutes) } : null;
+    const stop: CourseStop = { ...s, time: formatTime(clock), next };
+    clock += s.minutes + (next?.minutes ?? 0);
+    return stop;
+  });
+  return { stops: updated, endTime: formatTime(clock), basis: "road" };
+}
+
+/** 한 구간(앞 장소 → 다음 장소). 지도 선 위 글자와 일정 사이 안내에 함께 씁니다. */
+export type CourseLeg = {
+  from: CoastPlace;
+  to: CoastPlace;
+  fromNo: number; // 1부터 (지도 번호와 같음)
+  toNo: number;
+  km: number;
+  minutes: number;
+  depart: string; // 앞 장소에서 머문 뒤 떠나는 시각
+  arrive: string; // 다음 장소에 닿는 시각 (= 다음 장소의 시각)
+};
+
+export type CourseSummary = {
+  legs: CourseLeg[];
+  driveMinutes: number; // 차로 움직이는 시간 합
+  driveKm: number; // 직선거리 합 (소수 첫째 자리)
+  stayMinutes: number; // 머무는 시간 합
+};
+
+/** 코스 → 구간 목록과 합계. 시각은 buildCourse 가 붙인 시각과 어긋나지 않게 그 값으로 계산합니다. */
+export function summarizeCourse(course: Course): CourseSummary {
+  const { stops } = course;
+  const legs: CourseLeg[] = [];
+  stops.forEach((s, i) => {
+    const after = stops[i + 1];
+    if (!s.next || !after) return;
+    legs.push({
+      from: s.place,
+      to: after.place,
+      fromNo: i + 1,
+      toNo: i + 2,
+      km: s.next.km,
+      minutes: s.next.minutes,
+      depart: formatTime(toMinutes(s.time) + s.minutes),
+      arrive: after.time,
+    });
+  });
+  return {
+    legs,
+    driveMinutes: legs.reduce((sum, l) => sum + l.minutes, 0),
+    driveKm: Math.round(legs.reduce((sum, l) => sum + l.km, 0) * 10) / 10,
+    stayMinutes: stops.reduce((sum, s) => sum + s.minutes, 0),
+  };
+}
+
+/** "09:30" → 570 (자정부터 분) */
+export function toMinutes(time: string): number {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** 90 → "1시간 30분", 40 → "40분", 120 → "2시간" */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m}분`;
+  return m === 0 ? `${h}시간` : `${h}시간 ${m}분`;
+}
+
+/** 카카오맵 길찾기 주소 (출발 → 도착). 앱이 아니라 링크만 만들므로 키가 필요 없습니다. */
+export function kakaoRouteUrl(from: CoastPlace, to: CoastPlace): string {
+  const point = (p: CoastPlace) => `${encodeURIComponent(p.title)},${p.lat},${p.lng}`;
+  return `https://map.kakao.com/link/from/${point(from)}/to/${point(to)}`;
 }

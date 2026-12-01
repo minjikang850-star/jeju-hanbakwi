@@ -1,6 +1,7 @@
 // 서버(api/) 를 부르는 곳은 이 파일 하나입니다. 화면·훅은 여기 함수만 씁니다.
 // 서버 주소는 .env.local(배포에서는 Vercel 환경변수) 의 NEXT_PUBLIC_API_URL 로 정합니다.
 import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
+import type { RoadLeg } from "./course";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -22,4 +23,18 @@ async function getJson<T>(path: string): Promise<T> {
 export async function fetchCoastPlaces(): Promise<CoastPlace[]> {
   const data = await getJson<{ items: ApiCoastPlace[]; total: number }>("/coast");
   return data.items.map(fromApiCoast);
+}
+
+/** 코스의 실제 도로 거리·시간과 지도에 그릴 도로 선 (docs/api.md 의 GET /coast/route) */
+export type CoastRoute = {
+  source: string;
+  legs: RoadLeg[];
+  path: [number, number][]; // [위도, 경도]
+  total_km: number;
+  total_minutes: number;
+};
+
+/** 들르는 순서대로 장소 번호 2~10개. 서버가 못 구하면(503) ApiError 를 던지고, 화면은 직선 어림값을 씁니다. */
+export async function fetchCoastRoute(ids: number[]): Promise<CoastRoute> {
+  return getJson<CoastRoute>(`/coast/route?ids=${ids.join(",")}`);
 }

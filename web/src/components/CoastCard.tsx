@@ -1,8 +1,9 @@
-// 해안 카드. 비짓제주 카드처럼 위에 그림, 왼쪽 위에 배지, 아래에 이름과 한 줄 소개를 둡니다.
+// 해안 카드. 여행 상품 카드처럼 위에 사진, 아래에 "종류 · 권역" 작은 줄 → 이름 → 해시태그 칩 → 한 줄 소개 순서입니다.
 // 사진이 있으면 사진을, 없으면 종류별 색과 아이콘(대체 그림)을 보여 줍니다.
 import Image from "next/image";
 import { Anchor, MapPin, Mountain, Utensils, Waves } from "lucide-react";
 import type { CoastKind, CoastPlace } from "@/lib/coast";
+import { PlaceGuideNotes } from "./PlaceGuideNotes";
 
 // 색은 globals.css 토큰(primary·secondary·ink)만 씁니다.
 const LOOK: Record<CoastKind, { Icon: typeof Waves; bg: string }> = {
@@ -17,7 +18,7 @@ export function CoastCard({ place, wide = false }: { place: CoastPlace; wide?: b
   const image = place.image;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
+    <article className="flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-lg">
       {/* 사진 아래에도 대체 그림 색을 깔아 두어, 사진을 못 불러와도 빈 칸이 되지 않게 합니다. */}
       <div className={`relative flex items-center justify-center ${bg} ${wide ? "aspect-video" : "aspect-[4/3]"}`}>
         {image ? (
@@ -31,28 +32,36 @@ export function CoastCard({ place, wide = false }: { place: CoastPlace; wide?: b
         ) : (
           <Icon size={44} className="text-white/80" aria-hidden="true" />
         )}
-        <span className="absolute left-3 top-3 rounded-pill bg-surface px-2.5 py-1 text-xs font-bold text-ink">
-          {place.kind}
-        </span>
-      </div>
-      {image && (
-        <p className="px-4 pt-2 text-[11px] text-muted">
-          <a href={image.page} target="_blank" rel="noopener noreferrer" className="hover:underline">
+        <span className="absolute left-3 top-3 rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-white">{place.kind}</span>
+        {/* 사진 출처는 사진 위 오른쪽 아래에 작게 */}
+        {image && (
+          <a
+            href={image.page}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-1.5 right-2 rounded bg-ink/50 px-1.5 text-[10px] text-white/90 hover:underline"
+          >
             사진: {image.author} · {image.license}
           </a>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <p className="text-xs text-muted">
+          {place.kind} · {place.area}
         </p>
-      )}
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <h3 className="font-bold">{place.title}</h3>
+        <h3 className="line-clamp-2 font-bold leading-snug">{place.title}</h3>
+        <p className="flex flex-wrap gap-1.5">
+          {place.tags.map((t) => (
+            <span key={t} className="rounded-md border border-line bg-sand px-1.5 py-0.5 text-xs text-muted">
+              #{t}
+            </span>
+          ))}
+        </p>
         <p className="line-clamp-2 text-sm text-muted">{place.one_liner}</p>
+        <PlaceGuideNotes place={place} />
         <p className="mt-auto flex items-center gap-1 pt-1 text-xs text-muted">
           <MapPin size={13} aria-hidden="true" />
-          {place.area} · {place.address}
-        </p>
-        <p className="flex flex-wrap gap-1.5 text-xs font-medium text-secondary">
-          {place.tags.map((t) => (
-            <span key={t}>#{t}</span>
-          ))}
+          {place.address}
         </p>
       </div>
     </article>

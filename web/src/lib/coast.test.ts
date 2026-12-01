@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupByKind, loadCoastPlaces, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
+import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupByKind, loadCoastPlaces, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
+import { COAST_TEXT } from "./brand";
 
 const place = (id: number, kind: CoastPlace["kind"], area: CoastPlace["area"], tags: string[]): CoastPlace => ({
   id, title: `곳${id}`, kind, area, address: "", lat: 33.4, lng: 126.5, one_liner: "", tags,
@@ -20,6 +21,50 @@ describe("filterCoast", () => {
   });
   it("맞는 곳이 없으면 빈 배열", () => {
     expect(filterCoast(places, { area: "제주시", tag: null })).toEqual([]);
+  });
+});
+
+describe("검색어 (matchesQuery · filterCoast 의 query)", () => {
+  const sea = { ...place(9, "해변", "동부", ["노을"]), title: "월정리해수욕장", address: "제주시 구좌읍", one_liner: "카페가 늘어선 해변" };
+  it("이름·주소·소개·태그·종류·권역 어디에 있어도 찾는다", () => {
+    for (const q of ["월정리", "구좌읍", "카페", "노을", "해변", "동부"]) expect(matchesQuery(sea, q)).toBe(true);
+  });
+  it("낱말마다 따로 찾아 모두 맞아야 한다 (# 는 무시)", () => {
+    expect(matchesQuery(sea, "월정리 해변")).toBe(true); // 이름 + 종류
+    expect(matchesQuery(sea, "#노을 카페")).toBe(true);
+    expect(matchesQuery(sea, "월정리 서부")).toBe(false); // 권역이 다름
+  });
+  it("없는 말이면 걸리지 않고, 빈 검색어는 모두 남긴다", () => {
+    expect(matchesQuery(sea, "한라산")).toBe(false);
+    expect(filterCoast(places, { area: null, tag: null, query: "  " })).toHaveLength(3);
+  });
+  it("filterCoast 로 걸어도 낱말을 나눠 찾는다 (실제 데이터)", () => {
+    const found = filterCoast(loadCoastPlaces(), { area: null, tag: null, query: "월정리 해변" });
+    expect(found.map((p) => p.title)).toContain("월정리해수욕장");
+    for (const p of found) expect(matchesQuery(p, "월정리") && matchesQuery(p, "해변")).toBe(true);
+  });
+  it("검색어와 권역을 함께 건다", () => {
+    expect(filterCoast([...places, sea], { area: "동부", tag: null, query: "노을" }).map((p) => p.id)).toEqual([3, 9]);
+  });
+});
+
+describe("areaCovers", () => {
+  const img = { src: "s", author: "a", license: "CC0", page: "p" };
+  it("권역마다 사진이 있는 첫 곳을 고르고, 없으면 null", () => {
+    const covers = areaCovers([place(1, "해변", "서부", []), { ...place(2, "포구", "서부", []), image: img }, { ...place(3, "해변", "서부", []), image: img }]);
+    expect(covers["서부"]?.id).toBe(2);
+    expect(covers["제주시"]).toBeNull();
+  });
+  it("임시 데이터는 네 권역 모두 대표 사진이 있다", () => {
+    const covers = areaCovers(loadCoastPlaces());
+    for (const a of COAST_AREAS) expect(covers[a]).not.toBeNull();
+  });
+});
+
+describe("테마 배너 (brand.ts)", () => {
+  it("배너의 해시태그가 데이터에 있다", () => {
+    const tags = popularTags(loadCoastPlaces());
+    for (const t of COAST_TEXT.themes) expect(tags).toContain(t.tag);
   });
 });
 

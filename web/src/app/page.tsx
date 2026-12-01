@@ -1,49 +1,11 @@
-"use client";
+// 메인(/) = 해안·포구 화면. 화면은 components/CoastMain.tsx 에서 조립합니다.
+// 이 파일은 서버 컴포넌트라서 제목(metadata)을 여기서 정합니다.
+import type { Metadata } from "next";
+import { CoastMain } from "@/components/CoastMain";
+import { BRAND } from "@/lib/brand";
 
-// 홈: 인사 + 검색바 → 테마 칩 → "지금 가기 좋은 곳"
-import { useRouter } from "next/navigation";
-import { SearchBar } from "@/components/SearchBar";
-import { SpotCard } from "@/components/SpotCard";
-import { ThemeChips } from "@/components/ThemeChips";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { BRAND, COAST_TEXT } from "@/lib/brand";
-import { buildQuery } from "@/lib/format";
-import { findSpots, THEMES } from "@/lib/spots";
+export const metadata: Metadata = { title: { absolute: `${BRAND.name} - ${BRAND.tagline}` }, description: BRAND.description };
 
 export default function HomePage() {
-  const router = useRouter();
-  // 임시 데이터의 앞쪽 6건 (3일차에 서버에서 받아 옵니다)
-  const recommended = findSpots().slice(0, 6);
-
-  return (
-    <div className="space-y-8">
-      <section className="space-y-4 pt-2">
-        <h1 className="text-3xl font-extrabold md:text-4xl">{BRAND.greeting}</h1>
-        <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />
-      </section>
-
-      <section aria-label="테마" className="space-y-3">
-        <h2 className="text-lg font-bold">테마로 찾기</h2>
-        <ThemeChips themes={THEMES} onSelect={(theme) => router.push(`/explore${buildQuery({ theme })}`)} />
-      </section>
-
-      <section aria-label="지금 가기 좋은 곳" className="space-y-3">
-        <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
-        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
-          {recommended.map((spot) => (
-            <SpotCard key={spot.id} spot={spot} className="w-64 shrink-0 snap-start" />
-          ))}
-        </div>
-      </section>
-
-      <Link
-        href="/coast"
-        className="flex items-center justify-between rounded-card bg-linear-to-br from-secondary to-ink px-5 py-5 font-bold text-white hover:opacity-95"
-      >
-        {COAST_TEXT.bannerLink}
-        <ChevronRight aria-hidden="true" />
-      </Link>
-    </div>
-  );
+  return <CoastMain />;
 }

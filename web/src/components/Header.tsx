@@ -1,14 +1,12 @@
 "use client";
 
-// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 4개
+// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 2개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, Route, Waves, type LucideIcon } from "lucide-react";
+import { Route, Waves, type LucideIcon } from "lucide-react";
 import { BRAND, NAV_ITEMS } from "@/lib/brand";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
-  home: Home,
-  compass: Compass,
   waves: Waves,
   route: Route,
 };
@@ -18,7 +16,7 @@ function matches(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
-// /coast/course 에서 "해안·포구"(/coast)까지 함께 켜지지 않도록, 맞는 것 중 가장 긴 주소 하나만 고릅니다.
+// 맞는 메뉴가 여럿이면 가장 긴 주소 하나만 켭니다. (메뉴가 늘어도 두 개가 함께 켜지지 않게)
 function activeHref(pathname: string) {
   return NAV_ITEMS.map((i) => i.href as string)
     .filter((href) => matches(pathname, href))
@@ -31,9 +29,12 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="text-lg font-extrabold text-primary">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-ink">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
+              <Waves size={18} aria-hidden="true" />
+            </span>
             {BRAND.name}
           </Link>
           {/* 넓은 화면에서만 보이는 상단 메뉴 */}
@@ -46,7 +47,7 @@ export function Header() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={`rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
-                    active ? "bg-primary text-white" : "text-ink hover:bg-sand"
+                    active ? "bg-ink text-white" : "text-ink hover:bg-sand"
                   }`}
                 >
                   {item.label}
@@ -60,7 +61,7 @@ export function Header() {
       {/* 좁은 화면에서만 보이는 하단 탭 */}
       <nav
         aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-line bg-surface md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon];

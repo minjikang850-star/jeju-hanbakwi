@@ -3,8 +3,9 @@
 // 코스 화면의 상태(시간·권역·테마·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
 import { useMemo, useState } from "react";
 import { popularTags, type CoastArea } from "@/lib/coast";
-import { buildCourse, type Companion, type Duration } from "@/lib/course";
+import { applyRoadLegs, buildCourse, summarizeCourse, type Companion, type Duration } from "@/lib/course";
 import { useCoastPlaces } from "./useCoastPlaces";
+import { useRoadRoute } from "./useRoadRoute";
 
 export function useCourse() {
   const { places, status, retry } = useCoastPlaces();
@@ -13,11 +14,18 @@ export function useCourse() {
   const [tag, setTag] = useState<string | null>(null);
   const [companion, setCompanion] = useState<Companion | null>(null);
   const [variant, setVariant] = useState(0);
+  // 일정·지도에서 고른 장소의 순서(0부터). 코스가 바뀌면 고른 것을 풉니다.
+  const [active, setActive] = useState<number | null>(null);
 
-  const course = useMemo(
+  // 1) 직선 어림으로 장소와 순서를 정하고 → 2) 그 순서의 실제 도로 거리·시간을 서버에 물어 시각을 다시 맞춥니다.
+  // 도로 정보가 오기 전이거나 못 받으면 직선 어림값 코스를 그대로 보여 줍니다.
+  const draft = useMemo(
     () => buildCourse(places, { duration, area, tag, companion, variant }),
     [places, duration, area, tag, companion, variant],
   );
+  const road = useRoadRoute(useMemo(() => draft.stops.map((s) => s.place.id), [draft]));
+  const course = useMemo(() => (road.route ? applyRoadLegs(draft, road.route.legs) : draft), [draft, road.route]);
+  const summary = useMemo(() => summarizeCourse(course), [course]);
   // 테마 칩은 구경할 곳의 태그만 씁니다. (맛집 태그 "카페"·"시장"은 코스의 테마가 아니라서)
   const tags = useMemo(() => popularTags(places.filter((p) => p.kind !== "맛집")), [places]);
 
@@ -25,6 +33,7 @@ export function useCourse() {
   const change = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
     setVariant(0);
+    setActive(null);
   };
 
   return {
@@ -36,11 +45,21 @@ export function useCourse() {
     tags,
     companion,
     course,
+    summary,
+    roadStatus: road.status,
+    // 지도에 그릴 도로 선. 도로 정보가 없으면 null (지도는 장소끼리 잇는 점선을 그림)
+    roadPath: course.basis === "road" ? (road.route?.path ?? null) : null,
+    active,
+    // 같은 장소를 다시 누르면 고른 것을 풉니다.
+    select: (i: number) => setActive((cur) => (cur === i ? null : i)),
     setDuration: change(setDuration),
     setArea: change(setArea),
     toggleTag: (t: string) => change(setTag)(tag === t ? null : t),
     // 같은 칩을 다시 누르면 "고르지 않음"으로 돌아갑니다.
     toggleCompanion: (who: Companion) => change(setCompanion)(companion === who ? null : who),
-    reshuffle: () => setVariant((v) => v + 1),
+    reshuffle: () => {
+      setVariant((v) => v + 1);
+      setActive(null);
+    },
   };
 }

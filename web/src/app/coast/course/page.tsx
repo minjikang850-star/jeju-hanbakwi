@@ -1,18 +1,27 @@
 "use client";
 
 // "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
-import { RefreshCw } from "lucide-react";
+import { Car, Clock, MapPin, RefreshCw } from "lucide-react";
+import { CourseMapView } from "@/components/CourseMapView";
 import { CourseTimeline } from "@/components/CourseTimeline";
 import { ErrorBox, Loading } from "@/components/States";
 import { chip } from "@/components/ui";
 import { useCourse } from "@/hooks/useCourse";
 import { COAST_AREAS } from "@/lib/coast";
-import { COMPANIONS, DURATIONS } from "@/lib/course";
+import { COMPANIONS, DURATIONS, formatDuration } from "@/lib/course";
 import { COAST_TEXT, COURSE_TEXT } from "@/lib/brand";
 
 export default function CoursePage() {
   const c = useCourse();
   const { stops, endTime } = c.course;
+  const { legs, driveMinutes, driveKm } = c.summary;
+  const road = c.course.basis === "road";
+
+  // 일정 카드를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
+  const selectFromList = (i: number) => {
+    c.select(i);
+    document.getElementById("course-map")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
   return (
     <div className="space-y-8">
@@ -76,9 +85,7 @@ export default function CoursePage() {
                   <h2 className="text-xl font-extrabold">
                     {c.area} {c.duration} 코스{c.companion && ` · ${c.companion}`}
                   </h2>
-                  <p className="text-sm text-muted">
-                    {stops.length}곳 · {stops[0].time} ~ {endTime}
-                  </p>
+                  <p className="text-sm text-muted">함께 가는 순서대로 이어 드렸어요</p>
                 </div>
                 <button
                   type="button"
@@ -89,10 +96,27 @@ export default function CoursePage() {
                   {COURSE_TEXT.reshuffle}
                 </button>
               </div>
+              {/* 한눈에 보는 합계 */}
+              <dl className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-surface text-center">
+                <Stat icon={<Clock size={16} aria-hidden="true" />} label="일정" value={`${stops[0].time} ~ ${endTime}`} />
+                <Stat icon={<MapPin size={16} aria-hidden="true" />} label="들르는 곳" value={`${stops.length}곳`} />
+                <Stat
+                  icon={<Car size={16} aria-hidden="true" />}
+                  label={road ? "차로 이동 (도로)" : "차로 이동 (직선 어림)"}
+                  value={`${formatDuration(driveMinutes)} · ${driveKm}km`}
+                />
+              </dl>
               {c.companion && (
                 <p className="rounded-card bg-sand px-4 py-3 text-sm font-medium">{COURSE_TEXT.companionHints[c.companion]}</p>
               )}
-              <CourseTimeline stops={stops} />
+              <div id="course-map" aria-label={COURSE_TEXT.mapLabel} className="h-72 scroll-mt-20 overflow-hidden rounded-card border border-line md:h-96">
+                <CourseMapView stops={stops} legs={legs} roadPath={c.roadPath} active={c.active} onSelect={c.select} />
+              </div>
+              {/* 거리·시간이 무엇을 기준으로 했는지 늘 밝힙니다. */}
+              <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-primary-dark" : "text-muted"}`} aria-live="polite">
+                {COURSE_TEXT.roadNote[c.roadStatus]}
+              </p>
+              <CourseTimeline stops={stops} legs={legs} road={road} active={c.active} onSelect={selectFromList} />
             </>
           )}
           <p className="text-xs text-muted">{COURSE_TEXT.notice}</p>
@@ -107,6 +131,18 @@ function Choice({ label, children }: { label: string; children: React.ReactNode 
     <div className="space-y-2" role="group" aria-label={label}>
       <h2 className="text-sm font-bold">{label}</h2>
       <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex flex-col items-center gap-0.5 px-2 py-3">
+      <dt className="flex items-center gap-1 text-xs text-muted">
+        {icon}
+        {label}
+      </dt>
+      <dd className="text-sm font-extrabold md:text-base">{value}</dd>
     </div>
   );
 }

@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" }],
   },
+  // 메인(/)이 해안·포구 화면이 되었으므로, 예전 주소(/coast)로 들어와도 메인으로 보냅니다.
+  // 코스 짜기(/coast/course)는 주소 그대로입니다.
+  async redirects() {
+    return [{ source: "/coast", destination: "/", permanent: false }];
+  },
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정 (create-next-app 이 만들어 준 그대로)
   turbopack: {
     rules: {

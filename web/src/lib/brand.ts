@@ -1,18 +1,45 @@
 // 서비스 이름과 문구를 한 곳에 모았습니다. 브랜드를 바꾸려면 여기만 고치세요.
 export const BRAND = {
   name: "제주 한 바퀴",
-  tagline: "나만의 제주 여행 길잡이",
-  description:
-    "취향에 맞는 제주 관광지를 찾아볼 수 있어요.",
-  greeting: "어디로 한 바퀴 돌까요?",
+  tagline: "바다 따라 제주 한 바퀴",
+  description: "제주의 해변, 해안 명소, 포구와 바닷가 맛집을 찾고 해안 코스를 짜 보세요.",
+  // 모든 화면 아래에 보이는 문구. 이 서비스는 수업에서 만든 결과물이라 공식 관광 안내가 아닙니다.
+  disclaimer: "학습용 결과물(공식 안내 아님)",
+  disclaimerDetail: "운항 시간·요금·개방 여부는 자주 바뀌니 각 장소의 공식 안내 링크에서 확인하세요.",
 };
 
-// 해안 명소·포구 화면(/coast) 문구
+// 공식 안내·주의 문구 (lib/official.ts 의 표와 함께 씀)
+export const GUIDE_TEXT = {
+  // "요금은/시간은" 처럼 받침에 따라 조사가 바뀌지 않도록, 조사 없이 "앞말: 목록" 모양으로 씁니다.
+  needsPrefix: "공식 안내에서 확인하세요:",
+  cautions: {
+    해녀: "해녀 작업장·마을어장이에요. 해산물을 줍거나 따지 말고 보기만 해 주세요.",
+    보호구역: "보호구역이에요. 정해진 길로만 다니고, 돌·화석을 만지거나 가져가지 말고 보기만 해 주세요.",
+  },
+} as const;
+
+// 메인(해안·포구) 화면 문구
 export const COAST_TEXT = {
   menu: "해안·포구",
   eyebrow: "바다 따라 제주 한 바퀴",
-  title: "여행하기 좋은 제주 해안",
-  subtitle: "해변, 해안 명소, 포구를 권역별로 골라 보세요.",
+  // 제주어(제주 방언): 바당 = 바다, -쿠과? = -ㄹ까요? 아래 titleMeaning 으로 표준어 뜻을 함께 보여 줍니다.
+  title: "오늘은 어느 바당 갈쿠과?",
+  titleMeaning: "제주어로 “오늘은 어느 바다로 갈까요?”",
+  subtitle: "해변, 해안 명소, 포구와 바닷가 맛집을 한곳에서 찾아보세요.",
+  searchLabel: "해안·포구 검색",
+  searchPlaceholder: "함덕, 노을, 포구처럼 검색해 보세요",
+  searchButton: "검색하기",
+  courseMenu: "코스 짜기",
+  themesHeading: "테마로 떠나는 바다",
+  // 테마 배너. tag 는 데이터에 있는 해시태그여야 합니다 (coast.test.ts 가 검사).
+  themes: [
+    { tag: "노을", title: "노을 지는 서쪽 바다", body: "해 질 녘에 걷기 좋은 해안", tone: "primary" },
+    { tag: "해수욕", title: "물놀이하기 좋은 해변", body: "얕고 맑은 바다에서 첨벙", tone: "secondary" },
+    { tag: "일출", title: "해 뜨는 동쪽 바다", body: "부지런한 아침의 선물", tone: "ink" },
+  ],
+  themeCta: "보러 가기",
+  areasHeading: "권역별로 둘러보기",
+  resultsHeading: "제주 바다 모아 보기",
   tagsHeading: "이런 바다는 어때요?",
   sections: { 해변: "물빛 고운 해변", "해안 명소": "걸어 보는 해안 명소", 포구: "포구와 항구 산책", 맛집: "바닷가 맛집과 시장" },
   courseLink: "이 바다들로 코스 짜기",
@@ -21,7 +48,6 @@ export const COAST_TEXT = {
   error: "해안 정보를 불러오지 못했어요.",
   errorHint: "서버가 꺼져 있거나 인터넷 연결이 끊겼을 수 있어요.",
   notice: "학습용 임시 데이터입니다. 운영 시간·입장 가능 여부는 방문 전에 꼭 확인하세요.",
-  bannerLink: "제주 해안 명소와 포구 둘러보기",
 } as const;
 
 // 코스 짜기 화면(/coast/course) 문구
@@ -40,14 +66,20 @@ export const COURSE_TEXT = {
     부모님과: "편하게 걷는 산책길·배 타기·노을과 회·해산물 식당을 먼저 골랐어요.",
   },
   reshuffle: "다른 코스 보기",
+  mapLabel: "코스 지도",
+  // 거리·시간의 근거 안내 (hooks/useRoadRoute 의 상태별)
+  roadNote: {
+    idle: "",
+    loading: "실제 도로 거리를 확인하는 중이에요. 잠깐 직선거리로 어림한 값을 보여 드려요.",
+    ready: "실제 도로 기준 거리·시간이에요(OpenStreetMap 도로 자료). 막히는 길·신호·주차는 빠져 있어 5분 단위로 넉넉히 잡았어요.",
+    error: "실제 도로 정보를 불러오지 못해 직선거리로 어림했어요. 실제 거리는 더 길 수 있으니 각 구간의 길찾기로 확인하세요.",
+  },
   empty: "이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.",
-  notice: "학습용 임시 데이터로 만든 예시 일정입니다. 차로 가는 시간은 직선거리로 어림한 값이에요. 영업시간·물때는 방문 전에 꼭 확인하세요.",
+  notice: "학습용 임시 데이터로 만든 예시 일정입니다. 영업시간·물때는 방문 전에 꼭 확인하세요.",
 } as const;
 
-// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 메인(/)이 해안·포구 화면입니다.
 export const NAV_ITEMS = [
-  { href: "/", label: "홈", icon: "home" },
-  { href: "/explore", label: "탐색", icon: "compass" },
-  { href: "/coast", label: COAST_TEXT.menu, icon: "waves" },
+  { href: "/", label: COAST_TEXT.menu, icon: "waves" },
   { href: "/coast/course", label: COURSE_TEXT.menu, icon: "route" },
 ] as const;
