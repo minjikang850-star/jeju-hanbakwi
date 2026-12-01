@@ -92,14 +92,16 @@ export default function CourseMap({ stops, legs, roadPath, active, onSelect }: P
       <FlyToActive stops={stops} active={active} />
 
       {/* 이동 선: 도로 정보가 있으면 실제 도로를 따라 실선, 없으면 순서만 보여 주는 점선.
-          key 를 달리 주어 둘이 바뀔 때 새로 그립니다. (같은 선을 고쳐 쓰면 점선 설정이 남음) */}
+          key 를 달리 주어 둘이 바뀔 때 새로 그립니다. (같은 선을 고쳐 쓰면 점선 설정이 남음)
+          className 은 pathOptions 가 아니라 따로 줍니다. pathOptions 안의 className 은 운영 빌드에서 빠져 색이 기본 파랑이 됨 */}
       {roadPath ? (
-        <Polyline key="road" positions={roadPath} pathOptions={{ className: "course-line", weight: 5, opacity: 0.85 }} />
+        <Polyline key="road" className="course-line" positions={roadPath} pathOptions={{ weight: 5, opacity: 0.85 }} />
       ) : (
         <Polyline
           key="straight"
+          className="course-line"
           positions={stops.map((s) => [s.place.lat, s.place.lng] as [number, number])}
-          pathOptions={{ className: "course-line", weight: 4, dashArray: "8 8" }}
+          pathOptions={{ weight: 4, dashArray: "8 8" }}
         />
       )}
 

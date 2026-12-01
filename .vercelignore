@@ -1,0 +1,17 @@
+# Vercel CLI 로 저장소 맨 위에서 올릴 때 빼는 것. (각 프로젝트의 Root Directory 가 api · web 이라 맨 위에서 올립니다)
+# 비밀 값(.env)은 절대 올리지 않습니다. 서버·웹의 설정 값은 Vercel 환경변수로 따로 넣습니다.
+.env
+.env.*
+!.env.example
+!.env.local.example
+env.json
+.vercel
+.venv
+__pycache__
+.pytest_cache
+node_modules
+.next
+# Flutter 앱은 Vercel 에 이 방법으로 올리지 않습니다. (맨 위의 app 폴더만 — web/src/app 은 빼지 않음)
+/app/
+/dev/
+.claude
