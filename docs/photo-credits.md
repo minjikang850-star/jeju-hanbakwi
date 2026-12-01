@@ -68,9 +68,15 @@
 
 ## 해안·포구 카드 사진 (my-jeju 브랜치)
 
-`web/src/lib/coast-sample.json` 의 `image` 칸. 이 화면에는 **저작권 걱정 없는 사진(CC0 · 퍼블릭 도메인)만** 썼습니다. 파일을 저장소에 넣지 않고 위키미디어 공용의 가로 960px 주소를 바로 불러옵니다(`next.config.ts` 의 `images.remotePatterns`). 카드에 "사진: 저작자 · 라이선스" 를 원본 링크와 함께 보여 줍니다.
+`web/src/lib/coast-sample.json` 의 `image` 칸(DB 시드 `supabase/seed_coast.sql` 에도 같은 값). 이 화면에는 **저작권 걱정 없는 사진(CC0 · 퍼블릭 도메인)** 과 **공공누리 제1유형** 사진(공공기관 사진, 출처를 밝히면 상업적 이용까지 자유)만 썼습니다. 파일을 저장소에 넣지 않고 위키미디어 공용의 가로 960px 주소를 바로 불러옵니다(`next.config.ts` 의 `images.remotePatterns`). 카드에 "사진: 저작자 · 라이선스" 를 원본 링크와 함께 보여 줍니다.
 
-사진이 있는 곳 9 / 전체 47. 나머지는 CC BY · CC BY-SA 사진만 있거나 사진을 찾지 못해 대체 그림으로 나옵니다.
+사진이 있는 곳 15 / 전체 47 (2026-12-01 에 6곳 추가). 나머지 32곳은 위키미디어 공용의 해당 분류(예: Category:Hyeopjae Beach)에 CC BY · CC BY-SA 사진만 있거나 사진이 없어 대체 그림으로 나옵니다.
+
+더 찾아본 곳과 결과 (2026-12-01):
+
+- 공공데이터: 한국관광공사 TourAPI · 관광사진 정보는 인증키가 있어야 해서(`api/.env` 의 `TOUR_API_KEY` 가 비어 있음) 쓰지 못함 → 키를 받으면 가장 많이 채울 수 있는 길입니다.
+- 위키미디어 공용: 장소마다 분류(Category)와 `hastemplate:KOGL` · `Cc-zero` · `PD-self` 검색. 대한민국역사박물관 현대사아카이브의 공공누리 제1유형 제주 사진(2019)에서 3곳을 찾음.
+- Unsplash: 위치가 비어 있거나 다른 지역(속초) 사진이 섞여 나와 장소를 확인할 수 없어 쓰지 않음. (해녀 동상 CC0 사진도 세화가 아닌 제주시 것이라 세화 해녀 식당가에 쓰지 않음)
 
 | 장소 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|
@@ -83,3 +89,9 @@
 | 성산항 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Harbor.JPG) |
 | 동문재래시장 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Dongmun_Market_01.JPG) |
 | 곽지해수욕장 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gwakji_Beach_in_Jeju_Island,_2022.jpg) |
+| 중문색달해수욕장 | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%A4%91%EB%AC%B8%EA%B4%80%EA%B4%91%EB%8B%A8%EC%A7%80_%EC%83%89%EB%8B%AC%ED%95%B4%EB%B3%80.jpg) |
+| 중문관광단지 식당가 (중문 색달해변) | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%A4%91%EB%AC%B8%EA%B4%80%EA%B4%91%EB%8B%A8%EC%A7%80_%EB%8D%94%EC%87%BC%EC%96%B4%ED%98%B8%ED%85%94%EC%A0%9C%EC%A3%BC%EC%99%80_%EC%A4%91%EB%AC%B8_%EC%83%89%EB%8B%AC%ED%95%B4%EB%B3%80.jpg) |
+| 서부두 횟집 거리 (제주항 방파제길) | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:Breakwater_road,_Jeju_Port_(1).jpg) |
+| 성산항 앞 식당가 (성산리 전경) | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan,_Jeju_Island.jpg) |
+| 애월항 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju.jpg) |
+| 애월 해안도로 카페 거리 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju_island.jpg) |

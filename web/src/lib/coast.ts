@@ -20,7 +20,7 @@ export type CoastPlace = {
   lng: number;
   one_liner: string;
   tags: string[];
-  /** 사진. 저작권 걱정 없는 사진(CC0·퍼블릭 도메인)을 찾은 곳만 있고, 없으면 카드가 대체 그림을 그립니다. */
+  /** 사진. 저작권 걱정 없는 사진(CC0·퍼블릭 도메인)이나 공공누리 제1유형 사진을 찾은 곳만 있고, 없으면 카드가 대체 그림을 그립니다. */
   image?: CoastImage;
 };
 

@@ -119,11 +119,11 @@ describe("임시 데이터", () => {
     expect(ids).toEqual(ids.map((_, i) => i + 1));
   });
 
-  it("사진은 저작권 걱정 없는 것(CC0·퍼블릭 도메인)만, next.config 가 허용한 주소에서 쓴다", () => {
+  it("사진은 저작권 걱정 없는 것(CC0·퍼블릭 도메인)과 공공누리 제1유형(공공데이터, 출처 표시)만, next.config 가 허용한 주소에서 쓴다", () => {
     const images = loadCoastPlaces().flatMap((p) => (p.image ? [p.image] : []));
     expect(images.length).toBeGreaterThan(0);
     for (const img of images) {
-      expect(["CC0", "Public domain"]).toContain(img.license);
+      expect(["CC0", "Public domain", "공공누리 제1유형"]).toContain(img.license);
       expect(img.src.startsWith("https://thumb.wikimedia.org/wikipedia/commons/")).toBe(true);
       expect(img.author).not.toBe("");
       expect(img.page.startsWith("https://commons.wikimedia.org/wiki/File:")).toBe(true);
