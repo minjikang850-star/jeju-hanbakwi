@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { loadCoastPlaces } from "./coast";
+import { kakaoDirectionsUrl, kakaoMapUrl, nearbyPlaces, sunSpots } from "./place";
+
+const places = loadCoastPlaces();
+const byTitle = (t: string) => places.find((p) => p.title === t)!;
+
+describe("sunSpots (일출·일몰 명소)", () => {
+  it("#일출 은 일출 명소, #노을 은 일몰 명소, 둘 다 없으면 빈 목록", () => {
+    expect(sunSpots(byTitle("성산일출봉"))).toEqual(["일출"]);
+    expect(sunSpots(byTitle("협재해수욕장"))).toEqual(["일몰"]);
+    expect(sunSpots(byTitle("김녕해수욕장"))).toEqual([]);
+  });
+  it("임시 데이터에 일출 명소와 일몰 명소가 모두 있다", () => {
+    expect(places.some((p) => sunSpots(p).includes("일출"))).toBe(true);
+    expect(places.some((p) => sunSpots(p).includes("일몰"))).toBe(true);
+  });
+});
+
+describe("nearbyPlaces", () => {
+  const seongsan = byTitle("성산일출봉");
+  const near = nearbyPlaces(places, seongsan);
+
+  it("자기 자신은 빼고, 가까운 순서로 4곳", () => {
+    expect(near).toHaveLength(4);
+    expect(near.map((n) => n.place.id)).not.toContain(seongsan.id);
+    for (let i = 1; i < near.length; i++) expect(near[i].km).toBeGreaterThanOrEqual(near[i - 1].km);
+  });
+  it("성산일출봉 가까이에는 성산항이 있다", () => {
+    expect(near.map((n) => n.place.title)).toContain("성산항");
+  });
+});
+
+describe("카카오맵 링크", () => {
+  it("이름과 좌표가 들어간 공개 주소", () => {
+    const p = byTitle("성산항");
+    expect(kakaoMapUrl(p)).toBe(`https://map.kakao.com/link/map/${encodeURIComponent("성산항")},${p.lat},${p.lng}`);
+    expect(kakaoDirectionsUrl(p).startsWith("https://map.kakao.com/link/to/")).toBe(true);
+  });
+});

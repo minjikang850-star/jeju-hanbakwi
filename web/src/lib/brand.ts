@@ -52,6 +52,27 @@ export const COAST_TEXT = {
   notice: "학습용 임시 데이터입니다. 운영 시간·입장 가능 여부는 방문 전에 꼭 확인하세요.",
 } as const;
 
+// 장소 상세 화면(/coast/[id]) 문구
+export const PLACE_TEXT = {
+  back: "해안·포구로 돌아가기",
+  basicHeading: "기본 정보",
+  travelHeading: "여행할 때 알아 두세요",
+  mapHeading: "지도",
+  nearbyHeading: "가까운 곳",
+  nearbyNote: "직선거리",
+  openMap: "카카오맵에서 보기",
+  directions: "여기까지 길찾기",
+  course: "코스 짜기로 가기",
+  notFound: "이 장소를 찾을 수 없어요.",
+  // 일출·일몰 (서버 GET /coast/sun → 한국천문연구원)
+  sunHeading: { 일출: "일출 명소", 일몰: "일몰 명소" },
+  sunTimeLabel: { 일출: "오늘 일출", 일몰: "오늘 일몰" },
+  sunSource: "한국천문연구원 공식 값 · 제주 기준 (동·서 끝은 몇 분 다를 수 있어요)",
+  sunLoading: "공식 일출·일몰 시각을 불러오는 중이에요...",
+  sunError: "공식 일출·일몰 시각을 지금 불러오지 못했어요. 한국천문연구원 사이트에서 확인하세요.",
+  sunLink: "한국천문연구원에서 장소별 시각 확인",
+} as const;
+
 // 코스 짜기 화면(/coast/course) 문구
 export const COURSE_TEXT = {
   menu: "코스 짜기",

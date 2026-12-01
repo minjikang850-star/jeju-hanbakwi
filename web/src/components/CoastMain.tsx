@@ -9,6 +9,7 @@ import { CardRow } from "@/components/CardRow";
 import { CoastCard } from "@/components/CoastCard";
 import { CoastHero } from "@/components/CoastHero";
 import { ErrorBox, Loading } from "@/components/States";
+import { SunToday } from "@/components/SunToday";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
 import { COAST_KINDS, type CoastKind, type CoastPlace } from "@/lib/coast";
@@ -71,6 +72,14 @@ export function CoastMain() {
           <span className="text-xs font-semibold md:text-sm">{COAST_TEXT.courseMenu}</span>
         </Link>
       </nav>
+
+      {/* 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다. */}
+      <SunToday
+        onPick={(tag) => {
+          f.pickTag(tag);
+          scrollToId("results");
+        }}
+      />
 
       {/* 테마 배너 — 누르면 그 해시태그로 거르고 결과로 내려갑니다. */}
       <section aria-labelledby="themes-heading" className="space-y-4">

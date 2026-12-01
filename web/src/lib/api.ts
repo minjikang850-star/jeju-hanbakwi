@@ -2,6 +2,7 @@
 // 서버 주소는 .env.local(배포에서는 Vercel 환경변수) 의 NEXT_PUBLIC_API_URL 로 정합니다.
 import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
 import type { RoadLeg } from "./course";
+import type { SunTimes } from "./place";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -37,4 +38,9 @@ export type CoastRoute = {
 /** 들르는 순서대로 장소 번호 2~10개. 서버가 못 구하면(503) ApiError 를 던지고, 화면은 직선 어림값을 씁니다. */
 export async function fetchCoastRoute(ids: number[]): Promise<CoastRoute> {
   return getJson<CoastRoute>(`/coast/route?ids=${ids.join(",")}`);
+}
+
+/** 오늘(한국 날짜) 제주 일출·일몰 — 한국천문연구원 공식 값 (docs/api.md 의 GET /coast/sun). 키가 없으면 503 → ApiError */
+export async function fetchSunTimes(): Promise<SunTimes> {
+  return getJson<SunTimes>("/coast/sun");
 }
