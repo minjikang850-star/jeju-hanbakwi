@@ -146,6 +146,7 @@ python -m tools.check_live --api https://<서버 주소>
 | AI 일정이 "간단 추천"으로만 나옴 | AI 키가 없거나 한도 초과, 또는 모델 이름이 바뀜 | `/status` 의 `ai`, Vercel 의 서버 로그, `GEMINI_MODEL` |
 | 며칠 뒤 DB 가 응답하지 않음 | 무료 Supabase 프로젝트는 오래 쓰지 않으면 일시 정지됨 | Supabase 대시보드에서 다시 켜기 |
 | 사진이 안 나옴 | 사진 주소가 `http://` 로 나옴 | `PUBLIC_API_URL` 설정 |
+| Vercel 목록의 맨 위 주소(미리보기·배포별 주소)로 열면 "해안 정보를 불러오지 못했어요", 사진도 안 나옴 | ① 미리보기(Preview) 빌드에 `NEXT_PUBLIC_API_URL` 이 없어 `localhost:8000` 을 부름 ② 서버가 `ALLOWED_ORIGINS` 의 주소 하나만 허용 | 웹 프로젝트의 `NEXT_PUBLIC_API_URL` 을 Preview 에도 넣고, 서버에 `ALLOWED_ORIGIN_REGEX` (예: `^https://jeju-hanbakwi-[a-z0-9-]+-내계정\.vercel\.app$`) 를 넣고 **다시 배포**. 평소에는 고정 주소(Domains 의 주소)로 들어갑니다 |
 | 서버 로그에 `SupabaseException: Invalid URL` (주소는 맞게 보임) | Windows PowerShell 5 에서 `"값" \| npx vercel env add …` 처럼 파이프로 넣으면 값 앞에 보이지 않는 글자(BOM, U+FEFF)가 붙음 | 변수를 지우고, 묻는 칸에 직접 붙여 넣거나 `--value "값"` 으로 다시 넣은 뒤 **다시 배포** |
 
 ## 다시 배포하기
