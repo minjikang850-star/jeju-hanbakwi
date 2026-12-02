@@ -212,6 +212,20 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 배포 서버 CORS: 고정 주소·배포별 주소·브랜치 주소 허용, 다른 계정 주소 거절 | ✅ 요청으로 확인 (pytest CORS 3개 추가, 24개 통과) |
 | 미리보기 주소를 브라우저로 열어 보기 | ⏳ Vercel 로그인(2단계 인증)이 걸려 있어 사람이 확인 — 새 미리보기 빌드는 환경변수를 넣은 뒤 만들어짐 |
 
+### my-jeju — 앱을 배포 서버에 붙여 확인 (2026-12-02)
+
+앱 `env.json` 의 `API_URL` 을 배포 서버 고정 주소(`https://jeju-hanbakwi-api-nine.vercel.app`)로 바꾸고, **로컬 서버를 끈 채로** 에뮬레이터에서 확인.
+
+| 항목 | 확인 |
+|---|---|
+| 배포 서버 `/coast` 가 500, `/coast/sun` 이 503 | ✅ 원인: Vercel Production 환경변수 `SUPABASE_SERVICE_ROLE_KEY` 가 Supabase 에서 "Invalid API key", `KASI_API_KEY` 가 실제 키가 아님(공공데이터포털 403). 로컬 `api/.env` 의 값으로 덮어쓰고(화면·로그에 값 출력 없이) 다시 배포 → 세 주소 모두 200 |
+| 배포 서버: `/coast` 47곳(사진 15) · `/coast/sun` 07:20/17:26 · `/coast/route` OSRM | ✅ |
+| 배포 웹 다시 배포(`jeju-hanbakwi-web-five.vercel.app`): 제목 "바당올레", 배포 서버를 부름, CORS 허용 | ✅ 브라우저 412px, 콘솔 오류 없음 |
+| 앱(에뮬레이터) 메인: 배너 사진 · 일출 07:20 · 일몰 17:26 · 카드 | ✅ 로컬 서버 꺼 둔 상태 |
+| 앱(에뮬레이터) 코스 탭: 동부 하루 코스, 도로 기준 구간(21.6km · 약 30분 등) · 지도 | ✅ |
+| 미리보기(git-my-jeju) 주소 | ⏳ Vercel 로그인 보호 + 환경변수가 Production 에만 있어 앱이 쓸 수 없음 — 앱·웹은 Production 고정 주소를 씀 |
+| `jeju-hanbakwi-api.vercel.app` (이름이 비슷한 주소) | 내 계정 것이 아님 — main 버전(제주 한 바퀴)이 열림. 내 고정 주소는 `-nine` / `-five` |
+
 ### my-jeju — 이름 "바당올레" · 발자국 로고 · 배너 제주어 다시 (2026-12-01)
 
 | 항목 | 확인 |
