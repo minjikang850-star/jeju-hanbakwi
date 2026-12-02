@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+
+import '../brand.dart';
+import '../theme.dart';
+
+/// 화면 맨 아래의 "학습용 결과물(공식 안내 아님)" 안내. 웹의 layout.tsx footer 와 같은 문구입니다.
+class FooterNote extends StatelessWidget {
+  const FooterNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(Brand.disclaimer, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          SizedBox(height: 4),
+          Text(Brand.disclaimerDetail, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 섹션 제목 (굵은 큰 글자)
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing});
+  final String text;
+  final String? trailing; // 오른쪽 작은 글자 (예: "5곳")
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+          if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        ],
+      ),
+    );
+  }
+}

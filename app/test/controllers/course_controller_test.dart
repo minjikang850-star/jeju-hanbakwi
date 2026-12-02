@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/controllers/course_controller.dart';
+import 'package:jeju_hanbakwi/controllers/load_status.dart';
+
+import '../support.dart';
+
+/// 도로 정보를 묻는 타이머(0초)와 응답이 끝나기를 기다립니다.
+Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 10));
+
+void main() {
+  CourseController make(FakeApi api) => CourseController(api: api, roadWait: Duration.zero);
+
+  test('불러오면 기본(동부 하루) 코스를 직선 어림으로 짜고, 곧 도로 기준으로 바꾼다', () async {
+    final api = FakeApi();
+    final c = make(api);
+    await c.load();
+    expect(c.status, LoadStatus.ready);
+    expect(c.course.stops, hasLength(6));
+    expect(c.course.stops.every((s) => s.place.area == '동부'), isTrue);
+    expect(c.course.isRoad, isFalse);
+    expect(c.roadStatus, LoadStatus.loading);
+
+    await settle();
+    expect(api.routeCalls.single, c.course.stops.map((s) => s.place.id).toList());
+    expect(c.roadStatus, LoadStatus.ready);
+    expect(c.course.isRoad, isTrue);
+    expect(c.roadPath, isNotNull);
+    // 가짜 도로는 구간마다 10km · 12분 → 일정에는 5분 단위로 올린 15분
+    expect(c.summary.legs.every((l) => l.km == 10 && l.minutes == 15), isTrue);
+  });
+
+  test('도로 정보를 못 받으면 error 이고 직선 어림 코스를 그대로 보여 준다', () async {
+    final c = make(FakeApi(failRoute: true));
+    await c.load();
+    await settle();
+    expect(c.roadStatus, LoadStatus.error);
+    expect(c.course.isRoad, isFalse);
+    expect(c.roadPath, isNull);
+    expect(c.course.stops, isNotEmpty);
+  });
+
+  test('조건을 바꾸면 새 코스를 짜고 고른 장소를 풀며, 같은 순서는 다시 묻지 않는다', () async {
+    final api = FakeApi();
+    final c = make(api);
+    await c.load();
+    await settle();
+    c.select(2);
+    expect(c.active, 2);
+    c.select(2);
+    expect(c.active, isNull, reason: '같은 장소를 다시 누르면 풂');
+
+    c.select(1);
+    c.setArea('서부');
+    expect(c.active, isNull);
+    expect(c.course.stops.every((s) => s.place.area == '서부'), isTrue);
+    await settle();
+    expect(api.routeCalls, hasLength(2));
+
+    c.setArea('서부'); // 같은 조건 → 같은 순서
+    await settle();
+    expect(api.routeCalls, hasLength(2));
+  });
+
+  test('동행·테마 칩은 다시 누르면 풀고, "다른 코스 보기" 는 다른 장소를 고른다', () async {
+    final c = make(FakeApi());
+    await c.load();
+    c.toggleCompanion('연인과');
+    expect(c.companion, '연인과');
+    c.toggleCompanion('연인과');
+    expect(c.companion, isNull);
+    c.toggleTag('일출');
+    expect(c.tag, '일출');
+    c.toggleTag('일출');
+    expect(c.tag, isNull);
+
+    final before = c.course.stops.map((s) => s.place.id).join(',');
+    c.reshuffle();
+    expect(c.course.stops.map((s) => s.place.id).join(','), isNot(before));
+  });
+
+  test('테마 칩에는 맛집에만 있는 태그(카페·시장)가 나오지 않는다', () async {
+    final c = make(FakeApi());
+    await c.load();
+    expect(c.tags, isNot(contains('카페')));
+    expect(c.tags, contains('노을'));
+  });
+
+  test('서버가 꺼져 있으면 error', () async {
+    final c = make(FakeApi(failPlaces: true));
+    await c.load();
+    expect(c.status, LoadStatus.error);
+    expect(c.course.stops, isEmpty);
+  });
+
+  test('늦게 온 도로 정보가 화면을 닫은 뒤에 와도 오류가 나지 않는다', () async {
+    final c = make(FakeApi());
+    await c.load();
+    c.dispose();
+    await settle();
+  });
+}

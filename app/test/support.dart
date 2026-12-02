@@ -1,167 +1,90 @@
-import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
-import 'package:jeju_hanbakwi/models/itinerary.dart';
-import 'package:jeju_hanbakwi/models/spot.dart';
-import 'package:jeju_hanbakwi/models/topic.dart';
-import 'package:jeju_hanbakwi/models/trip.dart';
-import 'package:jeju_hanbakwi/models/weather.dart';
+import 'package:jeju_hanbakwi/models/coast_place.dart';
+import 'package:jeju_hanbakwi/models/coast_route.dart';
+import 'package:jeju_hanbakwi/models/sun_times.dart';
 
-import 'topics_support.dart';
+/// 웹의 web/src/lib/coast-sample.json 을 그대로 복사한 시험용 데이터 (DB 시드 supabase/seed_coast.sql 의 원본).
+/// 그 파일은 사진을 image: {src, author, license, page} 로 들고 있어서,
+/// 서버가 주는 모양(image_url · image_credit · image_source_url)으로 바꿔 돌려줍니다.
+List<Map<String, dynamic>> sampleCoastJson() {
+  final raw = jsonDecode(File('test/fixtures/coast_sample.json').readAsStringSync()) as List;
+  final result = <Map<String, dynamic>>[];
+  for (final item in raw.cast<Map<String, dynamic>>()) {
+    final image = item['image'] as Map?;
+    result.add({
+      for (final e in item.entries)
+        if (e.key != 'image') e.key: e.value,
+      'image_url': image?['src'],
+      'image_credit': image == null ? null : '${image['author']} · ${image['license']}',
+      'image_source_url': image?['page'],
+    });
+  }
+  return result;
+}
 
-export 'topics_support.dart';
+/// 위 시험용 데이터를 앱 모양으로.
+List<CoastPlace> samplePlaces() => [for (final j in sampleCoastJson()) CoastPlace.fromJson(j)!];
 
-/// 테스트에서 쓰는 관광지 JSON (docs/api.md 의 Spot 모양).
-Map<String, dynamic> spotJson({int id = 1, String title = '성산일출봉', bool indoor = false, String? imageUrl}) => {
-  'id': id,
-  'title': title,
-  'category': '관광지',
-  'area': '동부',
-  'address': '제주특별자치도 서귀포시 성산읍 일출로 284-12',
-  'lat': 33.4581,
-  'lng': 126.9426,
-  'image_url': imageUrl,
-  'overview': '긴 소개 글',
-  'one_liner': '한 줄 소개',
-  'theme_tags': ['오름', '바다'],
-  'indoor': indoor,
+CoastPlace placeByTitle(List<CoastPlace> places, String title) => places.firstWhere((p) => p.title == title);
+CoastPlace placeById(List<CoastPlace> places, int id) => places.firstWhere((p) => p.id == id);
+
+const sunJson = {
+  'date': '2026-12-01',
+  'location': '제주',
+  'sunrise': '07:24',
+  'sunset': '17:25',
+  'source': '한국천문연구원',
+  'source_url': 'https://astro.kasi.re.kr/life/pageView/9',
 };
 
-Map<String, dynamic> weatherJson({bool rainy = true}) => {
-  'rainy_today': rainy,
-  'message': '오늘 제주는 비 소식이 있어요. 실내 코스를 추천해요.',
-  'areas': [
-    {
-      'area': '제주시',
-      'days': [
-        {'date': '2026-12-01', 'label': '비', 'icon': 'rain', 'temp_min': 8.1, 'temp_max': 12.4, 'rain_prob': 80},
-      ],
-    },
-  ],
-};
-
-/// 서버 없이 화면을 시험하기 위한 가짜 ApiClient. 어떤 조건으로 불렸는지 기록합니다.
+/// 서버 없이 컨트롤러·화면을 시험하는 가짜 ApiClient. 무엇이 불렸는지 기록하고, 실패를 흉내 낼 수 있습니다.
 class FakeApi extends ApiClient {
-  FakeApi({this.spots = const [], this.total, this.rainy = true, this.failSpots = false})
-    : super(baseUrl: 'http://fake');
+  FakeApi({List<CoastPlace>? places, this.failPlaces = false, this.failSun = false, this.failRoute = false})
+      : places = places ?? samplePlaces(),
+        super(baseUrl: 'http://fake');
 
-  final List<Spot> spots;
-  final int? total;
-  final bool rainy;
-  bool failSpots;
+  List<CoastPlace> places;
+  bool failPlaces;
+  bool failSun;
+  bool failRoute;
 
-  final List<Map<String, Object?>> spotCalls = [];
+  int placeCalls = 0;
+  int sunCalls = 0;
+  final List<List<int>> routeCalls = [];
 
-  @override
-  Future<Meta> getMeta() async => const Meta(themes: ['바다', '오름'], areas: ['제주시', '동부'], categories: ['관광지']);
-
-  @override
-  Future<Weather> getWeather() async => Weather.fromJson(weatherJson(rainy: rainy));
-
-  // 기업 주제: 화면 테스트가 서버 없이 돌도록 샘플 응답을 줍니다.
-  @override
-  Future<List<Topic>> getTopics() async => [for (final j in topicsJson()) Topic.fromJson(j)];
+  static const _down = ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
 
   @override
-  Future<CoastTour> getCoastTour() async => CoastTour.fromJson(coastJson());
-
-  @override
-  Future<GlobalGuide> getGlobalGuide({String lang = 'en'}) async => GlobalGuide.fromJson(globalJson(lang: lang));
-
-  @override
-  Future<LocalGuide> getLocalGuide({int? month}) async => LocalGuide.fromJson(localJson(month: month ?? 11));
-
-  @override
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor,
-    int size = 20,
-  }) async {
-    spotCalls.add({'q': q, 'theme': theme, 'area': area, 'indoor': indoor, 'cursor': cursor, 'size': size});
-    if (failSpots) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
-    // 진짜 서버처럼: total 은 첫 묶음(cursor 없음)에서만, 아직 남았으면 next_cursor 를 줍니다.
-    final all = total ?? spots.length;
-    final received = (cursor ?? 0) + spots.length;
-    return SpotPage(
-      items: spots,
-      nextCursor: received < all ? received : null,
-      total: cursor == null ? all : null,
-      size: size,
-    );
-  }
-}
-
-/// 응답 시점을 테스트가 정하는 API. gated 를 켜면 getSpots 가 Completer 가 풀릴 때까지 기다립니다.
-class GatedApi extends FakeApi {
-  GatedApi({super.spots, super.total});
-  bool gated = false;
-  final pending = <({String? theme, int? cursor, Completer<SpotPage> done})>[];
-
-  @override
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor,
-    int size = 20,
-  }) {
-    if (!gated) {
-      return super.getSpots(q: q, theme: theme, area: area, category: category, indoor: indoor, cursor: cursor, size: size);
-    }
-    final done = Completer<SpotPage>();
-    pending.add((theme: theme, cursor: cursor, done: done));
-    return done.future;
-  }
-}
-
-/// 테스트용 묶음. 첫 묶음(기본)은 total 이 숫자, 이어지는 묶음은 total 을 null 로 줍니다.
-SpotPage pageOf(List<String> titles, {int? total = 2, int? nextCursor, int startId = 100}) => SpotPage(
-  items: [for (var i = 0; i < titles.length; i++) Spot.fromJson(spotJson(id: startId + i, title: titles[i]))],
-  nextCursor: nextCursor,
-  total: total,
-  size: 20,
-);
-
-const planDay = ItineraryDay(
-  day: 1,
-  date: null,
-  weather: null,
-  items: [ItineraryItem(time: '오전', spotId: 1, title: '성산일출봉', reason: '일출')],
-);
-
-/// 일정 짜기·저장만 흉내 내는 가짜 서버. 불린 내용을 기록합니다.
-class PlanApi extends FakeApi {
-  bool failPlan = false;
-  bool failSave = false;
-
-  /// true 면 서버가 일정을 자동으로 저장해 준 것처럼 답합니다(로그인한 채로 짠 경우).
-  bool autoSaved = false;
-  final planCalls = <Map<String, Object?>>[];
-  final saveCalls = <String>[];
-
-  @override
-  Future<PlanResult> plan({required String message, int days = 2, String? companions, String? startDate}) async {
-    planCalls.add({'message': message, 'days': days, 'companions': companions, 'startDate': startDate});
-    if (failPlan) throw const ApiException('지금은 이 기능을 쓸 수 없어요.', statusCode: 503);
-    return PlanResult(
-      mode: 'ai',
-      answer: '추천이에요',
-      itinerary: const [planDay],
-      sources: const [],
-      savedTrip: autoSaved ? (id: 7, title: message) : null,
-    );
+  Future<List<CoastPlace>> getCoastPlaces() async {
+    placeCalls++;
+    if (failPlaces) throw _down;
+    return places;
   }
 
   @override
-  Future<Trip> saveTrip({required String title, required List<ItineraryDay> itinerary}) async {
-    saveCalls.add(title);
-    if (failSave) throw const ApiException('로그인이 필요해요.', statusCode: 401);
-    return Trip(id: 1, title: title, itinerary: itinerary, createdAt: '');
+  Future<SunTimes> getSunTimes() async {
+    sunCalls++;
+    if (failSun) throw const ApiException('일출·일몰 시각을 지금 가져올 수 없습니다.', statusCode: 503);
+    return SunTimes.fromJson(sunJson);
+  }
+
+  /// 구간마다 10km · 12분인 도로를 돌려줍니다.
+  @override
+  Future<CoastRoute> getCoastRoute(List<int> ids) async {
+    routeCalls.add(ids);
+    if (failRoute) throw const ApiException('도로 경로를 지금 가져올 수 없습니다.', statusCode: 503);
+    final byId = {for (final p in places) p.id: p};
+    return CoastRoute.fromJson({
+      'source': 'osrm',
+      'legs': [
+        for (var i = 0; i + 1 < ids.length; i++) {'from_id': ids[i], 'to_id': ids[i + 1], 'km': 10.0, 'minutes': 12},
+      ],
+      'path': [for (final id in ids) [byId[id]!.lat, byId[id]!.lng]],
+      'total_km': 10.0 * (ids.length - 1),
+      'total_minutes': 12 * (ids.length - 1),
+    });
   }
 }

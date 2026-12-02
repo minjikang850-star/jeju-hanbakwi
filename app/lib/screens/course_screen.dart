@@ -1,0 +1,317 @@
+import 'package:flutter/material.dart';
+
+import '../app_scope.dart';
+import '../brand.dart';
+import '../controllers/course_controller.dart';
+import '../controllers/load_status.dart';
+import '../logic/course.dart';
+import '../models/coast_place.dart';
+import '../theme.dart';
+import '../widgets/course_map.dart';
+import '../widgets/course_timeline.dart';
+import '../widgets/footer_note.dart';
+import '../widgets/state_views.dart';
+
+/// "나만의 코스 만들기". 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다. (웹의 /coast/course)
+class CourseScreen extends StatefulWidget {
+  const CourseScreen({super.key});
+
+  @override
+  State<CourseScreen> createState() => _CourseScreenState();
+}
+
+class _CourseScreenState extends State<CourseScreen> {
+  late final CourseController _c = CourseController(api: AppScope.of(context).api);
+  final _mapKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _c.load();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  // 일정 카드를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
+  void _selectFromList(int index) {
+    _c.select(index);
+    final target = _mapKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 400), alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListenableBuilder(
+        listenable: _c,
+        builder: (context, _) {
+          final wide = MediaQuery.sizeOf(context).width >= 1000;
+          final choices = _Choices(c: _c);
+          final result = _Result(c: _c, mapKey: _mapKey, onSelect: _selectFromList);
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: CenteredBody(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(CourseText.eyebrow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                  const SizedBox(height: 4),
+                  const Text(CourseText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  const Text(CourseText.subtitle, style: TextStyle(color: AppColors.muted)),
+                  const SizedBox(height: 20),
+                  // 넓은 화면은 왼쪽에 고르는 곳, 오른쪽에 결과. 좁은 화면은 위아래로.
+                  if (wide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 320, child: choices),
+                        const SizedBox(width: 24),
+                        Expanded(child: result),
+                      ],
+                    )
+                  else ...[
+                    choices,
+                    const SizedBox(height: 24),
+                    result,
+                  ],
+                  const FooterNote(),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 고르는 곳: 얼마나 · 어디로 · 누구와 · 이런 바다
+class _Choices extends StatelessWidget {
+  const _Choices({required this.c});
+  final CourseController c;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _ChoiceGroup(
+              label: CourseText.durationLabel,
+              options: durations,
+              display: (d) => '$d 코스',
+              isSelected: (d) => c.duration == d,
+              onTap: c.setDuration,
+            ),
+            _ChoiceGroup(label: CourseText.areaLabel, options: coastAreas, isSelected: (a) => c.area == a, onTap: c.setArea),
+            _ChoiceGroup(
+              label: CourseText.companionLabel,
+              options: companions,
+              isSelected: (who) => c.companion == who,
+              onTap: c.toggleCompanion,
+            ),
+            _ChoiceGroup(
+              label: CourseText.tagLabel,
+              options: c.tags,
+              display: (t) => '#$t',
+              isSelected: (t) => c.tag == t,
+              onTap: c.toggleTag,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChoiceGroup extends StatelessWidget {
+  const _ChoiceGroup({required this.label, required this.options, required this.isSelected, required this.onTap, this.display});
+  final String label;
+  final List<String> options;
+  final bool Function(String) isSelected;
+  final ValueChanged<String> onTap;
+  final String Function(String)? display;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final o in options)
+                ChoiceChip(label: Text(display?.call(o) ?? o), selected: isSelected(o), onSelected: (_) => onTap(o)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 결과: 불러오는 중 · 오류 · 코스 없음 · 코스(합계 → 지도 → 일정)
+class _Result extends StatelessWidget {
+  const _Result({required this.c, required this.mapKey, required this.onSelect});
+  final CourseController c;
+  final GlobalKey mapKey;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    if (c.status == LoadStatus.loading) {
+      return const SizedBox(height: 200, child: LoadingView(message: CoastText.loading));
+    }
+    if (c.status == LoadStatus.error) return ErrorView(message: CoastText.error, onRetry: c.load);
+
+    final course = c.course;
+    final stops = course.stops;
+    final notice = const Padding(
+      padding: EdgeInsets.only(top: 12),
+      child: Text(CourseText.notice, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+    );
+    if (stops.isEmpty) {
+      return Column(children: [const EmptyView(message: CourseText.empty, icon: Icons.route_outlined), notice]);
+    }
+
+    final summary = c.summary;
+    final wide = MediaQuery.sizeOf(context).width >= 768;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 8,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${c.area} ${c.duration} 코스${c.companion != null ? ' · ${c.companion}' : ''}',
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+                const Text(CourseText.orderNote, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              ],
+            ),
+            FilledButton.icon(
+              onPressed: c.reshuffle,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text(CourseText.reshuffle),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // 한눈에 보는 합계
+        Card(
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                _Stat(icon: Icons.schedule, label: '일정', value: '${stops.first.time} ~ ${course.endTime}'),
+                const VerticalDivider(width: 1, color: AppColors.line),
+                _Stat(icon: Icons.place_outlined, label: '들르는 곳', value: '${stops.length}곳'),
+                const VerticalDivider(width: 1, color: AppColors.line),
+                _Stat(
+                  icon: Icons.directions_car_outlined,
+                  label: course.isRoad ? '차로 이동 (도로)' : '차로 이동 (직선 어림)',
+                  value: '${formatDuration(summary.driveMinutes)} · ${formatKm(summary.driveKm)}km',
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (c.companion != null)
+          Container(
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
+            child: Text(CourseText.companionHints[c.companion] ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+        const SizedBox(height: 12),
+        ClipRRect(
+          key: mapKey,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: SizedBox(
+            height: wide ? 380 : 280,
+            child: CourseMap(stops: stops, legs: summary.legs, roadPath: c.roadPath, active: c.active, onSelect: c.select),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // 거리·시간이 무엇을 기준으로 했는지 늘 밝힙니다.
+        _RoadNote(status: c.roadStatus),
+        const SizedBox(height: 12),
+        CourseTimeline(stops: stops, legs: summary.legs, road: course.isRoad, active: c.active, onSelect: onSelect),
+        notice,
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 14, color: AppColors.muted),
+                const SizedBox(width: 3),
+                Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.muted))),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(value, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RoadNote extends StatelessWidget {
+  const _RoadNote({required this.status});
+  final LoadStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = switch (status) {
+      LoadStatus.idle => '',
+      LoadStatus.loading => CourseText.roadLoading,
+      LoadStatus.ready => CourseText.roadReady,
+      LoadStatus.error => CourseText.roadError,
+    };
+    if (text.isEmpty) return const SizedBox.shrink();
+    final error = status == LoadStatus.error;
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 12,
+        color: error ? AppColors.secondary : AppColors.muted,
+        fontWeight: error ? FontWeight.w700 : FontWeight.w400,
+      ),
+    );
+  }
+}

@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 /// 디자인 토큰(docs/design.md). 이 값 몇 개만 바꾸면 브랜드 색이 통째로 바뀝니다.
 class AppColors {
-  static const primary = Color(0xFFF26B1D); // 감귤 오렌지: 주요 버튼, 선택된 칩
-  static const primaryDark = Color(0xFFD4560F); // 눌림
-  static const secondary = Color(0xFF0F766E); // 바다 틸: 태그, 링크
-  static const ink = Color(0xFF1F2430); // 본문 글자
-  static const muted = Color(0xFF6B7280); // 보조 글자
-  static const line = Color(0xFFE7E2DA); // 테두리
-  static const sand = Color(0xFFFAF7F2); // 페이지 바탕
+  // 바당올레 색: deep ocean · sea glass · sand beige · warm ivory · jeju stone · forest green (웹 globals.css 와 같은 값)
+  static const primary = Color(0xFF164B55); // deep ocean: 주요 버튼, 선택된 칩, 구경할 곳 핀, 코스 선
+  static const primaryDark = Color(0xFF0F3A42); // 더 깊은 바다: 버튼 눌림
+  static const secondary = Color(0xFF9A6342); // jeju stone 을 한 단계 진하게: 링크·태그 글자, 식사 핀
+  static const jejustone = Color(0xFFB77B55); // jeju stone: 일출·일몰, 주의 같은 따뜻한 강조 바탕
+  static const seaglass = Color(0xFF83BFC0); // sea glass: 해변·바다 느낌의 옅은 강조
+  static const ink = Color(0xFF34433C); // forest green: 본문 글자, 어두운 바탕
+  static const muted = Color(0xFF63706A); // 보조 글자
+  static const line = Color(0xFFE8E3D7); // sand beige: 테두리
+  static const sand = Color(0xFFF7F5EF); // warm ivory: 페이지 바탕
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
 }
 

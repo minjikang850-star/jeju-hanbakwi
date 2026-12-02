@@ -1,0 +1,104 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/logic/coast_filter.dart';
+import 'package:jeju_hanbakwi/models/coast_place.dart';
+
+import 'support.dart';
+
+// 웹의 web/src/lib/coast.test.ts 와 같은 내용을 시험합니다.
+
+CoastPlace place(int id, String kind, String area, List<String> tags, {CoastImage? image}) =>
+    CoastPlace(id: id, title: '곳$id', kind: kind, area: area, lat: 33.4, lng: 126.5, tags: tags, image: image);
+
+void main() {
+  final places = [
+    place(1, '해변', '서부', ['노을', '해수욕']),
+    place(2, '포구', '서부', ['배 타기']),
+    place(3, '해안 명소', '동부', ['노을']),
+  ];
+  List<int> ids(List<CoastPlace> list) => [for (final p in list) p.id];
+
+  group('filterCoast', () {
+    test('조건이 없으면 모두 돌려준다', () {
+      expect(filterCoast(places), hasLength(3));
+    });
+    test('권역과 태그를 함께 건다', () {
+      expect(ids(filterCoast(places, area: '서부', tag: '노을')), [1]);
+    });
+    test('맞는 곳이 없으면 빈 목록', () {
+      expect(filterCoast(places, area: '제주시'), isEmpty);
+    });
+  });
+
+  group('검색어 (matchesQuery · filterCoast 의 query)', () {
+    const sea = CoastPlace(
+      id: 9,
+      title: '월정리해수욕장',
+      kind: '해변',
+      area: '동부',
+      address: '제주시 구좌읍',
+      lat: 33.4,
+      lng: 126.5,
+      oneLiner: '카페가 늘어선 해변',
+      tags: ['노을'],
+    );
+    test('이름·주소·소개·태그·종류·권역 어디에 있어도 찾는다', () {
+      for (final q in ['월정리', '구좌읍', '카페', '노을', '해변', '동부']) {
+        expect(matchesQuery(sea, q), isTrue, reason: q);
+      }
+    });
+    test('낱말마다 따로 찾아 모두 맞아야 한다 (# 는 무시)', () {
+      expect(matchesQuery(sea, '월정리 해변'), isTrue);
+      expect(matchesQuery(sea, '#노을 카페'), isTrue);
+      expect(matchesQuery(sea, '월정리 서부'), isFalse);
+    });
+    test('없는 말이면 걸리지 않고, 빈 검색어는 모두 남긴다', () {
+      expect(matchesQuery(sea, '한라산'), isFalse);
+      expect(filterCoast(places, query: '  '), hasLength(3));
+    });
+    test('실제 데이터에서도 낱말을 나눠 찾는다', () {
+      final found = filterCoast(samplePlaces(), query: '월정리 해변');
+      expect(found.map((p) => p.title), contains('월정리해수욕장'));
+    });
+    test('검색어와 권역을 함께 건다', () {
+      expect(ids(filterCoast([...places, sea], area: '동부', query: '노을')), [3, 9]);
+    });
+  });
+
+  group('areaCovers', () {
+    const img = CoastImage(src: 's', author: 'a', license: 'CC0', page: 'p');
+    test('권역마다 사진이 있는 첫 곳을 고르고, 없으면 null', () {
+      final covers = areaCovers([place(1, '해변', '서부', []), place(2, '포구', '서부', [], image: img), place(3, '해변', '서부', [], image: img)]);
+      expect(covers['서부']?.id, 2);
+      expect(covers['제주시'], isNull);
+    });
+    test('시험용 데이터는 네 권역 모두 대표 사진이 있다', () {
+      final covers = areaCovers(samplePlaces());
+      for (final a in coastAreas) {
+        expect(covers[a], isNotNull, reason: a);
+      }
+    });
+  });
+
+  test('테마 배너의 해시태그가 데이터에 있다 (brand.dart)', () {
+    final tags = popularTags(samplePlaces());
+    for (final t in CoastText.themes) {
+      expect(tags, contains(t.tag));
+    }
+  });
+
+  group('groupByKind · countByArea · popularTags', () {
+    test('종류별로 나눈다', () {
+      final g = groupByKind(places);
+      expect(ids(g['해변']!), [1]);
+      expect(ids(g['포구']!), [2]);
+      expect(g['맛집'], isEmpty);
+    });
+    test('권역 개수를 센다 (없는 권역은 0)', () {
+      expect(countByArea(places), {'제주시': 0, '동부': 1, '서귀포시': 0, '서부': 2});
+    });
+    test('많이 쓰인 태그가 앞에 오고, 같으면 가나다순', () {
+      expect(popularTags(places), ['노을', '배 타기', '해수욕']);
+    });
+  });
+}

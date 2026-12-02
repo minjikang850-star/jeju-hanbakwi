@@ -88,29 +88,3 @@ class CenteredBody extends StatelessWidget {
     );
   }
 }
-
-/// 알약 모양 검색바. 입력 후 키보드의 확인을 누르면 [onSubmitted] 가 불립니다.
-class SearchPill extends StatelessWidget {
-  const SearchPill({super.key, required this.controller, required this.hint, required this.onSubmitted});
-  final TextEditingController controller;
-  final String hint;
-  final ValueChanged<String> onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      textInputAction: TextInputAction.search,
-      onSubmitted: onSubmitted,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: IconButton(
-          tooltip: '검색',
-          icon: const Icon(Icons.arrow_forward),
-          onPressed: () => onSubmitted(controller.text),
-        ),
-      ),
-    );
-  }
-}
