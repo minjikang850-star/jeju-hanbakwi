@@ -291,7 +291,17 @@ main 브랜치의 강사 샘플 앱(홈·탐색·AI 플래너·내 여행·기�
 | 도로 정보를 못 받으면 직선 어림 + 안내 | ✅ | ⏳ 브라우저에서 OSRM 을 끊어 보지는 않음 | — |
 | 넓은 화면 왼쪽 메뉴 · 코스 2단 | ✅ | ✅ | — |
 | 카카오맵 길찾기 · 공식 안내 링크 열기 (url_launcher) | — | ⏳ headless 브라우저라 새 창을 눈으로 확인하지 못함 | — |
-| 안드로이드 에뮬레이터 | — | ⏳ 이번에는 크롬(웹 빌드)으로만 확인 | ⏳ |
+| 안드로이드 에뮬레이터 (Medium_Phone_API_37.0) | — | ✅ 메인(배너·일출 07:20·일몰 17:26·카드) · 코스 탭(동부 하루 코스, 도로 기준 1시간 20분) | ✅ `10.0.2.2:8000` |
+
+#### 안드로이드 빌드 설정을 Flutter 3.50 에 맞춤 (2026-12-02)
+
+Flutter 3.50 은 Gradle 9.3.1 · AGP 9.1.1 · Kotlin 2.4.10 이상을 요구해서, main 에서 가져온 설정(Gradle 8.12 · AGP 8)으로는
+빌드가 되지 않았습니다. Flutter 3.50 새 프로젝트 템플릿과 같은 값으로 맞춤: Gradle 9.5.0 · AGP 9.3.1 · Kotlin 2.4.20,
+`kotlinOptions` → `kotlin { compilerOptions }`, `android.newDsl=false` · `android.builtInKotlin=false`.
+
+- ✅ `flutter build apk --debug` 성공 (JDK 21, NDK 28.2.13676358) → 에뮬레이터에 설치·실행
+- ✅ analyze 오류·경고 0건(사용 중단 예고 안내 23건만) · 테스트 84건 통과
+- 처음 한 번: Java 25 는 Gradle 이 지원하지 않아 JDK 21 을 `flutter config --jdk-dir` 로 지정 (README 참고)
 
 ## 사진과 예시 데이터 (2026-11-20)
 

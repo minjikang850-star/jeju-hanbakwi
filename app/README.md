@@ -20,6 +20,23 @@ flutter run --dart-define-from-file=env.json                 # 안드로이드 �
 flutter run -d chrome --dart-define-from-file=env.json       # 크롬
 ```
 
+### 안드로이드 에뮬레이터로 실행하기 (Windows)
+
+```bash
+flutter emulators                                   # 만들어 둔 에뮬레이터 이름 보기
+flutter emulators --launch Medium_Phone_API_37.0    # 에뮬레이터 켜기 (이름은 위에서 본 것)
+flutter devices                                     # emulator-5554 가 보이면 준비 끝
+flutter run -d emulator-5554 --dart-define-from-file=env.json
+```
+
+실행 중 터미널에서 `r` 은 바로 고친 것 반영(핫 리로드), `R` 은 처음부터 다시, `q` 는 끝내기입니다.
+
+처음 한 번만 할 일 (안드로이드 빌드가 안 될 때):
+
+- **Java 버전**: 이 앱의 Gradle 은 Java 25 를 지원하지 않습니다. JDK 21 을 설치한 뒤 `flutter config --jdk-dir=<JDK 21 폴더>`.
+- **NDK·SDK**: Flutter 3.50 은 NDK `28.2.13676358` 과 Android SDK 36 을 씁니다. Android Studio → SDK Manager 에서 설치하거나, 첫 빌드 때 자동으로 받습니다.
+- 빌드 중 "Could not parse POM" 같은 오류가 나면 내려받던 파일이 깨진 것입니다. `cd android && gradlew --stop` 후 `%USERPROFILE%\.gradle\caches` 폴더를 지우고 다시 빌드하세요.
+
 ## 설정 값 (`env.json`)
 
 - `API_URL`: 서버(FastAPI) 주소. 안드로이드 에뮬레이터는 `http://10.0.2.2:8000`, 크롬은 `http://localhost:8000`.
