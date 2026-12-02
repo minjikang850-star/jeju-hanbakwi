@@ -1,0 +1,23 @@
+# 포트폴리오 — 「바당올레」 (웹 · 앱)
+
+main 브랜치의 `portfolio/jeju_portfolio.pdf`(수업 샘플 「제주 한 바퀴」)와 같은 목차 구성으로 만든 바당올레의 포트폴리오입니다.
+
+| 파일 | 설명 |
+|---|---|
+| [badang_portfolio.pdf](badang_portfolio.pdf) | A4 19쪽. 개요 · 목적 · 도입 배경 · 아키텍처 · 도구 · 유스케이스 · 흐름도 · 기능 명세 · 화면 명세 · DB · API · 주요 기능 · 테스트 · 배포 · 한계 |
+| [badang_portfolio.html](badang_portfolio.html) | PDF 의 원본. 글을 고치려면 이 파일을 고친 뒤 아래 방법으로 PDF 를 다시 만듭니다 |
+| `img/` | 화면 캡처 — `web-*` 배포 웹(1280px), `m-*` 배포 웹(휴대폰 폭 390px), `app-*` 안드로이드 에뮬레이터 앱(배포 서버 연결) |
+
+- 배포 주소: 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs>
+- 화면은 모두 2026-12-02 에 배포 서버에 연결해 캡처했습니다. 숫자(테스트 184건 = 서버 32 · 웹 68 · 앱 84, 장소 47곳)도 같은 날 기준입니다.
+
+## PDF 다시 만들기 (Windows, 크롬)
+
+이 폴더에서 실행합니다. 글꼴(Pretendard)을 인터넷에서 받아 오므로 인터넷이 연결된 상태에서 만듭니다.
+
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --virtual-time-budget=15000 `
+  --print-to-pdf="$PWD\badang_portfolio.pdf" "file:///$($PWD -replace '\\','/')/badang_portfolio.html"
+```
+
+한 쪽의 내용이 A4 한 장보다 길어지면 PDF 에 반쯤 빈 쪽이 생깁니다. 그때는 그 쪽의 표나 그림을 줄이거나 `<section class="page">` 로 쪽을 나눕니다.
