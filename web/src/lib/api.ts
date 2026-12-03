@@ -2,13 +2,22 @@
 // 서버 주소는 .env.local(배포에서는 Vercel 환경변수) 의 NEXT_PUBLIC_API_URL 로 정합니다.
 import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
 import type { RoadLeg } from "./course";
-import type { ChatReply, ChatTurn } from "./chat";
+import type { ChatQuota, ChatReply, ChatTurn, KeyCheck } from "./chat";
 import type { SunTimes, TravelInfo } from "./place";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
-/** 서버가 꺼졌거나 오류를 돌려줄 때 던집니다. 화면은 이걸 받아 "다시 시도" 상태를 그립니다. */
-export class ApiError extends Error {}
+/** 서버가 꺼졌거나 오류를 돌려줄 때 던집니다. 화면은 이걸 받아 "다시 시도" 상태를 그립니다.
+ *  status: HTTP 상태(닿지 못했으면 0), code: 서버가 준 오류 종류(예: "free_limit", docs/api.md) */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status = 0,
+    readonly code: string | null = null,
+  ) {
+    super(message);
+  }
+}
 
 async function getJson<T>(path: string): Promise<T> {
   let res: Response;
@@ -51,18 +60,46 @@ export async function fetchTravelInfo(placeId: number): Promise<TravelInfo> {
   return getJson<TravelInfo>(`/coast/${placeId}/info`);
 }
 
-/** 바당 도우미에게 묻기 (docs/api.md 의 POST /coast/chat). 키가 없거나 AI 가 못 답하면 503 → ApiError */
-export async function sendChat(message: string, history: ChatTurn[]): Promise<ChatReply> {
+// ---------- 바당 도우미 (로그인 필요, docs/api.md 의 POST /coast/chat) ----------
+// token: 로그인 토큰(Authorization: Bearer). aiKey: 이 브라우저에 보관한 내 Gemini 키(X-Gemini-Key) — 서버는 이 요청에만 씁니다.
+type Auth = { token: string; aiKey?: string | null };
+
+async function sendWithAuth<T>(path: string, auth: Auth, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const headers: Record<string, string> = { Authorization: `Bearer ${auth.token}` };
+  if (auth.aiKey) headers["X-Gemini-Key"] = auth.aiKey;
+  if (init.body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/coast/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history }),
+    res = await fetch(`${API_URL}${path}`, {
+      method: init.method ?? "GET",
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
     throw new ApiError("서버에 연결할 수 없어요.");
   }
-  if (!res.ok) throw new ApiError(`서버가 오류를 돌려줬어요. (${res.status})`);
-  return (await res.json()) as ChatReply;
+  if (!res.ok) {
+    // 서버 오류 본문: {"detail": {"code", "message"}} 또는 {"detail": "글"}
+    const body = await res.json().catch(() => null);
+    const detail = body?.detail;
+    const code = typeof detail === "object" && detail ? (detail.code ?? null) : null;
+    const message = typeof detail === "object" && detail ? detail.message : typeof detail === "string" ? detail : null;
+    throw new ApiError(message || `서버가 오류를 돌려줬어요. (${res.status})`, res.status, res.status === 401 ? "login" : code);
+  }
+  return (await res.json()) as T;
+}
+
+/** 바당 도우미에게 묻기. 무료를 다 썼으면 code "free_limit", 너무 빠르면 "rate_limit", 키가 틀리면 "bad_key" 인 ApiError */
+export async function sendChat(message: string, history: ChatTurn[], auth: Auth): Promise<ChatReply> {
+  return sendWithAuth<ChatReply>("/coast/chat", auth, { method: "POST", body: { message, history } });
+}
+
+/** 무료 남은 횟수 · 오늘 쓴 횟수 (GET /coast/chat/quota) */
+export async function fetchChatQuota(token: string): Promise<ChatQuota> {
+  return sendWithAuth<ChatQuota>("/coast/chat/quota", { token });
+}
+
+/** 내 키를 쓸 수 있는지 (POST /coast/chat/key-check). 키는 저장되지 않습니다. */
+export async function checkAiKey(token: string, aiKey: string): Promise<KeyCheck> {
+  return sendWithAuth<KeyCheck>("/coast/chat/key-check", { token, aiKey }, { method: "POST" });
 }

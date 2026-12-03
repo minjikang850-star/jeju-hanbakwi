@@ -160,6 +160,40 @@ export const CHAT_TEXT = {
   tooLong: "500자까지 보낼 수 있어요.",
   // AI 답은 틀릴 수 있어서 늘 보여 주는 안내
   notice: "AI 가 만든 답이라 틀릴 수 있어요. 운영시간·물때·배 운항은 방문 전에 공식 안내에서 확인하세요.",
+  // 로그인 · 무료 횟수 · 내 키 (docs/api.md 의 POST /coast/chat "로그인 · 사용량")
+  loginTitle: "로그인하고 물어보세요",
+  loginBody: "계정마다 무료로 3번 물어볼 수 있어요. 그 뒤에는 내 Gemini 키를 넣으면 계속 쓸 수 있어요.",
+  loginNotConfigured: "로그인 설정이 아직 없어요. web/.env.local 에 Supabase 주소와 공개 키를 넣으면 로그인할 수 있어요.",
+  loginButton: "구글로 로그인",
+  signedInAs: (email: string) => `${email} 로 로그인함`,
+  signOut: "로그아웃",
+  quota: {
+    today: (used: number, perDay: number) => `오늘 ${used}/${perDay}번`,
+    ownKey: "내 키로 묻는 중",
+    freeLeft: (left: number, limit: number) => `무료 ${left}번 남았어요 (전체 ${limit}번)`,
+    freeUsedUp: (limit: number) => `무료 ${limit}번을 다 썼어요 · 내 키를 넣으면 계속 쓸 수 있어요`,
+  },
+  // 실패한 말풍선 문구 (lib/chat.ts 의 ChatFailure 마다)
+  failures: {
+    login: { title: "로그인이 필요해요.", hint: "로그인이 끝났거나 풀렸어요. 다시 로그인해 주세요." },
+    free_limit: { title: "무료 3번을 다 썼어요.", hint: "아래 \"내 Gemini 키\" 에 키를 넣으면 계속 물어볼 수 있어요." },
+    rate_limit: { title: "조금 천천히 물어봐 주세요.", hint: "1분에 5번, 하루 30번까지 물어볼 수 있어요." },
+    bad_key: { title: "넣은 키를 쓸 수 없어요.", hint: "Google AI Studio 에서 키를 다시 확인하거나, 키를 지우고 다시 넣어 주세요." },
+    down: { title: "바당 도우미가 지금 답하지 못했어요.", hint: "서버가 꺼져 있거나 AI 가 바빠요. 잠시 뒤 다시 보내 주세요." },
+  },
+  key: {
+    title: "내 Gemini 키",
+    body: "무료 3번을 다 쓴 뒤에는 내 키로 물어볼 수 있어요. 키는 Google AI Studio 의 API keys 화면에서 만들 수 있어요.",
+    privacy: "키는 이 브라우저에만 저장되고, 물어볼 때만 서버로 보내져요. 서버는 키를 저장하지 않아요.",
+    shared: "여럿이 쓰는 PC 에서는 넣지 마세요. 넣었다면 다 쓴 뒤 꼭 지워 주세요.",
+    label: "Gemini API 키",
+    save: "저장",
+    saved: (masked: string) => `저장된 키: ${masked}`,
+    savedNow: "저장했어요. 키 확인을 누르면 쓸 수 있는 키인지 볼 수 있어요.",
+    check: "키 확인",
+    checking: "확인하는 중...",
+    clear: "키 지우기",
+  },
 } as const;
 
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 메인(/)이 해안·포구 화면입니다.

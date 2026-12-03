@@ -16,13 +16,15 @@ export function ChatBubble({ message, onRetry, canRetry }: Props) {
   }
 
   if (message.failed) {
+    // 무엇 때문에 못 받았는지에 따라 문구가 다릅니다 (무료 끝 · 속도 제한 · 키 · 로그인 · 서버/AI)
+    const text = CHAT_TEXT.failures[message.failure ?? "down"];
     return (
       <div role="alert" className="max-w-[85%] space-y-2 rounded-card rounded-bl-sm border border-dashed border-line bg-surface px-4 py-3 text-sm">
         <p className="flex items-center gap-2 font-semibold">
           <CloudOff size={16} className="text-muted" aria-hidden="true" />
-          {CHAT_TEXT.error}
+          {text.title}
         </p>
-        <p className="text-muted">{CHAT_TEXT.errorHint}</p>
+        <p className="text-muted">{text.hint}</p>
         {canRetry && (
           <button type="button" onClick={onRetry} className="rounded-pill bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark">
             {CHAT_TEXT.retry}

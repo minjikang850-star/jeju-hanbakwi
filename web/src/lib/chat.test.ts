@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanMessage, courseLine, fromReply, MAX_HISTORY, MAX_MESSAGE, toHistory, type ChatMessage } from "./chat";
+import { cleanMessage, courseLine, failureOf, fromReply, MAX_HISTORY, MAX_MESSAGE, quotaLine, toHistory, type ChatMessage } from "./chat";
 import { CHAT_TEXT } from "./brand";
 
 const msg = (id: number, role: "user" | "model", text: string, failed = false): ChatMessage => ({ id, role, text, failed });
@@ -60,5 +60,27 @@ describe("챗봇 문구 (brand.ts CHAT_TEXT)", () => {
   it("예시 질문은 챗봇이 하는 일마다 하나씩, 보낼 수 있는 길이", () => {
     expect(CHAT_TEXT.examples.length).toBeGreaterThanOrEqual(4);
     for (const e of CHAT_TEXT.examples) expect(cleanMessage(e)).toBe(e);
+  });
+});
+
+describe("로그인 · 무료 횟수 (docs/api.md 의 POST /coast/chat)", () => {
+  const quota = { free_limit: 3, free_used: 1, free_left: 2, per_minute: 5, per_day: 30, today_used: 4 };
+  it("서버 오류 code → 실패 종류, 모르는 code 는 down", () => {
+    expect(failureOf("free_limit")).toBe("free_limit");
+    expect(failureOf("rate_limit")).toBe("rate_limit");
+    expect(failureOf("bad_key")).toBe("bad_key");
+    expect(failureOf("login")).toBe("login");
+    expect(failureOf("ai_unavailable")).toBe("down");
+    expect(failureOf(null)).toBe("down");
+  });
+  it("남은 횟수 한 줄: 무료 남음 · 다 씀 · 내 키", () => {
+    expect(quotaLine(quota, false)).toBe("무료 2번 남았어요 (전체 3번) · 오늘 4/30번");
+    expect(quotaLine({ ...quota, free_used: 3, free_left: 0 }, false)).toContain("무료 3번을 다 썼어요");
+    expect(quotaLine({ ...quota, free_left: 0 }, true)).toBe("내 키로 묻는 중 · 오늘 4/30번");
+  });
+  it("실패 종류마다 화면 문구가 있다", () => {
+    for (const f of ["login", "free_limit", "rate_limit", "bad_key", "down"] as const) {
+      expect(CHAT_TEXT.failures[f].title).toBeTruthy();
+    }
   });
 });
