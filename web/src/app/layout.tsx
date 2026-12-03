@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Header } from "@/components/Header";
-import { BRAND } from "@/lib/brand";
+import { BRAND, OFFICIAL_LINKS } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -31,6 +31,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mx-auto w-full max-w-6xl border-t border-line px-4 pb-24 pt-5 text-xs text-muted md:pb-8">
           <p className="font-bold text-ink">{BRAND.disclaimer}</p>
           <p className="mt-1">{BRAND.disclaimerDetail}</p>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            <span className="font-semibold text-ink">{OFFICIAL_LINKS.heading}</span>
+            {OFFICIAL_LINKS.items.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline">
+                {l.label}
+              </a>
+            ))}
+          </p>
+          <p className="mt-1">{BRAND.reference}</p>
         </footer>
       </body>
     </html>

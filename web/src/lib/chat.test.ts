@@ -84,3 +84,12 @@ describe("로그인 · 무료 횟수 (docs/api.md 의 POST /coast/chat)", () => 
     }
   });
 });
+
+describe("공식 링크 (서버가 고른 links)", () => {
+  it("답의 links 를 말풍선에 옮기고, 옛 서버(links 없음)면 빈 목록", () => {
+    const base = { reply: "배는 공식 링크에서 확인하세요.", places: [], is_course: false, sources: [] };
+    const link = { label: "오늘 배가 뜨나요?", url: "https://komsa.or.kr/" };
+    expect(fromReply(1, { ...base, links: [link] }).links).toEqual([link]);
+    expect(fromReply(2, base).links).toEqual([]);
+  });
+});

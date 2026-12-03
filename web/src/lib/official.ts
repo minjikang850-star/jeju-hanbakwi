@@ -62,3 +62,12 @@ export function guideFor(place: { title: string; tags: string[]; kind: string })
   const guide: PlaceGuide = { needs: row.needs ?? [], links: row.links ?? [], cautions: [...cautions] };
   return guide.needs.length || guide.links.length || guide.cautions.length ? guide : null;
 }
+
+/** 결항: 배를 타는 곳(태그 "배 타기") / 물가: 바닷가 장소 전부(맛집 제외) — 문구는 brand.ts 의 SAFETY_TEXT */
+export type Safety = "결항" | "물가";
+
+/** 장소 상세에 붙일 안전 문구 (트윈쉽스 참고자료 3.7). 맛집은 붙이지 않습니다. */
+export function safetyFor(place: { tags: string[]; kind: string }): Safety[] {
+  if (place.kind === "맛집") return [];
+  return place.tags.includes("배 타기") ? ["결항", "물가"] : ["물가"];
+}

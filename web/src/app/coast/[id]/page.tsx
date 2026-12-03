@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink, MapPin, Navigation, Route, Sunrise, Sunset } from "lucide-react";
 import { PlaceGuideNotes } from "@/components/PlaceGuideNotes";
+import { PlaceSafetyNotes } from "@/components/PlaceSafetyNotes";
 import { PlaceMapView } from "@/components/PlaceMapView";
 import { PlaceSunInfo } from "@/components/PlaceSunInfo";
 import { PlaceTravelInfo } from "@/components/PlaceTravelInfo";
@@ -86,6 +87,7 @@ export default function PlaceDetailPage() {
             </h2>
             <PlaceSunInfo spots={d.spots} times={d.sun.times} status={d.sun.status} />
             <PlaceGuideNotes place={p} />
+            <PlaceSafetyNotes place={p} />
             <div className="flex flex-wrap gap-2">
               <ActionLink href={kakaoDirectionsUrl(p)} icon={<Navigation size={15} aria-hidden="true" />} label={PLACE_TEXT.directions} external primary />
               <ActionLink href={kakaoMapUrl(p)} icon={<MapPin size={15} aria-hidden="true" />} label={PLACE_TEXT.openMap} external />

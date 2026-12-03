@@ -8,6 +8,8 @@ export const BRAND = {
   // 모든 화면 아래에 보이는 문구. 이 서비스는 수업에서 만든 결과물이라 공식 관광 안내가 아닙니다.
   disclaimer: "학습용 결과물(공식 안내 아님)",
   disclaimerDetail: "운항 시간·요금·개방 여부는 자주 바뀌니 각 장소의 공식 안내 링크에서 확인하세요.",
+  // 참고자료 출처 (트윈쉽스 · 2026 제주대 콘텐츠AI 부트캠프 기업 과제)
+  reference: "참고: 트윈쉽스 「제주 해안 관광, 미리 보고 즐기기」 참고자료(학습용)",
 };
 
 // 공식 안내·주의 문구 (lib/official.ts 의 표와 함께 씀)
@@ -15,9 +17,53 @@ export const GUIDE_TEXT = {
   // "요금은/시간은" 처럼 받침에 따라 조사가 바뀌지 않도록, 조사 없이 "앞말: 목록" 모양으로 씁니다.
   needsPrefix: "공식 안내에서 확인하세요:",
   cautions: {
-    해녀: "해녀 작업장·마을어장이에요. 해산물을 줍거나 따지 말고 보기만 해 주세요.",
+    해녀: "해녀 작업장·마을어장이에요. 바다 체험은 눈으로! 전복·소라 등은 주인이 있어 따면 안 돼요. 보기만 하고 들어가지 마세요.",
     보호구역: "보호구역이에요. 정해진 길로만 다니고, 돌·화석을 만지거나 가져가지 말고 보기만 해 주세요.",
   },
+} as const;
+
+// 바뀌는 정보를 확인하는 공식 링크 (트윈쉽스 참고자료 1절). 모든 화면 아래와 챗봇 답에 씁니다.
+export const OFFICIAL_LINKS = {
+  heading: "바뀌는 정보는 여기서 확인",
+  items: [
+    { label: "배 운항현황 (한국해양교통안전공단)", url: "https://komsa.or.kr/prog/pssgCurState/kor/sub03_0202/list.do?jbcd=G" },
+    { label: "바다 날씨 (기상청)", url: "https://www.weather.go.kr/w/ocean/forecast/sea-forecast.do" },
+    { label: "관광지 운영 안내 (비짓제주)", url: "https://www.visitjeju.net/" },
+    { label: "일출·일몰 시각 (한국천문연구원)", url: "https://astro.kasi.re.kr/life/pageView/9" },
+  ],
+} as const;
+
+// 장소 상세에 붙이는 안전 문구 (트윈쉽스 참고자료 3.7 "꼭 넣어 줄 안전 문구"). 어디에 붙일지는 lib/official.ts 의 safetyFor
+export const SAFETY_TEXT = {
+  결항: {
+    body: "배는 날씨 때문에 갑자기 안 뜰 수 있어요. 신분증을 챙기고, 운항은 공식 링크에서 확인하세요.",
+    link: OFFICIAL_LINKS.items[0],
+  },
+  물가: {
+    body: "갯바위·포구에 가기 전에 물때와 바다 날씨를 확인하고, 카약·스노클링은 구명조끼 필수. 위급하면 119.",
+    link: OFFICIAL_LINKS.items[1],
+  },
+} as const;
+
+// 이야기 한 꼭지: 제주 해녀 (트윈쉽스 참고자료 3.6). 이어지는 장소와 한 줄은 lib/story.ts
+export const STORY_TEXT = {
+  eyebrow: "바당 이야기 한 꼭지",
+  title: "바당을 일구는 사람들, 제주 해녀",
+  body: [
+    "산소통 없이 바다에 들어가 해산물을 캐는 제주 해녀 문화는 2016년 유네스코 인류무형문화유산에 올랐어요.",
+    "물질을 마친 해녀들은 해안의 돌울타리 '불턱'에서 몸을 녹이고 쉬었어요. 바당올레를 걷다 포구에서 해녀를 만나면, 그 바다가 누군가의 일터라는 걸 떠올려 주세요.",
+  ],
+  rules: [
+    "해녀의 일은 생업이에요. 작업을 찍을 때는 먼저 동의를 받아 주세요.",
+    "해녀 작업장·마을어장·불턱은 보기만 하고 들어가거나 채취하지 않아요.",
+  ],
+  placesHeading: "해녀와 이어지는 바다",
+  placeNoteTitle: "해녀 이야기",
+  sourceLabel: "출처:",
+  sources: [
+    { label: "UNESCO 제주 해녀 문화", url: "https://ich.unesco.org/en/RL/culture-of-jeju-haenyo-women-divers-01068" },
+    { label: "제주특별자치도 해녀", url: "https://www.jeju.go.kr/haenyeo/index.htm" },
+  ],
 } as const;
 
 // 메인(해안·포구) 화면 문구
@@ -143,6 +189,7 @@ export const CHAT_TEXT = {
     "성산일출봉 몇 시에 열어? 주차돼?",
     "오늘 일몰 몇 시야? 어디서 보면 좋아?",
     "서쪽 노을 반나절 코스 짜줘",
+    "제주 해녀 이야기 들려줘. 어디서 만날 수 있어?",
   ],
   examplesLabel: "이렇게 물어보세요",
   followUpHint: "앞에서 말한 곳을 “거기 주차는?” 처럼 이어서 물어도 돼요.",
@@ -156,6 +203,7 @@ export const CHAT_TEXT = {
   reset: "새 대화",
   courseLabel: "추천 코스 (들르는 순서)",
   placesLabel: "답에 나온 곳",
+  linksLabel: "공식 링크에서 확인하세요",
   sourcesLabel: "참고한 자료",
   tooLong: "500자까지 보낼 수 있어요.",
   // AI 답은 틀릴 수 있어서 늘 보여 주는 안내

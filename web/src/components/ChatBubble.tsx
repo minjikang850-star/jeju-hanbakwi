@@ -1,6 +1,6 @@
 // 바당 도우미 말풍선 하나. 내 말은 오른쪽, 도우미 답은 왼쪽에 장소 카드·코스 순서·참고 자료를 붙입니다.
 import Link from "next/link";
-import { ChevronRight, CloudOff, MapPin } from "lucide-react";
+import { ChevronRight, CloudOff, ExternalLink, MapPin } from "lucide-react";
 import { courseLine, type ChatMessage } from "@/lib/chat";
 import { CHAT_TEXT } from "@/lib/brand";
 
@@ -63,6 +63,26 @@ export function ChatBubble({ message, onRetry, canRetry }: Props) {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+      {/* 바뀌는 정보(운항·바다 날씨·운영 안내 …)는 공식 링크로 (서버가 고른 링크) */}
+      {message.links && message.links.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-secondary">{CHAT_TEXT.linksLabel}</p>
+          <div className="flex flex-wrap gap-2">
+            {message.links.map((l) => (
+              <a
+                key={l.url}
+                href={l.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-pill border border-line bg-sand px-3 py-1 text-xs font-semibold text-secondary hover:border-primary"
+              >
+                {l.label}
+                <ExternalLink size={11} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
         </div>
       )}
       {message.sources && message.sources.length > 0 && (

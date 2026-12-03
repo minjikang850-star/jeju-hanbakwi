@@ -8,6 +8,7 @@ import { AreaCards } from "@/components/AreaCards";
 import { CardRow } from "@/components/CardRow";
 import { CoastCard } from "@/components/CoastCard";
 import { CoastHero } from "@/components/CoastHero";
+import { HaenyeoStory } from "@/components/HaenyeoStory";
 import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
 import { chip } from "@/components/ui";
@@ -108,6 +109,9 @@ export function CoastMain() {
           ))}
         </ul>
       </section>
+
+      {/* 이야기 한 꼭지: 제주 해녀 */}
+      <HaenyeoStory places={f.all} />
 
       <section aria-labelledby="areas-heading" className="space-y-4">
         <h2 id="areas-heading" className="text-xl font-extrabold md:text-2xl">

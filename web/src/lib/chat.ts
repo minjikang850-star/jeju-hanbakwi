@@ -7,7 +7,9 @@ export const MAX_HISTORY = 12; // 서버에 함께 보내는 앞 대화 수 (오
 const MAX_TURN_TEXT = 2000;
 
 export type ChatPlace = { id: number; title: string; kind: string; area: string };
-export type ChatReply = { reply: string; places: ChatPlace[]; is_course: boolean; sources: string[] };
+export type ChatLink = { label: string; url: string };
+/** links: 바뀌는 정보를 확인할 공식 링크 (서버가 정함, 옛 서버는 보내지 않을 수 있음) */
+export type ChatReply = { reply: string; places: ChatPlace[]; is_course: boolean; sources: string[]; links?: ChatLink[] };
 export type ChatTurn = { role: "user" | "model"; text: string };
 
 /** 화면에 쌓이는 말풍선 하나. failed 는 서버가 답하지 못한 자리(다시 보내기 버튼이 붙음) */
@@ -18,6 +20,7 @@ export type ChatMessage = {
   places?: ChatPlace[];
   isCourse?: boolean;
   sources?: string[];
+  links?: ChatLink[];
   failed?: boolean;
   /** failed 일 때 무엇 때문인지 (화면 문구가 달라짐) */
   failure?: ChatFailure;
@@ -44,7 +47,15 @@ export function courseLine(places: ChatPlace[]): string {
 
 /** 서버 답 → 말풍선 */
 export function fromReply(id: number, reply: ChatReply): ChatMessage {
-  return { id, role: "model", text: reply.reply, places: reply.places, isCourse: reply.is_course, sources: reply.sources };
+  return {
+    id,
+    role: "model",
+    text: reply.reply,
+    places: reply.places,
+    isCourse: reply.is_course,
+    sources: reply.sources,
+    links: reply.links ?? [],
+  };
 }
 
 /** 서버 GET /coast/chat/quota (docs/api.md) */
