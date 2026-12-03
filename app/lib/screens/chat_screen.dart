@@ -8,11 +8,12 @@ import '../logic/chat.dart';
 import '../models/chat.dart';
 import '../theme.dart';
 import '../widgets/chat_bubble.dart';
+import '../widgets/chat_key_panel.dart';
 import '../widgets/state_views.dart';
 import 'place_detail_screen.dart';
 
 /// 바당 도우미 챗봇 (웹의 /chat). 서버 POST /coast/chat(Gemini)에 묻고, 답에 나온 장소는 상세 화면으로 이어 줍니다.
-/// 위는 대화(스크롤), 아래는 입력칸(늘 보임).
+/// 위는 대화(스크롤), 아래는 입력칸(늘 보임). 로그인해야 물을 수 있고(계정마다 무료 3번), 그 뒤엔 내 Gemini 키로 계속 씁니다.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
@@ -21,7 +22,8 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  late final ChatController _c = ChatController(api: AppScope.of(context).api);
+  late final AppScope _scope = AppScope.of(context);
+  late final ChatController _c = ChatController(api: _scope.api, auth: _scope.auth, aiKey: _scope.aiKey);
   final _input = TextEditingController();
   final _scroll = ScrollController();
 
@@ -30,10 +32,13 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     _input.addListener(() => setState(() {})); // 보내기 버튼 켜기·끄기, 글자 수 안내
     _c.addListener(_scrollToEnd);
+    _scope.auth.addListener(_c.loadQuota); // 로그인 · 로그아웃 · 계정이 바뀌면 남은 횟수를 다시
+    _c.loadQuota();
   }
 
   @override
   void dispose() {
+    _scope.auth.removeListener(_c.loadQuota);
     _c.dispose();
     _input.dispose();
     _scroll.dispose();
@@ -68,9 +73,11 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListenableBuilder(
-        listenable: _c,
+        listenable: Listenable.merge([_c, _scope.auth, _scope.aiKey]),
         builder: (context, _) {
+          final auth = _scope.auth;
           final lastId = _c.messages.isEmpty ? null : _c.messages.last.id;
+          final quota = _c.quota;
           return Column(
             children: [
               Expanded(
@@ -84,8 +91,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _Header(showReset: _c.messages.isNotEmpty, onReset: _c.reset),
+                          if (auth.loggedIn && auth.email != null) _Account(email: auth.email!, onSignOut: auth.signOut),
                           const SizedBox(height: 16),
-                          if (_c.messages.isEmpty) _Examples(onPick: _send),
+                          if (!auth.loggedIn) _LoginCard(configured: auth.configured, onSignIn: auth.signInWithGoogle),
+                          if (auth.loggedIn && _c.messages.isEmpty) _Examples(onPick: _send),
                           for (final m in _c.messages) ...[
                             ChatBubble(message: m, onRetry: _c.retry, canRetry: m.id == lastId && !_c.sending, onPlace: _openPlace),
                             const SizedBox(height: 10),
@@ -98,6 +107,19 @@ class _ChatScreenState extends State<ChatScreen> {
                                 Flexible(child: Text(ChatText.sending, style: TextStyle(color: AppColors.muted))),
                               ],
                             ),
+                          if (auth.loggedIn) ...[
+                            const SizedBox(height: 4),
+                            // 내 키 칸: 키가 있거나 무료를 다 썼거나 키 때문에 실패했으면 펼쳐 둠
+                            if (_c.needKey)
+                              ChatKeyPanel(aiKey: _scope.aiKey, api: _scope.api, token: auth.accessToken)
+                            else
+                              ExpansionTile(
+                                title: const Text(ChatText.keyTitle, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                                tilePadding: EdgeInsets.zero,
+                                childrenPadding: const EdgeInsets.only(bottom: 8),
+                                children: [ChatKeyPanel(aiKey: _scope.aiKey, api: _scope.api, token: auth.accessToken)],
+                              ),
+                          ],
                           const SizedBox(height: 12),
                           const Text(ChatText.notice, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                         ],
@@ -106,7 +128,13 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               ),
-              _InputBar(controller: _input, sending: _c.sending, onSend: () => _send()),
+              if (auth.loggedIn)
+                _InputBar(
+                  controller: _input,
+                  sending: _c.sending,
+                  onSend: () => _send(),
+                  quotaText: quota == null ? null : quotaLine(quota, usingOwnKey: _scope.aiKey.hasKey),
+                ),
             ],
           );
         },
@@ -167,10 +195,11 @@ class _Examples extends StatelessWidget {
 
 /// 아래에 붙은 입력칸 + 보내기 버튼. 500자를 넘으면 안내하고 버튼을 끕니다.
 class _InputBar extends StatelessWidget {
-  const _InputBar({required this.controller, required this.sending, required this.onSend});
+  const _InputBar({required this.controller, required this.sending, required this.onSend, this.quotaText});
   final TextEditingController controller;
   final bool sending;
   final VoidCallback onSend;
+  final String? quotaText; // "무료 2번 남았어요 · 오늘 1/30번" (못 받았으면 null)
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +215,11 @@ class _InputBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (quotaText != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                child: Text(quotaText!, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              ),
             Row(
               children: [
                 Expanded(
@@ -207,6 +241,70 @@ class _InputBar extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 로그인한 계정 한 줄 + 로그아웃
+class _Account extends StatelessWidget {
+  const _Account({required this.email, required this.onSignOut});
+  final String email;
+  final Future<void> Function() onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 4,
+        children: [
+          Text(ChatText.signedInAs(email), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          TextButton.icon(
+            onPressed: onSignOut,
+            icon: const Icon(Icons.logout, size: 14),
+            label: const Text(ChatText.signOut, style: TextStyle(fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 로그인 전: 왜 로그인하는지 + 하는 일 + 구글 로그인 단추 (설정이 없으면 안내만)
+class _LoginCard extends StatelessWidget {
+  const _LoginCard({required this.configured, required this.onSignIn});
+  final bool configured;
+  final Future<void> Function() onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(ChatText.loginTitle, style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          const Text(ChatText.loginBody, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          const SizedBox(height: 8),
+          for (final q in ChatText.examples) Text('· $q', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+          const SizedBox(height: 12),
+          if (configured)
+            FilledButton.icon(onPressed: onSignIn, icon: const Icon(Icons.login), label: const Text(ChatText.loginButton))
+          else
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(AppRadius.card)),
+              child: const Text(ChatText.loginNotConfigured, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            ),
+        ],
       ),
     );
   }

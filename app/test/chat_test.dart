@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/controllers/chat_controller.dart';
 import 'package:jeju_hanbakwi/logic/chat.dart';
@@ -63,12 +64,14 @@ void main() {
           return jsonResponse(chatJson);
         }),
       );
-      final reply = await api.sendChat('거기 주차는?', const [ChatTurn(role: 'user', text: '협재 어때?')]);
+      final reply = await api.sendChat('거기 주차는?', const [ChatTurn(role: 'user', text: '협재 어때?')], token: 'tkn', aiKey: 'AIza_own_key_123456789012');
       expect(seen.method, 'POST');
       expect(seen.url.toString(), 'http://fake/coast/chat');
       expect(seen.body, contains('"message":"거기 주차는?"'));
       expect(seen.body, contains('"history":[{"role":"user","text":"협재 어때?"}]'));
       expect(reply.places.first.title, '협재해수욕장');
+      expect(seen.headers['Authorization'], 'Bearer tkn');
+      expect(seen.headers['X-Gemini-Key'], 'AIza_own_key_123456789012');
     });
 
     test('503 이면 서버의 한국어 안내를 담은 ApiException', () async {
@@ -77,7 +80,7 @@ void main() {
         client: MockClient((_) async => jsonResponse({'detail': '바당 도우미가 지금 답할 수 없어요.'}, 503)),
       );
       expect(
-        () => api.sendChat('안녕', const []),
+        () => api.sendChat('안녕', const [], token: 'tkn'),
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 503).having((e) => e.message, 'message', '바당 도우미가 지금 답할 수 없어요.')),
       );
     });
@@ -86,7 +89,7 @@ void main() {
   group('ChatController', () {
     test('보내면 내 말풍선 → 보내는 중 → 답 말풍선', () async {
       final api = FakeApi();
-      final c = ChatController(api: api);
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
       expect(c.send('  서쪽 코스 짜줘 '), isTrue);
       expect(c.sending, isTrue);
       expect(c.messages.single.text, '서쪽 코스 짜줘');
@@ -99,7 +102,7 @@ void main() {
 
     test('빈 글 · 보내는 중에는 보내지 않는다', () async {
       final api = FakeApi();
-      final c = ChatController(api: api);
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
       expect(c.send('   '), isFalse);
       c.send('하나');
       expect(c.send('둘'), isFalse);
@@ -109,7 +112,7 @@ void main() {
 
     test('두 번째 질문에는 앞 대화를 함께 보낸다 ("거기 주차는?")', () async {
       final api = FakeApi();
-      final c = ChatController(api: api);
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
       c.send('협재 어때?');
       await pumpEventQueue();
       c.send('거기 주차는?');
@@ -121,7 +124,7 @@ void main() {
 
     test('서버가 못 답하면 실패 말풍선, 다시 보내면 실패 자리를 지우고 같은 질문', () async {
       final api = FakeApi(failChat: true);
-      final c = ChatController(api: api);
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
       c.send('노을 명소');
       await pumpEventQueue();
       expect(c.messages.last.failed, isTrue);
@@ -136,7 +139,7 @@ void main() {
     });
 
     test('새 대화를 누른 뒤 늦게 온 옛 답은 버린다', () async {
-      final c = ChatController(api: FakeApi());
+      final c = ChatController(api: FakeApi(), auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
       c.send('옛 질문');
       c.reset();
       await pumpEventQueue();
@@ -146,13 +149,94 @@ void main() {
 
     test('답에 나온 장소의 전체 정보는 처음 한 번만 받는다', () async {
       final api = FakeApi();
-      final c = ChatController(api: api);
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
       final first = await c.placeFor(2);
       final again = await c.placeFor(17);
       expect(first?.place.title, '협재해수욕장');
       expect(again?.place.title, '한림항');
       expect(api.placeCalls, 1);
       expect(await c.placeFor(999), isNull);
+    });
+  });
+
+  group('로그인 · 무료 3번 · 내 키 (docs/api.md 의 POST /coast/chat)', () {
+    test('서버 오류 code → 실패 종류, 실패 종류마다 화면 문구가 있다', () {
+      expect(failureOf('free_limit'), ChatFailure.freeLimit);
+      expect(failureOf('rate_limit'), ChatFailure.rateLimit);
+      expect(failureOf('bad_key'), ChatFailure.badKey);
+      expect(failureOf('login'), ChatFailure.login);
+      expect(failureOf('ai_unavailable'), ChatFailure.down);
+      expect(failureOf(null), ChatFailure.down);
+      for (final f in ChatFailure.values) {
+        expect(ChatText.failures[f]?.title, isNotEmpty);
+      }
+    });
+
+    test('남은 횟수 한 줄: 무료 남음 · 다 씀 · 내 키 (웹과 같은 문구)', () {
+      const q = ChatQuota(freeLimit: 3, freeUsed: 1, freeLeft: 2, perMinute: 5, perDay: 30, todayUsed: 4);
+      expect(quotaLine(q, usingOwnKey: false), '무료 2번 남았어요 (전체 3번) · 오늘 4/30번');
+      expect(quotaLine(const ChatQuota(freeLimit: 3, freeUsed: 3, freeLeft: 0, perMinute: 5, perDay: 30, todayUsed: 3), usingOwnKey: false),
+          contains('무료 3번을 다 썼어요'));
+      expect(quotaLine(q, usingOwnKey: true), '내 키로 묻는 중 · 오늘 4/30번');
+    });
+
+    test('ApiClient: 오류 본문 {detail: {code, message}} → code · message, 401 은 login', () async {
+      final api403 = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((_) async => jsonResponse({'detail': {'code': 'free_limit', 'message': '무료 3번을 다 썼어요.'}}, 403)),
+      );
+      await expectLater(
+        api403.sendChat('안녕', const [], token: 't'),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'free_limit').having((e) => e.message, 'message', '무료 3번을 다 썼어요.')),
+      );
+      final api401 = ApiClient(baseUrl: 'http://fake', client: MockClient((_) async => jsonResponse({'detail': '로그인이 필요합니다.'}, 401)));
+      await expectLater(api401.getChatQuota('t'), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'login')));
+    });
+
+    test('컨트롤러: 로그인 토큰을 보내고, 내 키가 있으면 함께 보낸다', () async {
+      final api = FakeApi();
+      final key = AiKeyStore(MemoryKeyVault());
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: key);
+      c.send('하나');
+      await pumpEventQueue();
+      expect(api.chatCalls.last.token, 'test-token');
+      expect(api.chatCalls.last.aiKey, isNull);
+      await key.save('AIzaUserKey_1234567890-abcdefghij');
+      c.send('둘');
+      await pumpEventQueue();
+      expect(api.chatCalls.last.aiKey, 'AIzaUserKey_1234567890-abcdefghij');
+    });
+
+    test('컨트롤러: 답을 받으면 남은 횟수를 다시 받고, 무료를 다 쓰면 내 키 칸을 펼친다', () async {
+      final api = FakeApi();
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
+      await c.loadQuota();
+      expect(c.quota?.freeLeft, 3);
+      expect(c.needKey, isFalse);
+      for (var i = 0; i < 3; i++) {
+        c.send('질문 $i');
+        await pumpEventQueue();
+      }
+      expect(c.quota?.freeLeft, 0);
+      expect(c.needKey, isTrue);
+    });
+
+    test('컨트롤러: 무료 끝(free_limit) 실패 말풍선, 로그인 전이면 login 실패 (서버를 부르지 않음)', () async {
+      final api = FakeApi(failChat: true)..failChatCode = 'free_limit';
+      final c = ChatController(api: api, auth: FakeAuth(), aiKey: AiKeyStore(MemoryKeyVault()));
+      c.send('넷째');
+      await pumpEventQueue();
+      expect(c.messages.last.failure, ChatFailure.freeLimit);
+      expect(c.needKey, isTrue);
+
+      final api2 = FakeApi();
+      final c2 = ChatController(api: api2, auth: FakeAuth(loggedIn: false), aiKey: AiKeyStore(MemoryKeyVault()));
+      c2.send('안녕');
+      await pumpEventQueue();
+      expect(c2.messages.last.failure, ChatFailure.login);
+      expect(api2.chatCalls, isEmpty);
+      await c2.loadQuota();
+      expect(c2.quota, isNull);
     });
   });
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
@@ -56,7 +57,16 @@ class FakeApi extends ApiClient {
   int placeCalls = 0;
   int sunCalls = 0;
   final List<List<int>> routeCalls = [];
-  final List<({String message, List<ChatTurn> history})> chatCalls = [];
+  final List<({String message, List<ChatTurn> history, String token, String? aiKey})> chatCalls = [];
+  final List<String?> keyChecks = [];
+
+  /// 실패를 흉내 낼 때의 서버 오류 code (null 이면 503 "서버·AI 가 답하지 못함")
+  String? failChatCode;
+
+  /// 남은 횟수. 서버 키로 답할 때마다 freeUsed 가 늘어납니다 (내 키면 그대로).
+  int freeUsed = 0;
+  int todayUsed = 0;
+  int quotaCalls = 0;
 
   /// 챗봇의 다음 답. 기본은 협재 → 한림항 코스.
   ChatReply chatReply = ChatReply.fromJson(chatJson);
@@ -95,10 +105,60 @@ class FakeApi extends ApiClient {
   }
 
   @override
-  Future<ChatReply> sendChat(String message, List<ChatTurn> history) async {
-    chatCalls.add((message: message, history: history));
-    if (failChat) throw const ApiException('바당 도우미가 지금 답할 수 없어요.', statusCode: 503);
+  Future<ChatReply> sendChat(String message, List<ChatTurn> history, {required String token, String? aiKey}) async {
+    chatCalls.add((message: message, history: history, token: token, aiKey: aiKey));
+    if (failChat) {
+      final code = failChatCode;
+      throw ApiException('시험용 실패', statusCode: code == null ? 503 : 403, code: code ?? 'ai_unavailable');
+    }
+    if (aiKey == null) freeUsed++;
+    todayUsed++;
     return chatReply;
+  }
+
+  @override
+  Future<ChatQuota> getChatQuota(String token) async {
+    quotaCalls++;
+    return ChatQuota(freeLimit: 3, freeUsed: freeUsed, freeLeft: (3 - freeUsed).clamp(0, 3), perMinute: 5, perDay: 30, todayUsed: todayUsed);
+  }
+
+  @override
+  Future<KeyCheck> checkAiKey(String token, String aiKey) async {
+    keyChecks.add(aiKey);
+    return const KeyCheck(ok: true, message: '쓸 수 있는 키예요.');
+  }
+}
+
+/// 로그인한 척하는 가짜 AuthService (Supabase 를 부르지 않음). loggedIn: false 면 로그인 전.
+class FakeAuth extends AuthService {
+  FakeAuth({bool loggedIn = true}) : _loggedIn = loggedIn, super(configured: true);
+
+  bool _loggedIn;
+  int signInCalls = 0;
+
+  @override
+  bool get loggedIn => _loggedIn;
+
+  @override
+  String? get accessToken => _loggedIn ? 'test-token' : null;
+
+  @override
+  String? get email => _loggedIn ? 'tester@example.com' : null;
+
+  @override
+  void start() {}
+
+  @override
+  Future<void> signInWithGoogle() async {
+    signInCalls++;
+    _loggedIn = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> signOut() async {
+    _loggedIn = false;
+    notifyListeners();
   }
 }
 

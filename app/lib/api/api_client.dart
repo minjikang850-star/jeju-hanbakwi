@@ -16,8 +16,9 @@ import '../models/sun_times.dart';
 class ApiException implements Exception {
   final String message;
   final int? statusCode; // 서버에 닿지 못했으면 null
+  final String? code; // 서버가 준 오류 종류 (예: "free_limit", docs/api.md). 401 이면 "login"
 
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.code});
 
   @override
   String toString() => message;
@@ -54,24 +55,43 @@ class ApiClient {
   Future<CoastRoute> getCoastRoute(List<int> ids) async =>
       CoastRoute.fromJson(await _get('/coast/route', query: {'ids': ids.join(',')}) as Map<String, dynamic>);
 
-  /// 바당 도우미에게 묻기 (POST /coast/chat). 서버에 AI 키가 없거나 AI 가 못 답하면 503 → ApiException.
+  // ---- 바당 도우미 (로그인 필요, docs/api.md 의 POST /coast/chat) ----
+  // token: 로그인 토큰(Authorization: Bearer). aiKey: 이 폰에 보관한 내 Gemini 키(X-Gemini-Key) — 서버는 이 요청에만 씁니다.
+
+  /// 바당 도우미에게 묻기. 무료를 다 썼으면 code "free_limit", 너무 빠르면 "rate_limit", 키가 틀리면 "bad_key" 인 ApiException.
   /// AI 가 도구를 부르며 답을 만들어서 다른 주소보다 오래 기다립니다.
-  Future<ChatReply> sendChat(String message, List<ChatTurn> history) async {
+  Future<ChatReply> sendChat(String message, List<ChatTurn> history, {required String token, String? aiKey}) async {
     final body = {'message': message, 'history': [for (final t in history) t.toJson()]};
-    return ChatReply.fromJson(await _post('/coast/chat', body, timeout: const Duration(seconds: 60)) as Map<String, dynamic>);
+    final json = await _post('/coast/chat', body, timeout: const Duration(seconds: 60), headers: _auth(token, aiKey));
+    return ChatReply.fromJson(json as Map<String, dynamic>);
   }
+
+  /// 무료 남은 횟수 · 오늘 쓴 횟수 (GET /coast/chat/quota)
+  Future<ChatQuota> getChatQuota(String token) async =>
+      ChatQuota.fromJson(await _get('/coast/chat/quota', headers: _auth(token, null)) as Map<String, dynamic>);
+
+  /// 내 키를 쓸 수 있는지 (POST /coast/chat/key-check). 키는 저장되지 않습니다.
+  Future<KeyCheck> checkAiKey(String token, String aiKey) async => KeyCheck.fromJson(
+        await _post('/coast/chat/key-check', null, timeout: const Duration(seconds: 20), headers: _auth(token, aiKey))
+            as Map<String, dynamic>,
+      );
+
+  Map<String, String> _auth(String token, String? aiKey) => {
+        'Authorization': 'Bearer $token',
+        if (aiKey != null) 'X-Gemini-Key': aiKey,
+      };
 
   // ---- 공통 처리 ----
 
-  Future<dynamic> _get(String path, {Map<String, String>? query}) async {
+  Future<dynamic> _get(String path, {Map<String, String>? query, Map<String, String>? headers}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: (query == null || query.isEmpty) ? null : query);
-    return _send(() => _client.get(uri, headers: {'Accept': 'application/json'}), const Duration(seconds: 30));
+    return _send(() => _client.get(uri, headers: {'Accept': 'application/json', ...?headers}), const Duration(seconds: 30));
   }
 
-  Future<dynamic> _post(String path, Object body, {required Duration timeout}) {
+  Future<dynamic> _post(String path, Object? body, {required Duration timeout, Map<String, String>? headers}) {
     final uri = Uri.parse('$baseUrl$path');
-    final headers = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8'};
-    return _send(() => _client.post(uri, headers: headers, body: utf8.encode(jsonEncode(body))), timeout);
+    final all = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ...?headers};
+    return _send(() => _client.post(uri, headers: all, body: body == null ? null : utf8.encode(jsonEncode(body))), timeout);
   }
 
   Future<dynamic> _send(Future<http.Response> Function() request, Duration timeout) async {
@@ -88,7 +108,17 @@ class ApiClient {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return text.isEmpty ? null : jsonDecode(text);
     }
-    throw ApiException(_detailOf(text, response.statusCode), statusCode: response.statusCode);
+    final status = response.statusCode;
+    throw ApiException(_detailOf(text, status), statusCode: status, code: status == 401 ? 'login' : _codeOf(text));
+  }
+
+  /// 오류 본문 `{detail: {code, message}}` 의 code (docs/api.md). 없으면 null.
+  String? _codeOf(String text) {
+    try {
+      final json = jsonDecode(text);
+      if (json is Map && json['detail'] is Map && json['detail']['code'] is String) return json['detail']['code'] as String;
+    } catch (_) {}
+    return null;
   }
 
   /// 오류 본문 `{detail: "..."}` 에서 설명을 꺼냅니다. 모양이 다르면 기본 문구.
@@ -96,6 +126,7 @@ class ApiClient {
     try {
       final json = jsonDecode(text);
       if (json is Map && json['detail'] is String) return json['detail'] as String;
+      if (json is Map && json['detail'] is Map && json['detail']['message'] is String) return json['detail']['message'] as String;
     } catch (_) {}
     if (status == 404) return '찾을 수 없어요.';
     if (status == 503) return '지금은 이 기능을 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
+import 'auth/ai_key_store.dart';
+import 'auth/auth_service.dart';
 
 /// 하단 탭 이동을 맡는 작은 컨트롤러. (0 = 바다 둘러보기, 1 = 나만의 코스 만들기, 2 = 바당 도우미)
 class ShellController extends ChangeNotifier {
@@ -16,13 +18,22 @@ class ShellController extends ChangeNotifier {
   }
 }
 
-/// 화면 어디서든 api 와 탭 컨트롤러를 꺼내 쓰게 해 주는 통로.
+/// 화면 어디서든 api · 탭 컨트롤러 · 로그인 · 내 키를 꺼내 쓰게 해 주는 통로.
 /// (provider 같은 패키지 없이 Flutter 기본 InheritedWidget 만 씁니다.)
 class AppScope extends InheritedWidget {
-  const AppScope({super.key, required this.api, required this.shell, required super.child});
+  const AppScope({
+    super.key,
+    required this.api,
+    required this.shell,
+    required this.auth,
+    required this.aiKey,
+    required super.child,
+  });
 
   final ApiClient api;
   final ShellController shell;
+  final AuthService auth; // 로그인 (바당 도우미)
+  final AiKeyStore aiKey; // 이 기기에 보관한 내 Gemini 키 (바당 도우미)
 
   /// 안의 객체가 바뀌지 않으므로 "다시 그려 달라" 는 등록 없이 꺼내기만 합니다. (그래서 initState 에서도 쓸 수 있음)
   static AppScope of(BuildContext context) {
@@ -31,7 +42,7 @@ class AppScope extends InheritedWidget {
     return scope!;
   }
 
-  // 안에 든 객체들은 바뀌지 않으므로 다시 그릴 필요가 없습니다.
+  // 안에 든 객체들은 바뀌지 않으므로 다시 그릴 필요가 없습니다. (상태 변화는 각 객체가 알림)
   @override
   bool updateShouldNotify(AppScope oldWidget) => false;
 }

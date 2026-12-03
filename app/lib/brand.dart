@@ -1,6 +1,8 @@
 // 서비스 이름과 화면 문구를 한 곳에 모았습니다. 웹의 web/src/lib/brand.ts 와 같은 문구를 씁니다.
 // 브랜드를 바꾸려면 여기만 고치세요. (웹도 함께 맞춥니다)
 
+import 'models/chat.dart';
+
 class Brand {
   // 바당 = 바다, 올레 = 큰길에서 집으로 드는 좁은 길(제주어). "바닷길을 따라 걷고 도는 제주" 라는 뜻.
   static const name = '바당올레';
@@ -128,4 +130,39 @@ class ChatText {
   static const placeError = '장소 정보를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.';
   // AI 답은 틀릴 수 있어서 늘 보여 주는 안내
   static const notice = 'AI 가 만든 답이라 틀릴 수 있어요. 운영시간·물때·배 운항은 방문 전에 공식 안내에서 확인하세요.';
+
+  // 로그인 · 무료 횟수 · 내 키 (docs/api.md 의 POST /coast/chat "로그인 · 사용량", 웹 CHAT_TEXT 와 같음)
+  static const loginTitle = '로그인하고 물어보세요';
+  static const loginBody = '계정마다 무료로 3번 물어볼 수 있어요. 그 뒤에는 내 Gemini 키를 넣으면 계속 쓸 수 있어요.';
+  static const loginNotConfigured = '로그인 설정이 아직 없어요. app/env.json 에 SUPABASE_URL 과 SUPABASE_ANON_KEY(공개 키)를 넣고 다시 실행하세요.';
+  static const loginButton = '구글로 로그인';
+  static String signedInAs(String email) => '$email 로 로그인함';
+  static const signOut = '로그아웃';
+  static String quotaToday(int used, int perDay) => '오늘 $used/$perDay번';
+  static const quotaOwnKey = '내 키로 묻는 중';
+  static String quotaFreeLeft(int left, int limit) => '무료 $left번 남았어요 (전체 $limit번)';
+  static String quotaFreeUsedUp(int limit) => '무료 $limit번을 다 썼어요 · 내 키를 넣으면 계속 쓸 수 있어요';
+
+  // 실패한 말풍선 문구 (models/chat.dart 의 ChatFailure 마다)
+  static const failures = {
+    ChatFailure.login: (title: '로그인이 필요해요.', hint: '로그인이 끝났거나 풀렸어요. 다시 로그인해 주세요.'),
+    ChatFailure.freeLimit: (title: '무료 3번을 다 썼어요.', hint: '아래 "내 Gemini 키" 에 키를 넣으면 계속 물어볼 수 있어요.'),
+    ChatFailure.rateLimit: (title: '조금 천천히 물어봐 주세요.', hint: '1분에 5번, 하루 30번까지 물어볼 수 있어요.'),
+    ChatFailure.badKey: (title: '넣은 키를 쓸 수 없어요.', hint: 'Google AI Studio 에서 키를 다시 확인하거나, 키를 지우고 다시 넣어 주세요.'),
+    ChatFailure.down: (title: '바당 도우미가 지금 답하지 못했어요.', hint: '서버가 꺼져 있거나 AI 가 바빠요. 잠시 뒤 다시 보내 주세요.'),
+  };
+
+  // 내 Gemini 키 칸
+  static const keyTitle = '내 Gemini 키';
+  static const keyBody = '무료 3번을 다 쓴 뒤에는 내 키로 물어볼 수 있어요. 키는 Google AI Studio 의 API keys 화면에서 만들 수 있어요.';
+  static const keyPrivacy = '키는 이 기기에만(보안 저장소) 저장되고, 물어볼 때만 서버로 보내져요. 서버는 키를 저장하지 않아요.';
+  static const keyShared = '여럿이 쓰는 기기에서는 넣지 마세요. 넣었다면 다 쓴 뒤 꼭 지워 주세요.';
+  static const keyLabel = 'Gemini API 키';
+  static const keySave = '저장';
+  static String keySaved(String masked) => '저장된 키: $masked';
+  static const keySavedNow = '저장했어요. 키 확인을 누르면 쓸 수 있는 키인지 볼 수 있어요.';
+  static const keyCheck = '키 확인';
+  static const keyChecking = '확인하는 중...';
+  static const keyClear = '키 지우기';
+  static const keyCheckFailed = '키를 확인하지 못했어요.';
 }

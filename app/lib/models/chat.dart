@@ -54,6 +54,7 @@ class ChatMessage {
   final bool isCourse;
   final List<String> sources;
   final bool failed;
+  final ChatFailure failure; // failed 일 때 무엇 때문인지 (화면 문구가 달라짐)
 
   const ChatMessage({
     required this.id,
@@ -63,6 +64,7 @@ class ChatMessage {
     this.isCourse = false,
     this.sources = const [],
     this.failed = false,
+    this.failure = ChatFailure.down,
   });
 
   factory ChatMessage.user(int id, String text) => ChatMessage(id: id, fromUser: true, text: text);
@@ -76,5 +78,47 @@ class ChatMessage {
         sources: reply.sources,
       );
 
-  factory ChatMessage.failure(int id) => ChatMessage(id: id, fromUser: false, text: '', failed: true);
+  factory ChatMessage.failure(int id, [ChatFailure failure = ChatFailure.down]) =>
+      ChatMessage(id: id, fromUser: false, text: '', failed: true, failure: failure);
+}
+
+/// 실패한 말풍선이 어떤 실패인지. 서버 오류 code 와 같은 뜻 (그 밖은 down: 서버·AI 가 답하지 못함)
+enum ChatFailure { login, freeLimit, rateLimit, badKey, down }
+
+/// 서버 GET /coast/chat/quota (docs/api.md)
+class ChatQuota {
+  final int freeLimit;
+  final int freeUsed;
+  final int freeLeft;
+  final int perMinute;
+  final int perDay;
+  final int todayUsed;
+
+  const ChatQuota({
+    required this.freeLimit,
+    required this.freeUsed,
+    required this.freeLeft,
+    required this.perMinute,
+    required this.perDay,
+    required this.todayUsed,
+  });
+
+  factory ChatQuota.fromJson(Map<String, dynamic> json) => ChatQuota(
+        freeLimit: json['free_limit'] as int,
+        freeUsed: json['free_used'] as int,
+        freeLeft: json['free_left'] as int,
+        perMinute: json['per_minute'] as int,
+        perDay: json['per_day'] as int,
+        todayUsed: json['today_used'] as int,
+      );
+}
+
+/// 서버 POST /coast/chat/key-check 의 답. 키 값은 담지 않습니다.
+class KeyCheck {
+  final bool ok;
+  final String message;
+
+  const KeyCheck({required this.ok, required this.message});
+
+  factory KeyCheck.fromJson(Map<String, dynamic> json) => KeyCheck(ok: json['ok'] as bool, message: json['message'] as String);
 }

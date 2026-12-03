@@ -59,18 +59,20 @@ class ChatBubble extends StatelessWidget {
   }
 
   Widget _failed() {
+    // 무엇 때문에 못 받았는지에 따라 문구가 다릅니다 (무료 끝 · 속도 제한 · 키 · 로그인 · 서버/AI)
+    final text = ChatText.failures[message.failure]!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.cloud_off, size: 18, color: AppColors.muted),
-            SizedBox(width: 6),
-            Flexible(child: Text(ChatText.error, style: TextStyle(fontWeight: FontWeight.w700))),
+            const Icon(Icons.cloud_off, size: 18, color: AppColors.muted),
+            const SizedBox(width: 6),
+            Flexible(child: Text(text.title, style: const TextStyle(fontWeight: FontWeight.w700))),
           ],
         ),
         const SizedBox(height: 4),
-        const Text(ChatText.errorHint, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(text.hint, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
         if (canRetry) ...[
           const SizedBox(height: 8),
           FilledButton(onPressed: onRetry, child: const Text(ChatText.retry)),

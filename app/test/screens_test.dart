@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/screens/place_detail_screen.dart';
 import 'package:jeju_hanbakwi/widgets/coast_card.dart';
 import 'package:jeju_hanbakwi/widgets/map_parts.dart';
+
+import 'package:jeju_hanbakwi/models/chat.dart';
 
 import 'support.dart';
 
@@ -25,11 +28,12 @@ List<CoastPlace> placesWithoutPhotos() => [
         ),
     ];
 
-Future<void> pumpApp(WidgetTester tester, FakeApi api, {Size size = const Size(420, 900)}) async {
+/// auth 를 주지 않으면 로그인한 가짜(FakeAuth). 키는 메모리에만.
+Future<void> pumpApp(WidgetTester tester, FakeApi api, {Size size = const Size(420, 900), FakeAuth? auth, AiKeyStore? aiKey}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(BadangApp(api: api));
+  await tester.pumpWidget(BadangApp(api: api, auth: auth ?? FakeAuth(), aiKey: aiKey ?? AiKeyStore(MemoryKeyVault())));
   await tester.pumpAndSettle();
 }
 
@@ -157,5 +161,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(ChatText.error), findsNothing);
     expect(find.text(chatJson['reply'] as String), findsOneWidget);
+  });
+
+  testWidgets('바당 도우미 탭: 로그인 전에는 안내 카드와 구글로 로그인, 누르면 예시 질문과 입력칸', (tester) async {
+    final auth = FakeAuth(loggedIn: false);
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()), auth: auth);
+    await tester.tap(find.text(ChatText.menu));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.loginTitle), findsOneWidget);
+    expect(find.widgetWithText(TextField, ChatText.placeholder), findsNothing, reason: '로그인 전엔 입력칸 없음');
+
+    await tester.tap(find.text(ChatText.loginButton));
+    await tester.pumpAndSettle();
+    expect(auth.signInCalls, 1);
+    expect(find.text(ChatText.signedInAs('tester@example.com')), findsOneWidget);
+    expect(find.text(ChatText.examplesLabel), findsOneWidget);
+    expect(find.text('무료 3번 남았어요 (전체 3번) · 오늘 0/30번'), findsOneWidget);
+  });
+
+  testWidgets('바당 도우미 탭: 무료를 다 쓰면 실패 말풍선 + 내 키 칸, 키를 저장하고 다시 보내면 내 키로 답', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos())..freeUsed = 3;
+    final aiKey = AiKeyStore(MemoryKeyVault());
+    await pumpApp(tester, api, aiKey: aiKey);
+    await tester.tap(find.text(ChatText.menu));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.quotaFreeUsedUp(3)), findsOneWidget);
+    expect(find.text(ChatText.keyLabel), findsOneWidget, reason: '무료를 다 썼으면 내 키 칸이 펼쳐져 있음');
+
+    api
+      ..failChat = true
+      ..failChatCode = 'free_limit';
+    await tester.enterText(find.widgetWithText(TextField, ChatText.placeholder), '노을 명소');
+    await tester.pump();
+    await tester.tap(find.byTooltip(ChatText.send));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.failures[ChatFailure.freeLimit]!.title), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, ChatText.keyLabel), 'AIzaUserKey_1234567890-abcdefghij');
+    await tester.pump();
+    await tester.ensureVisible(find.text(ChatText.keySave));
+    await tester.tap(find.text(ChatText.keySave));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.keySaved('AIza…ghij')), findsOneWidget, reason: '앞뒤 4자만 보임');
+
+    api.failChat = false;
+    await tester.ensureVisible(find.text(ChatText.retry));
+    await tester.tap(find.text(ChatText.retry));
+    await tester.pumpAndSettle();
+    expect(api.chatCalls.last.aiKey, 'AIzaUserKey_1234567890-abcdefghij');
+    expect(find.text(chatJson['reply'] as String), findsOneWidget);
+    expect(find.textContaining(ChatText.quotaOwnKey), findsOneWidget);
   });
 }
