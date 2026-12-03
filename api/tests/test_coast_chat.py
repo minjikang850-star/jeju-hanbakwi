@@ -265,3 +265,55 @@ def test_models_to_try(monkeypatch):
     assert chat_service.models_to_try() == ["main"]
     monkeypatch.setattr(settings, "gemini_fallback_model", "main")
     assert chat_service.models_to_try() == ["main"]
+
+
+# ---- 코스 순서를 거리로 다시 정하기 ----
+
+
+def put_on_line(repo, lngs: dict[int, float]):
+    """장소를 위도 33.4 한 줄 위에 경도만 다르게 놓습니다. (거리 순서를 눈으로 알 수 있게)"""
+    for p in repo.coast:
+        if p["id"] in lngs:
+            p["lat"], p["lng"] = 33.4, lngs[p["id"]]
+
+
+def test_course_is_reordered_to_shortest(client, use_ai, repo):
+    """1 —— 2 —— 3 이 한 줄로 놓였는데 AI 가 1 → 3 → 2 (되돌아가는 길)로 주면 1 → 2 → 3"""
+    put_on_line(repo, {1: 126.2, 2: 126.3, 3: 126.4})
+    use_ai(FakeAi({"reply": "세 곳을 둘러봐요.", "place_ids": [1, 3, 2], "is_course": True}))
+    assert [p["id"] for p in ask(client, "코스 짜줘").json()["places"]] == [1, 2, 3]
+
+
+def test_reorder_keeps_ai_start_when_possible(client, use_ai, repo):
+    """3 → 1 → 2 를 받으면 3 에서 출발하는 최단(3 → 2 → 1)을 고름 (1 → 2 → 3 과 길이가 같음)"""
+    put_on_line(repo, {1: 126.2, 2: 126.3, 3: 126.4})
+    use_ai(FakeAi({"reply": "세 곳", "place_ids": [3, 1, 2], "is_course": True}))
+    assert [p["id"] for p in ask(client).json()["places"]] == [3, 2, 1]
+
+
+def test_reorder_from_middle_start(client, use_ai, repo):
+    """가운데(2)에서 출발하면 되돌아가야 해서, 끝(1)에서 출발하는 1 → 2 → 3 으로"""
+    put_on_line(repo, {1: 126.2, 2: 126.3, 3: 126.4})
+    use_ai(FakeAi({"reply": "세 곳", "place_ids": [2, 1, 3], "is_course": True}))
+    assert [p["id"] for p in ask(client).json()["places"]] == [1, 2, 3]
+
+
+def test_recommendation_order_is_not_changed(client, use_ai, repo):
+    """코스가 아닌 추천은 AI 가 고른 순서(권하는 순서) 그대로"""
+    put_on_line(repo, {1: 126.2, 2: 126.3, 3: 126.4})
+    use_ai(FakeAi({"reply": "세 곳", "place_ids": [1, 3, 2], "is_course": False}))
+    assert [p["id"] for p in ask(client).json()["places"]] == [1, 3, 2]
+
+
+def test_missing_coordinates_keep_ai_order(client, use_ai, repo):
+    put_on_line(repo, {1: 126.2, 2: 126.3, 3: 126.4})
+    repo.coast[2]["lat"] = None  # 3번 좌표 없음
+    use_ai(FakeAi({"reply": "세 곳", "place_ids": [1, 3, 2], "is_course": True}))
+    assert [p["id"] for p in ask(client).json()["places"]] == [1, 3, 2]
+
+
+def test_km_between_hamdeok_hyeopjae():
+    """함덕 ↔ 협재 직선거리 약 43km (지도로 잰 값과 1km 안쪽)"""
+    hamdeok = {"lat": 33.54387, "lng": 126.66834}
+    hyeopjae = {"lat": 33.39375, "lng": 126.23943}
+    assert 42 < chat_service.km_between(hamdeok, hyeopjae) < 44

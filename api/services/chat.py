@@ -9,7 +9,9 @@
 - AI 가 돌려준 장소 번호 중 DB 에 없는 것은 버립니다. (AI 가 지어낸 장소를 화면에 내보내지 않기 위해)
 """
 
+import itertools
 import json
+import math
 import re
 
 from config import settings
@@ -34,7 +36,8 @@ SYSTEM_PROMPT = """너는 제주 바다 여행 서비스 '바당올레'의 챗�
    도구 결과에 없는 항목은 "공식 정보가 없어요"라고 말하고 추측하지 마.
 4. 일출·일몰 시각을 물으면 반드시 get_sun_times 도구로 확인해. 시각을 지어내지 마.
    볼 곳을 권할 때는 태그에 '일출' 또는 '노을'이 있는 장소를 골라.
-5. 추천은 2~4곳, 고른 이유를 짧게. 코스를 원하면 2~4곳을 가까운 권역끼리 묶어 들를 순서대로 말해.
+5. 추천은 2~4곳, 고른 이유를 짧게. 코스를 원하면 가까운 권역끼리 2~4곳을 골라.
+   코스의 들르는 순서는 서버가 거리로 다시 정하니, reply 에는 순서("먼저", "그다음", "→")를 쓰지 말고 각 장소에서 즐길 거리만 말해.
 6. 물때·배 운항·날씨처럼 자주 바뀌는 것은 공식 안내에서 확인하라고 덧붙여.
 7. 존댓말로 짧고 친절하게(5문장 안팎). 마크다운 표·제목·별표 강조는 쓰지 마.
 8. 앞 대화에서 말한 장소를 '거기'처럼 가리키면 그 장소로 알아들어.
@@ -205,6 +208,29 @@ def keep_known(raw_ids, by_id: dict[int, dict]) -> list[int]:
     return kept[:MAX_PLACES]
 
 
+def km_between(a: dict, b: dict) -> float:
+    """두 장소의 직선거리(km, 하버사인). 지구 반지름 6371km."""
+    lat1, lng1, lat2, lng2 = map(math.radians, (a["lat"], a["lng"], b["lat"], b["lng"]))
+    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+def shortest_order(ids: list[int], by_id: dict[int, dict]) -> list[int]:
+    """코스를 이동 거리가 가장 짧은 순서로 다시 놓습니다. (AI 가 정한 순서는 되돌아가는 길이 생길 때가 있어서)
+
+    많아야 4곳이라 모든 순서(최대 24가지)를 다 재 봅니다. 거리가 같으면(거꾸로 가는 길 등) AI 의 첫 장소에서 출발하는 쪽을,
+    그것도 같으면 AI 순서에 가까운 쪽을 고릅니다. 좌표가 없는 곳이 있으면 AI 순서를 그대로 씁니다.
+    """
+    if any(by_id[i].get("lat") is None or by_id[i].get("lng") is None for i in ids):
+        return ids
+
+    def length(order) -> float:
+        return round(sum(km_between(by_id[a], by_id[b]) for a, b in zip(order, order[1:])), 6)
+
+    # permutations 는 AI 순서를 맨 앞으로 해서 나오므로, min 은 같은 값이면 먼저 나온 것(AI 순서에 가까운 것)을 고릅니다.
+    return list(min(itertools.permutations(ids), key=lambda order: (length(order), order[0] != ids[0])))
+
+
 def answer(repo, message: str, history: list[dict], ask=ask_gemini) -> dict:
     """응답 모양(ChatReply). ask 는 "AI 에게 묻는 함수" — 기본은 ask_gemini, 테스트에서는 가짜."""
     places = repo.list_coast()
@@ -212,10 +238,13 @@ def answer(repo, message: str, history: list[dict], ask=ask_gemini) -> dict:
     used: set[str] = set()
     data = parse_answer(ask(system_prompt(places), history, message, make_tools(repo, used)))
     ids = keep_known(data.get("place_ids"), by_id)
+    is_course = bool(data.get("is_course")) and len(ids) >= 2
+    if is_course:
+        ids = shortest_order(ids, by_id)
     sources = ([PLACES_SOURCE] if ids else []) + [s for s in (TOUR_SOURCE, SUN_SOURCE) if s in used]
     return {
         "reply": data["reply"].strip(),
         "places": [{k: by_id[i][k] for k in ("id", "title", "kind", "area")} for i in ids],
-        "is_course": bool(data.get("is_course")) and len(ids) >= 2,
+        "is_course": is_course,
         "sources": sources,
     }
