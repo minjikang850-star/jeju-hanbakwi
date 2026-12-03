@@ -13,6 +13,7 @@ import '../widgets/coast_hero.dart';
 import '../widgets/coast_photo.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
+import '../widgets/story_widgets.dart';
 import '../widgets/sun_panels.dart';
 import 'home_shell.dart';
 import 'place_detail_screen.dart';
@@ -109,6 +110,9 @@ class _CoastScreenState extends State<CoastScreen> {
                       _scrollTo(_resultsKey);
                     },
                   ),
+                  const SizedBox(height: 32),
+                  // 이야기 한 꼭지: 제주 해녀
+                  HaenyeoStory(places: c.places, onOpen: _openPlace),
                   const SizedBox(height: 32),
                   const SectionTitle(CoastText.areasHeading),
                   AreaCards(

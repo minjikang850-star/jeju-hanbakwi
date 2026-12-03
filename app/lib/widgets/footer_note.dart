@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../theme.dart';
+import 'story_widgets.dart';
 
 /// 화면 맨 아래의 "학습용 결과물(공식 안내 아님)" 안내. 웹의 layout.tsx footer 와 같은 문구입니다.
 class FooterNote extends StatelessWidget {
@@ -19,6 +20,10 @@ class FooterNote extends StatelessWidget {
           Text(Brand.disclaimer, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           SizedBox(height: 4),
           Text(Brand.disclaimerDetail, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          SizedBox(height: 8),
+          OfficialLinksRow(),
+          SizedBox(height: 4),
+          Text(Brand.reference, style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ),
     );

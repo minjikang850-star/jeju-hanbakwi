@@ -4,6 +4,7 @@ import '../brand.dart';
 import '../logic/chat.dart';
 import '../models/chat.dart';
 import '../theme.dart';
+import 'external_link.dart';
 
 /// 바당 도우미 말풍선 하나 (웹의 components/ChatBubble.tsx).
 /// 내 말은 오른쪽, 도우미 답은 왼쪽에 장소 카드 · 코스 순서 · 참고 자료를 붙입니다.
@@ -99,6 +100,12 @@ class ChatBubble extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           for (var i = 0; i < places.length; i++) _PlaceTile(place: places[i], number: message.isCourse ? i + 1 : null, onTap: () => onPlace(places[i])),
+        ],
+        // 바뀌는 정보(운항·바다 날씨·운영 안내 …)는 공식 링크로 (서버가 고른 링크)
+        if (message.links.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const Text(ChatText.linksLabel, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          Wrap(spacing: 12, children: [for (final l in message.links) LinkText(label: l.label, url: l.url)]),
         ],
         if (message.sources.isNotEmpty) ...[
           const SizedBox(height: 8),

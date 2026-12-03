@@ -1,6 +1,7 @@
 // 서비스 이름과 화면 문구를 한 곳에 모았습니다. 웹의 web/src/lib/brand.ts 와 같은 문구를 씁니다.
 // 브랜드를 바꾸려면 여기만 고치세요. (웹도 함께 맞춥니다)
 
+import 'logic/story.dart';
 import 'models/chat.dart';
 
 class Brand {
@@ -11,6 +12,8 @@ class Brand {
   // 화면 아래에 보이는 문구. 이 서비스는 수업에서 만든 결과물이라 공식 관광 안내가 아닙니다.
   static const disclaimer = '학습용 결과물(공식 안내 아님)';
   static const disclaimerDetail = '운항 시간·요금·개방 여부는 자주 바뀌니 각 장소의 공식 안내 링크에서 확인하세요.';
+  // 참고자료 출처 (트윈쉽스 · 2026 제주대 콘텐츠AI 부트캠프 기업 과제)
+  static const reference = '참고: 트윈쉽스 「제주 해안 관광, 미리 보고 즐기기」 참고자료(학습용)';
 }
 
 /// 공식 안내·주의 문구 (logic/official.dart 의 표와 함께 씀)
@@ -18,9 +21,56 @@ class GuideText {
   // "요금은/시간은" 처럼 받침에 따라 조사가 바뀌지 않도록, 조사 없이 "앞말: 목록" 모양으로 씁니다.
   static const needsPrefix = '공식 안내에서 확인하세요:';
   static const cautions = {
-    '해녀': '해녀 작업장·마을어장이에요. 해산물을 줍거나 따지 말고 보기만 해 주세요.',
+    '해녀': '해녀 작업장·마을어장이에요. 바다 체험은 눈으로! 전복·소라 등은 주인이 있어 따면 안 돼요. 보기만 하고 들어가지 마세요.',
     '보호구역': '보호구역이에요. 정해진 길로만 다니고, 돌·화석을 만지거나 가져가지 말고 보기만 해 주세요.',
   };
+}
+
+/// 바뀌는 정보를 확인하는 공식 링크 (트윈쉽스 참고자료 1절). 웹 brand.ts 의 OFFICIAL_LINKS 와 같음
+class OfficialLinks {
+  static const heading = '바뀌는 정보는 여기서 확인';
+  static const ferry = (label: '배 운항현황 (한국해양교통안전공단)', url: 'https://komsa.or.kr/prog/pssgCurState/kor/sub03_0202/list.do?jbcd=G');
+  static const seaWeather = (label: '바다 날씨 (기상청)', url: 'https://www.weather.go.kr/w/ocean/forecast/sea-forecast.do');
+  static const items = [
+    ferry,
+    seaWeather,
+    (label: '관광지 운영 안내 (비짓제주)', url: 'https://www.visitjeju.net/'),
+    (label: '일출·일몰 시각 (한국천문연구원)', url: 'https://astro.kasi.re.kr/life/pageView/9'),
+  ];
+}
+
+/// 장소 상세 안전 문구 (참고자료 3.7). 어디에 붙일지는 logic/story.dart 의 safetyFor
+class SafetyText {
+  static const ferry = (
+    body: '배는 날씨 때문에 갑자기 안 뜰 수 있어요. 신분증을 챙기고, 운항은 공식 링크에서 확인하세요.',
+    link: OfficialLinks.ferry,
+  );
+  static const waterside = (
+    body: '갯바위·포구에 가기 전에 물때와 바다 날씨를 확인하고, 카약·스노클링은 구명조끼 필수. 위급하면 119.',
+    link: OfficialLinks.seaWeather,
+  );
+  static ({String body, ({String label, String url}) link}) of(Safety s) => s == Safety.ferry ? ferry : waterside;
+}
+
+/// 이야기 한 꼭지: 제주 해녀 (참고자료 3.6, 웹 STORY_TEXT 와 같음). 이어지는 장소는 logic/story.dart
+class StoryText {
+  static const eyebrow = '바당 이야기 한 꼭지';
+  static const title = '바당을 일구는 사람들, 제주 해녀';
+  static const body = [
+    '산소통 없이 바다에 들어가 해산물을 캐는 제주 해녀 문화는 2016년 유네스코 인류무형문화유산에 올랐어요.',
+    "물질을 마친 해녀들은 해안의 돌울타리 '불턱'에서 몸을 녹이고 쉬었어요. 바당올레를 걷다 포구에서 해녀를 만나면, 그 바다가 누군가의 일터라는 걸 떠올려 주세요.",
+  ];
+  static const rules = [
+    '해녀의 일은 생업이에요. 작업을 찍을 때는 먼저 동의를 받아 주세요.',
+    '해녀 작업장·마을어장·불턱은 보기만 하고 들어가거나 채취하지 않아요.',
+  ];
+  static const placesHeading = '해녀와 이어지는 바다';
+  static const placeNoteTitle = '해녀 이야기';
+  static const sourceLabel = '출처:';
+  static const sources = [
+    (label: 'UNESCO 제주 해녀 문화', url: 'https://ich.unesco.org/en/RL/culture-of-jeju-haenyo-women-divers-01068'),
+    (label: '제주특별자치도 해녀', url: 'https://www.jeju.go.kr/haenyeo/index.htm'),
+  ];
 }
 
 /// 메인(해안·포구) 화면 문구
@@ -113,6 +163,7 @@ class ChatText {
     '성산일출봉 몇 시에 열어? 주차돼?',
     '오늘 일몰 몇 시야? 어디서 보면 좋아?',
     '서쪽 노을 반나절 코스 짜줘',
+    '제주 해녀 이야기 들려줘. 어디서 만날 수 있어?',
   ];
   static const examplesLabel = '이렇게 물어보세요';
   static const followUpHint = '앞에서 말한 곳을 “거기 주차는?” 처럼 이어서 물어도 돼요.';
@@ -125,6 +176,7 @@ class ChatText {
   static const reset = '새 대화';
   static const courseLabel = '추천 코스 (들르는 순서)';
   static const placesLabel = '답에 나온 곳';
+  static const linksLabel = '공식 링크에서 확인하세요';
   static const sourcesLabel = '참고한 자료';
   static const tooLong = '500자까지 보낼 수 있어요.';
   static const placeError = '장소 정보를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.';

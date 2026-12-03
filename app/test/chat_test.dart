@@ -46,8 +46,9 @@ void main() {
       expect(courseLine(r.places), '협재해수욕장 → 한림항');
     });
 
-    test('예시 질문은 하는 일마다 하나, 모두 보낼 수 있는 길이 (웹과 같은 4개)', () {
-      expect(ChatText.examples, hasLength(4));
+    test('예시 질문은 하는 일마다 하나, 모두 보낼 수 있는 길이 (웹과 같은 5개, 해녀 이야기 포함)', () {
+      expect(ChatText.examples, hasLength(5));
+      expect(ChatText.examples.last, contains('해녀'));
       for (final e in ChatText.examples) {
         expect(cleanMessage(e), e);
       }

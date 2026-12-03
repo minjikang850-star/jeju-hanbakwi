@@ -7,6 +7,7 @@ import '../logic/place.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 import '../widgets/coast_card.dart';
+import '../widgets/story_widgets.dart';
 import '../widgets/coast_photo.dart';
 import '../widgets/external_link.dart';
 import '../widgets/footer_note.dart';
@@ -81,6 +82,8 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               ),
               if (_spots.isNotEmpty) const SizedBox(height: 12),
               PlaceGuideNotes(place: p),
+              const SizedBox(height: 6),
+              PlaceSafetyNotes(place: p),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,

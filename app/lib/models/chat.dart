@@ -24,15 +24,26 @@ class ChatReply {
   final List<ChatPlace> places;
   final bool isCourse;
   final List<String> sources;
+  final List<ChatLink> links; // 바뀌는 정보를 확인할 공식 링크 (서버가 정함, 옛 서버는 없음)
 
-  const ChatReply({required this.reply, required this.places, required this.isCourse, required this.sources});
+  const ChatReply({required this.reply, required this.places, required this.isCourse, required this.sources, this.links = const []});
 
   factory ChatReply.fromJson(Map<String, dynamic> json) => ChatReply(
         reply: json['reply'] as String,
         places: [for (final p in json['places'] as List) ChatPlace.fromJson(p as Map<String, dynamic>)],
         isCourse: json['is_course'] as bool,
         sources: [for (final s in json['sources'] as List) s as String],
+        links: [for (final l in (json['links'] as List?) ?? const []) ChatLink.fromJson(l as Map<String, dynamic>)],
       );
+}
+
+/// 답 아래 공식 링크 하나 (docs/api.md 의 links)
+class ChatLink {
+  final String label;
+  final String url;
+  const ChatLink({required this.label, required this.url});
+
+  factory ChatLink.fromJson(Map<String, dynamic> json) => ChatLink(label: json['label'] as String, url: json['url'] as String);
 }
 
 /// 서버에 함께 보내는 앞 대화 한 개. role 은 'user' 또는 'model'.
@@ -53,6 +64,7 @@ class ChatMessage {
   final List<ChatPlace> places;
   final bool isCourse;
   final List<String> sources;
+  final List<ChatLink> links;
   final bool failed;
   final ChatFailure failure; // failed 일 때 무엇 때문인지 (화면 문구가 달라짐)
 
@@ -63,6 +75,7 @@ class ChatMessage {
     this.places = const [],
     this.isCourse = false,
     this.sources = const [],
+    this.links = const [],
     this.failed = false,
     this.failure = ChatFailure.down,
   });
@@ -76,6 +89,7 @@ class ChatMessage {
         places: reply.places,
         isCourse: reply.isCourse,
         sources: reply.sources,
+        links: reply.links,
       );
 
   factory ChatMessage.failure(int id, [ChatFailure failure = ChatFailure.down]) =>

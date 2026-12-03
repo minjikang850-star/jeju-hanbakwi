@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/logic/story.dart';
+import 'package:jeju_hanbakwi/models/chat.dart';
+import 'package:jeju_hanbakwi/widgets/map_parts.dart';
+
+import 'screens_test.dart' show pumpApp, placesWithoutPhotos;
+import 'support.dart';
+
+void main() {
+  setUpAll(() => mapTilesEnabled = false);
+
+  group('이야기 한 꼭지: 제주 해녀 (트윈쉽스 참고자료 3.6, 웹 story.ts 와 같음)', () {
+    test('이어지는 장소는 모두 바당올레 47곳 안에 있다', () {
+      final titles = {for (final p in samplePlaces()) p.title};
+      for (final s in haenyeoPlaces) {
+        expect(titles, contains(s.title));
+      }
+    });
+
+    test('참고자료의 사실과 지킬 것이 들어 있다', () {
+      final text = [...StoryText.body, ...StoryText.rules].join(' ');
+      expect(text, contains('2016년 유네스코 인류무형문화유산'));
+      expect(text, contains('불턱'));
+      expect(text, contains('동의'));
+      expect(text, contains('보기만'));
+      expect(storyLineFor('법환포구'), contains('해녀'));
+      expect(storyLineFor('협재해수욕장'), isNull);
+    });
+
+    test('안전 문구: 배 타는 곳은 결항·물가, 바닷가는 물가, 맛집은 없음 (참고자료 3.7)', () {
+      expect(safetyFor(tags: ['배 타기'], kind: '포구'), [Safety.ferry, Safety.waterside]);
+      expect(safetyFor(tags: ['해수욕'], kind: '해변'), [Safety.waterside]);
+      expect(safetyFor(tags: ['시장'], kind: '맛집'), isEmpty);
+      expect(SafetyText.ferry.body, contains('신분증'));
+      expect(SafetyText.waterside.body, contains('구명조끼'));
+      expect(OfficialLinks.items.map((l) => l.url).join(' '), allOf(contains('komsa.or.kr'), contains('weather.go.kr')));
+    });
+
+    test('챗봇 답의 links 를 읽고, 옛 서버(links 없음)면 빈 목록', () {
+      final withLinks = ChatReply.fromJson({...chatJson, 'links': [{'label': '오늘 배가 뜨나요?', 'url': 'https://komsa.or.kr/'}]});
+      expect(withLinks.links.single.url, 'https://komsa.or.kr/');
+      expect(ChatMessage.fromReply(1, withLinks).links, hasLength(1));
+      expect(ChatReply.fromJson(chatJson).links, isEmpty);
+    });
+  });
+
+  testWidgets('메인에 해녀 이야기, 이어진 장소를 누르면 상세에 해녀 한 줄 + 안전 문구', (tester) async {
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()), size: const Size(420, 2400));
+    await tester.scrollUntilVisible(find.text(StoryText.title), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text(StoryText.title), findsOneWidget);
+    await tester.scrollUntilVisible(find.text(haenyeoPlaces.first.line), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text(haenyeoPlaces.first.line));
+    await tester.pumpAndSettle();
+    expect(find.text(StoryText.placeNoteTitle), findsOneWidget);
+    expect(find.text(SafetyText.waterside.body), findsOneWidget);
+  });
+}
