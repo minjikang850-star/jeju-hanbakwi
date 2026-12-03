@@ -1,0 +1,97 @@
+"""GET /coast/{id}/info — 한국관광공사 여행 정보. 진짜 TourAPI 는 부르지 않고 fetch_tour 를 가짜로 바꿉니다."""
+
+import pytest
+
+from services import tour_info as tour
+
+REAL_TABLE = dict(tour.TOUR_PLACES)  # 가짜로 바꾸기 전 진짜 표
+
+# 가짜 FakeRepo 의 장소 번호(1~6)를 표에 넣어 시험합니다.
+FAKE_TABLE = {3: ("126435", "12", "same"), 6: ("1013246", "38", "near")}
+
+ANSWERS = {
+    "detailCommon2": {"title": "성산일출봉 [유네스코 세계자연유산]", "modifiedtime": "20261124171000"},
+    "detailIntro2": {
+        "infocenter": "064-783-0959",
+        "usetime": "[11월~2월]<br>06:00~18:00",
+        "restdate": "매월 첫째 주 월요일",
+        "parking": "가능",
+        "chkpet": "",
+    },
+    "detailWithTour2": {
+        "parking": "장애인 전용 주차구역 8대_무장애 편의시설",
+        "restroom": "장애인 화장실 있음",
+        "wheelchair": "대여가능(1대/관리사무소)",
+        "route": "경사로 있음",
+        "lactationroom": "수유실 있음",
+    },
+}
+
+
+@pytest.fixture(autouse=True)
+def fake_tour(monkeypatch):
+    tour.official_info.cache_clear()
+    calls = []
+    monkeypatch.setattr(tour, "TOUR_PLACES", FAKE_TABLE)
+    monkeypatch.setattr(tour, "fetch_tour", lambda service, op, params: calls.append(op) or ANSWERS[op])
+    yield calls
+    tour.official_info.cache_clear()
+
+
+def test_official_info_fields(client):
+    body = client.get("/coast/3/info").json()
+    assert body["status"] == "official"
+    assert body["official_title"] == "성산일출봉 [유네스코 세계자연유산]"
+    assert body["updated"] == "2026-11-24"
+    f = body["fields"]
+    assert f["hours"] == "[11월~2월] · 06:00~18:00"  # <br> 은 " · " 로
+    assert f["closed"] == "매월 첫째 주 월요일"
+    assert f["parking"] == "가능 · 장애인 주차: 장애인 전용 주차구역 8대"
+    assert f["restroom"] == "장애인 화장실 있음"
+    assert f["wheelchair"] == "대여가능(1대/관리사무소)"
+    assert f["access"] == "경사로 있음"
+    assert f["family"] == "수유실 있음"
+    # 공식 자료에 없는 칸은 지어내지 않고 None
+    assert f["pet"] is None and f["fee"] is None and f["stroller"] is None
+    assert body["source"] == "한국관광공사 관광정보(TourAPI)"
+
+
+def test_same_place_is_asked_once(client, fake_tour):
+    client.get("/coast/3/info")
+    client.get("/coast/3/info")
+    assert fake_tour.count("detailIntro2") == 1
+
+
+def test_shop_street_has_no_fields(client, fake_tour):
+    body = client.get("/coast/6/info").json()
+    assert body["status"] == "shops"
+    assert all(v is None for v in body["fields"].values())
+    assert fake_tour == []  # 가게 거리는 바깥에 묻지 않음
+
+
+def test_not_in_table_is_none(client):
+    assert client.get("/coast/1/info").json()["status"] == "none"
+
+
+def test_unknown_place_is_404(client):
+    assert client.get("/coast/999/info").status_code == 404
+
+
+def test_tourapi_down_is_503(client, monkeypatch):
+    def down(*args):
+        raise tour.InfoUnavailable("시험용 고장")
+
+    monkeypatch.setattr(tour, "fetch_tour", down)
+    assert client.get("/coast/3/info").status_code == 503
+
+
+def test_shopping_fields_use_their_own_names():
+    f = tour.to_fields({"opentime": "08:00~21:00", "restdateshopping": "연중무휴", "parkingshopping": "가능", "restroom": "있음"}, {})
+    assert (f["hours"], f["closed"], f["parking"], f["restroom"]) == ("08:00~21:00", "연중무휴", "가능", "있음")
+
+
+def test_real_table_is_well_formed():
+    """진짜 표: 장소 번호 1~47, contentid·종류는 숫자, 관계는 same/near"""
+    assert len(REAL_TABLE) == 46
+    for pid, (cid, ctype, rel) in REAL_TABLE.items():
+        assert 1 <= pid <= 47 and cid.isdigit() and ctype.isdigit() and rel in ("same", "near")

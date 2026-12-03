@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import COAST_AREAS, COAST_KINDS
 from repo import get_repo
-from schemas import CoastList, CoastPlace, CoastRoute, SunTimes
+from schemas import CoastList, CoastPlace, CoastRoute, SunTimes, TravelInfo
 from services.road_route import PlaceNotFound, RouteUnavailable, coast_route
 from services.sun_times import SunUnavailable, sun_times, today_kst
+from services.tour_info import InfoUnavailable, place_info
 
 router = APIRouter(prefix="/coast", tags=["해안·포구"])
 
@@ -65,3 +66,13 @@ def get_coast_place(place_id: int, repo=Depends(get_repo)):
     if place is None:
         raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.")
     return place
+
+
+@router.get("/{place_id}/info", response_model=TravelInfo)
+def get_coast_info(place_id: int, repo=Depends(get_repo)):
+    if repo.get_coast_place(place_id) is None:
+        raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.")
+    try:
+        return place_info(place_id)
+    except InfoUnavailable as error:
+        raise HTTPException(status_code=503, detail="여행 정보를 지금 가져올 수 없습니다.") from error

@@ -55,6 +55,31 @@ class CoastList(BaseModel):
     total: int
 
 
+class TravelFields(BaseModel):
+    """공식 글 그대로(없으면 None). docs/api.md 의 GET /coast/{id}/info"""
+    contact: str | None = None      # 문의
+    hours: str | None = None        # 운영시간
+    closed: str | None = None       # 쉬는 날
+    fee: str | None = None          # 입장료·이용료
+    parking: str | None = None      # 주차 (장애인 주차 포함)
+    restroom: str | None = None     # 화장실
+    pet: str | None = None          # 반려동물 동반
+    stroller: str | None = None     # 유모차
+    wheelchair: str | None = None   # 휠체어
+    access: str | None = None       # 길·출입구 (경사로·턱)
+    transit: str | None = None      # 대중교통
+    family: str | None = None       # 수유실·유아 편의
+
+
+class TravelInfo(BaseModel):
+    place_id: int
+    status: str                     # official · shops · none
+    official_title: str | None
+    fields: TravelFields
+    source: str
+    updated: str | None             # 공식 정보 수정일 "2026-11-24"
+
+
 class SunTimes(BaseModel):
     date: str           # "2026-12-01"
     location: str       # "제주" (한국천문연구원 지역 이름)

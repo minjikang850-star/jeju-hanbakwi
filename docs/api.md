@@ -67,6 +67,7 @@
 | GET | `/coast/sun` | - | 제주의 그날 일출·일몰 시각 (한국천문연구원) |
 | GET | `/coast/route` | - | 코스의 실제 도로 거리·시간과 경로 선 (`?ids=12,9,41`) |
 | GET | `/coast/{id}` | - | 해안·포구 한 곳 (없으면 404) |
+| GET | `/coast/{id}/info` | - | 여행 정보: 운영시간·쉬는 날·입장료·주차·화장실·반려동물·유모차·휠체어 (한국관광공사) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -142,6 +143,41 @@
 ```json
 { "items": [ CoastPlace, ... ], "total": 47 }
 ```
+
+### GET /coast/{id}/info
+
+장소 한 곳의 여행 정보를 **한국관광공사 관광정보(TourAPI)** 공식 값으로 돌려줍니다.
+국문 관광정보(`detailCommon2` · `detailIntro2`)와 무장애 여행정보(`detailWithTour2`)를 합칩니다.
+어떤 장소가 TourAPI 의 어느 곳(contentid)인지는 `api/services/tour_info.py` 의 `TOUR_PLACES` 표에 있습니다.
+
+```json
+{
+  "place_id": 7,
+  "status": "official",
+  "official_title": "성산일출봉 [유네스코 세계자연유산]",
+  "fields": {
+    "contact": "064-783-0959",
+    "hours": "[11월~2월] 06:00~18:00 …",
+    "closed": "매월 첫째 주 월요일 …",
+    "fee": null,
+    "parking": "가능 · 장애인 전용 주차구역 8대 …",
+    "restroom": "장애인 화장실 있음",
+    "pet": null,
+    "stroller": null,
+    "wheelchair": "대여가능(1대/관리사무소)",
+    "access": null,
+    "transit": "대중교통 이용가능 : 성산일출봉입구[서] 정류장 …",
+    "family": "수유실 있음 · 기저귀교환대 있음"
+  },
+  "source": "한국관광공사 관광정보(TourAPI)",
+  "updated": "2026-11-24"
+}
+```
+
+- `status`: `official`(공식 정보 있음) · `shops`(가게가 모인 거리라 가게마다 다름 — `fields` 는 모두 `null`) · `none`(공식 관광정보에 없는 곳).
+- `fields` 의 값은 공식 글을 그대로(태그만 지움) 담고, 공식 자료에 없으면 `null` — 화면은 "정보 없음" 으로 보여 주고 지어내지 않습니다.
+- 공공데이터포털 인증키가 필요합니다: `KASI_API_KEY` 와 같은 키(계정 키)로, "한국관광공사_국문 관광정보 서비스_GW" · "한국관광공사_무장애 여행 정보" 활용신청이 되어 있어야 합니다. 키가 없거나 응답이 이상하면 `503`, 없는 장소는 `404`.
+- 같은 장소는 서버가 기억해 두었다가 다시 묻지 않습니다.
 
 ### GET /coast/sun
 
