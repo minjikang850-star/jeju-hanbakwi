@@ -82,6 +82,28 @@ class TravelInfo(BaseModel):
     updated: str | None             # 공식 정보 수정일 "2026-11-24"
 
 
+class User(BaseModel):
+    """로그인한 사람. id 는 Supabase 가 토큰으로 확인해 준 값만 씁니다."""
+    id: str
+    email: str | None = None
+
+
+class ChatQuota(BaseModel):
+    """docs/api.md 의 GET /coast/chat/quota"""
+    free_limit: int
+    free_used: int
+    free_left: int
+    per_minute: int
+    per_day: int
+    today_used: int
+
+
+class KeyCheck(BaseModel):
+    """POST /coast/chat/key-check 응답. 키 값은 담지 않습니다."""
+    ok: bool
+    message: str
+
+
 class ChatTurn(BaseModel):
     role: Literal["user", "model"]
     text: str = Field(min_length=1, max_length=2000)

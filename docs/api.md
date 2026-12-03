@@ -68,7 +68,9 @@
 | GET | `/coast/route` | - | 코스의 실제 도로 거리·시간과 경로 선 (`?ids=12,9,41`) |
 | GET | `/coast/{id}` | - | 해안·포구 한 곳 (없으면 404) |
 | GET | `/coast/{id}/info` | - | 여행 정보: 운영시간·쉬는 날·입장료·주차·화장실·반려동물·유모차·휠체어 (한국관광공사) |
-| POST | `/coast/chat` | - | 바당 도우미 챗봇: 바다 추천·공식 정보·일출·일몰·짧은 코스 (Gemini) |
+| POST | `/coast/chat` | 필요 | 바당 도우미 챗봇: 바다 추천·공식 정보·일출·일몰·짧은 코스 (Gemini). 무료 3번, 그 뒤엔 내 키 |
+| GET | `/coast/chat/quota` | 필요 | 바당 도우미 무료 남은 횟수 · 속도 제한 |
+| POST | `/coast/chat/key-check` | 필요 | 내 Gemini 키를 쓸 수 있는지 확인 (저장하지 않음) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -184,6 +186,16 @@
 
 **바당 도우미** 챗봇. 제주 바다 여행 질문에 Gemini 가 답합니다. 키(`GEMINI_API_KEY`)는 서버에만 있고, 화면은 이 주소만 부릅니다.
 
+**로그인 · 사용량** (서버 키 비용과 무분별한 호출을 막기 위해)
+
+- 로그인이 필요합니다: `Authorization: Bearer <Supabase 로그인 토큰>`. 없거나 틀리면 `401`.
+- **무료 3번**: 계정마다 서버 키로 평생 3번까지. 다 쓰면 `403` + `detail.code = "free_limit"`.
+- **내 키**: `X-Gemini-Key: <Google AI Studio 키>` 를 보내면 그 키로 묻고 무료 횟수를 쓰지 않습니다.
+  키는 화면(브라우저 · 폰)에만 보관하고, 서버는 그 요청에만 쓰며 저장 · 기록하지 않습니다. 키가 틀렸으면 `400` + `detail.code = "bad_key"`.
+- **속도 제한** (내 키로 써도 똑같이): 1분 5번 · 하루(한국 날짜) 30번. 넘으면 `429` + `detail.code = "rate_limit"` + `Retry-After`(초).
+- 성공한 답만 한 번으로 셉니다. (AI 가 답하지 못한 503 은 세지 않음)
+- 오류 본문 모양: `{"detail": {"code": "free_limit", "message": "무료 3번을 다 썼어요. 내 Gemini 키를 넣으면 계속 쓸 수 있어요."}}`
+
 챗봇이 하는 일 (이것만 합니다)
 
 | 하는 일 | 예시 질문 | 근거 |
@@ -232,6 +244,22 @@
 - `sources`: 답에 쓴 자료. `"한국관광공사 관광정보(TourAPI)"`, `"한국천문연구원 출몰시각"` 이 더해질 수 있습니다.
 - 기본 모델(`GEMINI_MODEL`)이 붐비면(503·429) 예비 모델(`GEMINI_FALLBACK_MODEL`, 기본 `gemini-3.5-flash-lite`)로 한 번 더 묻습니다. 응답 모양은 같습니다.
 - 키가 없거나 Gemini 가 답하지 못하면 `503`.
+
+### GET /coast/chat/quota
+
+로그인한 사람의 바당 도우미 사용 상황. 화면이 "무료 2번 남았어요" 를 보여 주는 데 씁니다.
+
+```json
+{ "free_limit": 3, "free_used": 1, "free_left": 2, "per_minute": 5, "per_day": 30, "today_used": 4 }
+```
+
+### POST /coast/chat/key-check
+
+헤더 `X-Gemini-Key` 의 키로 Gemini 를 부를 수 있는지 확인합니다. 글을 만들지 않고 모델 목록만 한 줄 받아 봐서 요금이 들지 않습니다. 키는 저장하지 않습니다.
+
+```json
+{ "ok": true, "message": "쓸 수 있는 키예요." }
+```
 
 ### GET /coast/sun
 

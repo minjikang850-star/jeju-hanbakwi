@@ -5,6 +5,7 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
 
   DB  → repo.get_repo
   챗봇이 AI 에게 묻는 함수 → get_chat_ask (테스트에서는 가짜 AI 로 바꿉니다)
+  사용자 키 확인 함수 → get_key_checker
 
 앞으로 주소들이 함께 쓸 것이 생기면 여기에 함수를 더합니다.
 """
@@ -14,3 +15,9 @@ def get_chat_ask():
     from services.chat import ask_gemini
 
     return ask_gemini
+
+
+def get_key_checker():
+    from services.chat import check_key
+
+    return check_key

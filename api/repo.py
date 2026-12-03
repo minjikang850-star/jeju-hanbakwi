@@ -9,6 +9,8 @@
   list_coast(area, kind, tag) → 해안·포구 목록 (조건이 None 이면 거르지 않음)
   get_coast_place(place_id) → 해안·포구 한 곳 또는 None
   get_coast_places(ids) → 그 번호들의 해안·포구 (순서는 상관없음, 없는 번호는 빠짐)
+  add_chat_usage(user_id, key_source) → 바당 도우미 답 하나를 기록 (키·질문은 적지 않음)
+  count_chat_usage(user_id, since=None, key_source=None) → 그 사람의 기록 수 (since: 시각 글자 이후만)
 """
 
 from functools import lru_cache
@@ -63,6 +65,19 @@ class SupabaseRepo:
 
     def get_coast_places(self, ids: list[int]):
         return self.db.table("coast_places").select(self.COAST_COLUMNS).in_("id", ids).execute().data
+
+    # ---------- 바당 도우미 사용 기록 (무료 3번 · 속도 제한) ----------
+    # user_id 는 언제나 서버가 토큰으로 확인한 값입니다. (서버는 비밀 키로 접속해 RLS 를 건너뛰므로 꼭 조건을 붙임)
+    def add_chat_usage(self, user_id: str, key_source: str) -> None:
+        self.db.table("chat_usage").insert({"user_id": user_id, "key_source": key_source}).execute()
+
+    def count_chat_usage(self, user_id: str, since: str | None = None, key_source: str | None = None) -> int:
+        query = self.db.table("chat_usage").select("id", count="exact", head=True).eq("user_id", user_id)
+        if since:
+            query = query.gte("created_at", since)
+        if key_source:
+            query = query.eq("key_source", key_source)
+        return query.execute().count or 0
 
 
 def get_repo() -> SupabaseRepo:

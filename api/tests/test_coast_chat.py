@@ -22,10 +22,16 @@ class FakeAi:
         self.tool_calls = tool_calls
         self.seen = {}
 
-    def __call__(self, system, history, message, tools):
-        self.seen = {"system": system, "history": history, "message": message, "tools": tools}
+    def __call__(self, system, history, message, tools, api_key=None):
+        self.seen = {"system": system, "history": history, "message": message, "tools": tools, "api_key": api_key}
         self.seen["results"] = [chat_service.run_tool(tools, name, args) for name, args in self.tool_calls]
         return self.answer
+
+
+@pytest.fixture(autouse=True)
+def logged_in(login):
+    """이 파일의 챗봇 시험은 모두 로그인한 채로 (로그인 · 제한은 test_chat_limits.py)"""
+    return login
 
 
 @pytest.fixture
@@ -196,7 +202,7 @@ def test_no_key_is_503(client):
     """가짜 AI 를 끼우지 않으면 진짜 ask_gemini → 테스트에서는 키를 비워 두었으므로 503"""
     response = ask(client)
     assert response.status_code == 503
-    assert response.json()["detail"] == "바당 도우미가 지금 답할 수 없어요."
+    assert response.json()["detail"] == {"code": "ai_unavailable", "message": "바당 도우미가 지금 답할 수 없어요."}
 
 
 # ---- 기본 모델이 붐빌 때 예비 모델로 ----
@@ -377,3 +383,32 @@ def test_at_most_four_places_attached(client, use_ai, official, repo):
     fake = use_ai(FakeAi({"reply": "네"}))
     ask(client, "함덕해수욕장 협재해수욕장 성산일출봉 한림항 서귀포항 · 새연교 동문재래시장 주차는?")
     assert fake.seen["message"].count('"title"') == 4
+
+
+# ---- 장소 번호를 빠뜨린 답 · 해 시각 질문 ----
+
+
+def test_missing_place_ids_are_found_in_reply_text(client, use_ai):
+    """AI 가 place_ids 를 비워 보내도 답 글의 장소 이름으로 카드를 만듦 (코스면 거리 순서로)"""
+    use_ai(FakeAi({"reply": "협재해수욕장과 한림항, 성산일출봉을 둘러봐요.", "place_ids": [], "is_course": True}))
+    body = ask(client, "코스 짜줘").json()
+    assert {p["id"] for p in body["places"]} == {2, 4, 3}
+    assert body["is_course"] is True
+
+
+def test_plain_answer_without_place_names_has_no_cards(client, use_ai):
+    use_ai(FakeAi({"reply": "제주 바다 여행만 도와드려요.", "place_ids": []}))
+    assert ask(client, "비트코인?").json()["places"] == []
+
+
+def test_sun_time_question_does_not_attach_last_answer_places(client, use_ai, official):
+    fake = use_ai(FakeAi({"reply": "오늘 일몰은 17:26 이에요."}))
+    history = [{"role": "user", "text": "동쪽 해변"}, {"role": "model", "text": "함덕해수욕장을 추천해요."}]
+    ask(client, "오늘 일몰 몇 시야?", history)
+    assert fake.seen["message"] == "오늘 일몰 몇 시야?"
+
+
+def test_sun_question_with_place_still_attaches_that_place(client, use_ai, official):
+    fake = use_ai(FakeAi({"reply": "네"}))
+    ask(client, "협재해수욕장 일몰 보러 가는데 주차돼?")
+    assert '"title": "협재해수욕장"' in fake.seen["message"]

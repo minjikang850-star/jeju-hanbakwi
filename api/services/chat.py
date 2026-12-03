@@ -60,6 +60,10 @@ class ChatUnavailable(Exception):
     """키가 없거나 Gemini 가 답하지 못함 → 503"""
 
 
+class BadKey(Exception):
+    """사용자가 보낸 자기 키가 틀렸거나 쓸 수 없음 → 400 bad_key"""
+
+
 def models_to_try() -> list[str]:
     """기본 모델, 그다음 예비 모델(있고 다르면)."""
     fallback = settings.gemini_fallback_model
@@ -165,11 +169,24 @@ def mentioned_places(text: str, places: list[dict]) -> list[int]:
     return sorted(found, key=found.get)
 
 
+SUN_WORDS = ("일몰", "일출", "해 지", "해지", "해 뜨", "해뜨", "해돋이", "노을")
+
+
+def asks_sun(message: str) -> bool:
+    return any(word in message for word in SUN_WORDS)
+
+
 def fact_targets(message: str, history: list[dict], places: list[dict]) -> list[int]:
-    """공식 정보를 미리 붙일 장소: 질문에 나온 곳, 없으면("거기") 바로 앞 도우미 답에 나온 곳."""
+    """공식 정보를 미리 붙일 장소: 질문에 나온 곳, 없으면("거기") 바로 앞 도우미 답에 나온 곳.
+
+    "오늘 일몰 몇 시야?" 처럼 장소 없이 해 시각을 묻는 질문은 앞 답의 장소를 붙이지 않습니다.
+    (붙이면 앞 답의 동쪽 해변을 노을 명소로 권하는 일이 있었음)
+    """
     if not asks_facts(message):
         return []
     ids = mentioned_places(message, places)
+    if not ids and asks_sun(message):
+        return []
     if not ids:
         last_model = next((t["text"] for t in reversed(history) if t["role"] == "model"), "")
         ids = mentioned_places(last_model, places)
@@ -186,17 +203,26 @@ def with_facts(message: str, facts: list[dict]) -> str:
     )
 
 
-def ask_gemini(system: str, history: list[dict], message: str, tools: dict) -> str:
+def is_bad_key(error: Exception) -> bool:
+    """사용자 키가 틀렸거나 쓸 수 없는 키라는 오류인지. (Gemini 는 틀린 키에 400 "API key not valid" 를 줍니다)"""
+    code = getattr(error, "code", None)
+    return code in (401, 403) or (code == 400 and "api key" in str(error).lower())
+
+
+def ask_gemini(system: str, history: list[dict], message: str, tools: dict, api_key: str | None = None) -> str:
     """Gemini 에게 묻고 마지막 글을 돌려줍니다. 도구 요청이 오면 실행해 결과를 붙여 다시 묻습니다.
 
+    api_key 가 있으면(사용자가 보낸 자기 키) 그 키로, 없으면 서버 키로 묻습니다.
+    사용자 키는 이 요청에만 쓰고 저장 · 기록하지 않습니다. 오류 글에도 키를 넣지 않습니다(오류 종류 이름만).
     테스트에서는 이 함수를 가짜로 바꿉니다. (deps.get_chat_ask)
     """
-    if not settings.gemini_api_key:
+    key = api_key or settings.gemini_api_key
+    if not key:
         raise ChatUnavailable("api/.env 에 GEMINI_API_KEY 가 없습니다.")
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=AI_TIMEOUT_MS))
+    client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=AI_TIMEOUT_MS))
     config = types.GenerateContentConfig(
         system_instruction=system,
         tools=list(tools.values()),
@@ -222,9 +248,30 @@ def ask_gemini(system: str, history: list[dict], message: str, tools: dict) -> s
             contents.append(response.candidates[0].content)
             results = [types.Part.from_function_response(name=c.name, response=run_tool(tools, c.name, c.args)) for c in calls]
             contents.append(types.Content(role="user", parts=results))
-    except Exception as error:  # 키 오류·시간 초과·한도 초과 등 무엇이든 화면에는 503 하나로
-        raise ChatUnavailable(f"Gemini 가 답하지 못했습니다: {type(error).__name__}") from error
+    except Exception as error:
+        if api_key and is_bad_key(error):  # 사용자 키 문제는 따로 알려 "키를 확인해 주세요" 를 보여 줌
+            raise BadKey("쓸 수 없는 키입니다.") from None  # from None: 원래 오류(키가 섞일 수 있음)를 잇지 않음
+        # 그 밖의 시간 초과·한도 초과 등은 화면에 503 하나로
+        raise ChatUnavailable(f"Gemini 가 답하지 못했습니다: {type(error).__name__}") from None
     raise ChatUnavailable("AI 가 도구만 부르다 답을 내지 못했습니다.")
+
+
+def check_key(api_key: str) -> bool:
+    """이 키로 Gemini 를 부를 수 있는지. 글을 만들지 않고 모델 목록만 한 줄 받아 봅니다(요금 없음).
+
+    키가 틀렸으면 False. 서비스에 닿지 못한 것 같은 다른 문제는 ChatUnavailable.
+    """
+    from google import genai
+    from google.genai import errors, types
+
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=10_000))
+    try:
+        next(iter(client.models.list(config={"page_size": 1})), None)
+    except errors.ClientError:  # 400 · 401 · 403: 키가 틀렸거나 쓸 수 없는 키
+        return False
+    except Exception as error:
+        raise ChatUnavailable(f"Gemini 에 닿지 못했습니다: {type(error).__name__}") from None
+    return True
 
 
 def run_tool(tools: dict, name: str, args: dict | None) -> dict:
@@ -288,8 +335,9 @@ def shortest_order(ids: list[int], by_id: dict[int, dict]) -> list[int]:
     return list(min(itertools.permutations(ids), key=lambda order: (length(order), order[0] != ids[0])))
 
 
-def answer(repo, message: str, history: list[dict], ask=ask_gemini) -> dict:
-    """응답 모양(ChatReply). ask 는 "AI 에게 묻는 함수" — 기본은 ask_gemini, 테스트에서는 가짜."""
+def answer(repo, message: str, history: list[dict], ask=ask_gemini, api_key: str | None = None) -> dict:
+    """응답 모양(ChatReply). ask 는 "AI 에게 묻는 함수" — 기본은 ask_gemini, 테스트에서는 가짜.
+    api_key 는 사용자가 보낸 자기 키(없으면 서버 키)."""
     places = repo.list_coast()
     by_id = {p["id"]: p for p in places}
     used: set[str] = set()
@@ -297,8 +345,11 @@ def answer(repo, message: str, history: list[dict], ask=ask_gemini) -> dict:
     # 공식 정보를 묻는 질문이면 AI 가 도구를 부를지에 맡기지 않고 서버가 먼저 붙입니다.
     # (여러 곳을 한꺼번에 물을 때 AI 가 도구를 건너뛰고 "유료 주차장" 처럼 지어낸 일이 있어서)
     facts = [tools["get_place_info"](pid) for pid in fact_targets(message, history, places)]
-    data = parse_answer(ask(system_prompt(places), history, with_facts(message, facts), tools))
+    data = parse_answer(ask(system_prompt(places), history, with_facts(message, facts), tools, api_key=api_key))
     ids = keep_known(data.get("place_ids"), by_id)
+    if not ids:
+        # AI 가 장소 번호를 빠뜨려도(내 키의 모델 등) 답 글에 나온 장소 이름으로 카드를 만듭니다.
+        ids = mentioned_places(data["reply"], places)[:MAX_PLACES]
     is_course = bool(data.get("is_course")) and len(ids) >= 2
     if is_course:
         ids = shortest_order(ids, by_id)

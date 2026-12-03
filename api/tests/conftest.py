@@ -31,3 +31,17 @@ def client(repo):
     main.app.dependency_overrides[get_repo] = lambda: repo
     yield TestClient(main.app)
     main.app.dependency_overrides.clear()
+
+
+TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
+
+@pytest.fixture
+def login():
+    """로그인한 것으로 (토큰 확인을 건너뛰고 이 사용자로). 로그아웃은 테스트가 끝나면 저절로."""
+    from auth import get_current_user
+    from schemas import User
+
+    main.app.dependency_overrides[get_current_user] = lambda: User(id=TEST_USER_ID, email="tester@example.com")
+    yield TEST_USER_ID
+    main.app.dependency_overrides.pop(get_current_user, None)
