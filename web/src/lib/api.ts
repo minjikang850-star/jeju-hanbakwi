@@ -2,6 +2,7 @@
 // 서버 주소는 .env.local(배포에서는 Vercel 환경변수) 의 NEXT_PUBLIC_API_URL 로 정합니다.
 import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
 import type { RoadLeg } from "./course";
+import type { ChatReply, ChatTurn } from "./chat";
 import type { SunTimes, TravelInfo } from "./place";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -48,4 +49,20 @@ export async function fetchSunTimes(): Promise<SunTimes> {
 /** 장소 한 곳의 여행 정보 — 한국관광공사 공식 값 (docs/api.md 의 GET /coast/{id}/info). 못 받으면 ApiError */
 export async function fetchTravelInfo(placeId: number): Promise<TravelInfo> {
   return getJson<TravelInfo>(`/coast/${placeId}/info`);
+}
+
+/** 바당 도우미에게 묻기 (docs/api.md 의 POST /coast/chat). 키가 없거나 AI 가 못 답하면 503 → ApiError */
+export async function sendChat(message: string, history: ChatTurn[]): Promise<ChatReply> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/coast/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history }),
+    });
+  } catch {
+    throw new ApiError("서버에 연결할 수 없어요.");
+  }
+  if (!res.ok) throw new ApiError(`서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as ChatReply;
 }
