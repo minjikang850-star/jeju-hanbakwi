@@ -122,11 +122,17 @@ class ChatPlace(BaseModel):
     area: str
 
 
+class ChatLink(BaseModel):
+    label: str
+    url: str
+
+
 class ChatReply(BaseModel):
     reply: str
     places: list[ChatPlace]
     is_course: bool
     sources: list[str]
+    links: list[ChatLink] = []   # 바뀌는 정보를 확인할 공식 링크 (서버가 정함)
 
 
 class SunTimes(BaseModel):

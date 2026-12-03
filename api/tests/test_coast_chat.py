@@ -412,3 +412,45 @@ def test_sun_question_with_place_still_attaches_that_place(client, use_ai, offic
     fake = use_ai(FakeAi({"reply": "네"}))
     ask(client, "협재해수욕장 일몰 보러 가는데 주차돼?")
     assert '"title": "협재해수욕장"' in fake.seen["message"]
+
+
+# ---- 트윈쉽스 참고자료: 안전 3줄 · 해녀 이야기 · 공식 링크 ----
+
+
+def test_system_prompt_has_safety_lines_and_haenyeo_story(client, use_ai):
+    fake = use_ai(FakeAi({"reply": "네"}))
+    ask(client)
+    system = fake.seen["system"]
+    assert "추측해서 답하지 말고" in system and "공식 링크에서 확인하세요" in system
+    assert "현장 안내와 전문가 확인이 우선" in system
+    assert "자료에 없어요" in system and "보기만 하고 들어가거나 채취하지 않기" in system
+    assert "2016년 유네스코 인류무형문화유산" in system and "불턱" in system
+    assert "reply 글에는" in system and "번호를 쓰지 마" in system
+
+
+@pytest.mark.parametrize(
+    "message, reply, labels",
+    [
+        ("우도에 오늘 배 떠요?", "자료에 없어요. 공식 링크에서 확인하세요.", ["한국해양교통안전공단"]),
+        ("해녀 작업장 들어가서 사진 찍어도 돼요?", "보기만 해 주세요.", ["제주 해녀"]),
+        ("오늘 일몰 몇 시야?", "17:26 이에요.", ["한국천문연구원"]),
+        ("협재 근처 노을 명소", "비양도를 배경으로 노을이 예뻐요.", ["한국천문연구원"]),  # "배경" 은 배 운항이 아님
+        ("비트코인 사도 돼?", "제주 바다 여행만 도와드려요.", []),
+    ],
+)
+def test_official_links_by_topic(client, use_ai, message, reply, labels):
+    use_ai(FakeAi({"reply": reply}))
+    links = ask(client, message).json()["links"]
+    assert len(links) == len(labels)
+    for link, word in zip(links, labels):
+        assert word in link["label"] and link["url"].startswith("https://")
+
+
+def test_at_most_three_links():
+    text = "배 타고 날씨 보고 일몰 보고 해녀 만나고 입장료 확인"
+    assert len(chat_service.links_for(text, "")) == 3
+
+
+def test_place_numbers_are_removed_from_reply(client, use_ai):
+    use_ai(FakeAi({"reply": "마라도 배는 모슬포항(18번)에서 타요. 성산항 (21 번)도 있어요.", "place_ids": [4]}))
+    assert ask(client).json()["reply"] == "마라도 배는 모슬포항에서 타요. 성산항도 있어요."
