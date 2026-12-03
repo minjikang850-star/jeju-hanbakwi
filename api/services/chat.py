@@ -33,7 +33,8 @@ SYSTEM_PROMPT = """너는 제주 바다 여행 서비스 '바당올레'의 챗�
    그 밖의 질문은 정중히 거절하고, 대신 물어볼 수 있는 질문 예시를 하나 들어 줘.
 2. 장소는 아래 [장소 목록]에 있는 곳만 말하고 추천해. 목록에 없는 장소는 지어내지 마.
 3. 운영시간·쉬는 날·입장료·주차·화장실·반려동물·유모차·휠체어·대중교통·문의를 물으면 반드시 get_place_info 도구로 확인해.
-   도구 결과에 없는 항목은 "공식 정보가 없어요"라고 말하고 추측하지 마.
+   질문 뒤에 [서버가 확인한 공식 정보]가 붙어 있으면 그 값을 쓰고, 그 장소는 도구를 다시 부르지 않아도 돼.
+   공식 값에 없는 세부(유료·무료, 위치, 대수, 혼잡 등)는 덧붙이지 마. 없는 항목은 "공식 정보가 없어요"라고 말해.
 4. 일출·일몰 시각을 물으면 반드시 get_sun_times 도구로 확인해. 시각을 지어내지 마.
    볼 곳을 권할 때는 태그에 '일출' 또는 '노을'이 있는 장소를 골라.
 5. 추천은 2~4곳, 고른 이유를 짧게. 코스를 원하면 가까운 권역끼리 2~4곳을 골라.
@@ -127,6 +128,62 @@ def make_tools(repo, used: set[str]) -> dict:
         return {"date": sun["date"], "sunrise": sun["sunrise"], "sunset": sun["sunset"]}
 
     return {"get_place_info": get_place_info, "get_sun_times": get_sun_times}
+
+
+# 이런 낱말이 있으면 "공식 정보를 묻는 질문" 으로 봅니다. (AI 가 도구를 건너뛰고 지어내는 것을 막기 위해 서버가 미리 붙임)
+FACT_WORDS = (
+    "주차", "운영", "영업", "몇 시", "몇시", "열어", "여는", "닫", "문 열", "쉬는", "휴무", "휴일",
+    "입장료", "요금", "얼마", "화장실", "반려", "강아지", "애견", "유모차", "휠체어", "장애인",
+    "대중교통", "버스", "수유", "문의", "전화",
+)
+MAX_FACT_PLACES = 4
+# 이름 끝을 떼어 줄임말도 알아듣습니다: "협재해수욕장" → "협재", "광치기해변" → "광치기"
+NAME_SUFFIXES = ("해수욕장", "해변", "해안산책로", "해안")
+
+
+def asks_facts(message: str) -> bool:
+    return any(word in message for word in FACT_WORDS)
+
+
+def mentioned_places(text: str, places: list[dict]) -> list[int]:
+    """글에 나온 장소 번호를 글에 나온 순서대로. 긴 이름부터 찾아 지워서
+    "성산항 앞 식당가" 속의 "성산항" 을 따로 세지 않습니다."""
+    names: list[tuple[str, int]] = []
+    for p in places:
+        names.append((p["title"], p["id"]))
+        for suffix in NAME_SUFFIXES:
+            short = p["title"].removesuffix(suffix)
+            if short != p["title"] and len(short) >= 2:
+                names.append((short, p["id"]))
+    found: dict[int, int] = {}  # 장소 번호 → 처음 나온 자리
+    rest = text
+    for name, pid in sorted(names, key=lambda n: len(n[0]), reverse=True):
+        at = rest.find(name)
+        if at >= 0:
+            found.setdefault(pid, at)
+            rest = rest.replace(name, "\0" * len(name))  # 자리는 그대로 두고 지움
+    return sorted(found, key=found.get)
+
+
+def fact_targets(message: str, history: list[dict], places: list[dict]) -> list[int]:
+    """공식 정보를 미리 붙일 장소: 질문에 나온 곳, 없으면("거기") 바로 앞 도우미 답에 나온 곳."""
+    if not asks_facts(message):
+        return []
+    ids = mentioned_places(message, places)
+    if not ids:
+        last_model = next((t["text"] for t in reversed(history) if t["role"] == "model"), "")
+        ids = mentioned_places(last_model, places)
+    return ids[:MAX_FACT_PLACES]
+
+
+def with_facts(message: str, facts: list[dict]) -> str:
+    """질문 뒤에 서버가 확인한 공식 정보를 붙입니다. AI 는 이 값만 쓰게 합니다 (시스템 지시 규칙 3)."""
+    if not facts:
+        return message
+    return (
+        f"{message}\n\n[서버가 확인한 공식 정보 — 운영시간·주차 등은 이 값만 쓰고, 여기에 없는 내용은 덧붙이지 말 것]\n"
+        + json.dumps(facts, ensure_ascii=False)
+    )
 
 
 def ask_gemini(system: str, history: list[dict], message: str, tools: dict) -> str:
@@ -236,7 +293,11 @@ def answer(repo, message: str, history: list[dict], ask=ask_gemini) -> dict:
     places = repo.list_coast()
     by_id = {p["id"]: p for p in places}
     used: set[str] = set()
-    data = parse_answer(ask(system_prompt(places), history, message, make_tools(repo, used)))
+    tools = make_tools(repo, used)
+    # 공식 정보를 묻는 질문이면 AI 가 도구를 부를지에 맡기지 않고 서버가 먼저 붙입니다.
+    # (여러 곳을 한꺼번에 물을 때 AI 가 도구를 건너뛰고 "유료 주차장" 처럼 지어낸 일이 있어서)
+    facts = [tools["get_place_info"](pid) for pid in fact_targets(message, history, places)]
+    data = parse_answer(ask(system_prompt(places), history, with_facts(message, facts), tools))
     ids = keep_known(data.get("place_ids"), by_id)
     is_course = bool(data.get("is_course")) and len(ids) >= 2
     if is_course:

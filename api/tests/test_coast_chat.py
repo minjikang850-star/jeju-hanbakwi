@@ -317,3 +317,63 @@ def test_km_between_hamdeok_hyeopjae():
     hamdeok = {"lat": 33.54387, "lng": 126.66834}
     hyeopjae = {"lat": 33.39375, "lng": 126.23943}
     assert 42 < chat_service.km_between(hamdeok, hyeopjae) < 44
+
+
+# ---- 공식 정보를 묻는 질문엔 서버가 먼저 공식 값을 붙이기 ----
+
+
+@pytest.fixture
+def official(monkeypatch):
+    """모든 장소의 공식 주차 = "가능" (가짜 TourAPI)"""
+    def fake_info(place_id):
+        fields = {**tour_service.EMPTY_FIELDS, "parking": "가능"}
+        return {"place_id": place_id, "status": "official", "official_title": None, "fields": fields, "source": "x", "updated": None}
+
+    monkeypatch.setattr(chat_service, "place_info", fake_info)
+
+
+def test_mentioned_places_in_order_and_short_names(repo):
+    text = "협재랑 성산일출봉, 그리고 함덕해수욕장 주차 돼?"
+    assert chat_service.mentioned_places(text, repo.coast) == [2, 3, 1]
+
+
+def test_longer_name_wins():
+    places = [{"id": 21, "title": "성산항"}, {"id": 27, "title": "성산항 앞 식당가"}]
+    assert chat_service.mentioned_places("성산항 앞 식당가 주차는?", places) == [27]
+    assert chat_service.mentioned_places("성산항 앞 식당가 말고 성산항", places) == [27, 21]
+
+
+def test_fact_question_gets_official_values_attached(client, use_ai, official):
+    fake = use_ai(FakeAi({"reply": "모두 주차할 수 있어요.", "place_ids": [2, 3]}))
+    body = ask(client, "협재해수욕장이랑 성산일출봉 주차 돼?").json()
+    sent = fake.seen["message"]
+    assert sent.startswith("협재해수욕장이랑 성산일출봉 주차 돼?")
+    assert "[서버가 확인한 공식 정보" in sent
+    assert '"title": "협재해수욕장"' in sent and '"title": "성산일출봉"' in sent
+    assert '"parking": "가능"' in sent
+    assert "한국관광공사 관광정보(TourAPI)" in body["sources"]
+
+
+def test_follow_up_uses_places_from_last_answer(client, use_ai, official):
+    """"거기 주차는 돼?" — 질문엔 장소가 없으니 바로 앞 도우미 답에 나온 곳(코스 3곳)"""
+    fake = use_ai(FakeAi({"reply": "세 곳 모두 가능해요."}))
+    history = [
+        {"role": "user", "text": "서쪽 코스 짜줘"},
+        {"role": "model", "text": "한림항에서 배를 보고 협재해수욕장에서 놀고 서귀포항 · 새연교를 걸어요."},
+    ]
+    ask(client, "거기 주차는 돼?", history)
+    sent = fake.seen["message"]
+    for title in ("한림항", "협재해수욕장", "서귀포항 · 새연교"):
+        assert f'"title": "{title}"' in sent
+
+
+def test_non_fact_question_is_sent_as_is(client, use_ai, official):
+    fake = use_ai(FakeAi({"reply": "네"}))
+    ask(client, "협재 근처 노을 명소 알려줘")
+    assert fake.seen["message"] == "협재 근처 노을 명소 알려줘"
+
+
+def test_at_most_four_places_attached(client, use_ai, official, repo):
+    fake = use_ai(FakeAi({"reply": "네"}))
+    ask(client, "함덕해수욕장 협재해수욕장 성산일출봉 한림항 서귀포항 · 새연교 동문재래시장 주차는?")
+    assert fake.seen["message"].count('"title"') == 4
