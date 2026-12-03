@@ -32,6 +32,12 @@ class Settings:
     # 한국천문연구원 출몰시각(공공데이터포털) 인증키 — 비밀 값. Decoding 인증키를 넣습니다.
     kasi_api_key = _env("KASI_API_KEY")
 
+    # 바당 도우미 챗봇(POST /coast/chat) — Google AI Studio 에서 받은 Gemini 키. 비밀 값.
+    gemini_api_key = _env("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+    # 기본 모델이 붐빌 때(503·429) 한 번 넘어가 묻는 가벼운 모델. 비우면 넘어가지 않습니다.
+    gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+
     # 도로 경로(길찾기) 서버. 비밀 값이 아니라서 기본값을 둡니다. (공개 시험 서버 — 학습용)
     osrm_url = _env("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
 

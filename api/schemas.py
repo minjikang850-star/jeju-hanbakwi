@@ -1,5 +1,7 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -78,6 +80,31 @@ class TravelInfo(BaseModel):
     fields: TravelFields
     source: str
     updated: str | None             # 공식 정보 수정일 "2026-11-24"
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "model"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class ChatRequest(BaseModel):
+    """docs/api.md 의 POST /coast/chat"""
+    message: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default=[], max_length=12)
+
+
+class ChatPlace(BaseModel):
+    id: int
+    title: str
+    kind: str
+    area: str
+
+
+class ChatReply(BaseModel):
+    reply: str
+    places: list[ChatPlace]
+    is_course: bool
+    sources: list[str]
 
 
 class SunTimes(BaseModel):
