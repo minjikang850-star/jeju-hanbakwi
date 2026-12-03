@@ -39,8 +39,6 @@ export function useCoastFilter() {
     groups: groupByKind(filtered),
     areaCounts: countByArea(all),
     covers: areaCovers(all),
-    // 큰 배너 사진: 사진이 있는 첫 번째 곳 (없으면 배너가 색 배경만 그림)
-    hero: all.find((p) => p.image) ?? null,
     tags: popularTags(all),
   };
 }

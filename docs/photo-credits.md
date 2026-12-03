@@ -66,6 +66,18 @@
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
 
+## 메인 배너 사진 (my-jeju 브랜치)
+
+`web/src/lib/brand.ts` 의 `HERO_IMAGE`. 후보 20장(위키미디어 CC0·퍼블릭 도메인 8 + Unsplash 12, 모두 촬영 위치가 제주인지 사진 쪽에서 확인) 중 사용자가 고른 사진입니다. 배너 오른쪽 아래에 "사진: 에메랄드빛 제주 바다 · Jieun Lim · Unsplash" 를 원본 링크와 함께 보여 줍니다.
+
+- **Unsplash 라이선스**: 허락이나 출처 표시 없이 무료로 쓸 수 있습니다(상업적 이용 포함). 단, 사진을 그대로 되팔거나 같은 사진 서비스를 만드는 데는 쓸 수 없습니다. CC0 와 달리 저작권 자체를 포기한 것은 아니라서 출처를 적어 둡니다.
+- 가로 사진(에메랄드 물빛 바다에서 노는 사람들). 후보를 고를 때 촬영 위치가 제주인지 사진 쪽에서 확인했습니다.
+- 주소는 `images.unsplash.com` 을 바로 불러오며 `next.config.ts` 의 `images.remotePatterns` 에 허용해 두었습니다.
+
+| 쓰는 곳 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|
+| 메인 배너 (에메랄드 물빛에서 노는 사람들) | Jieun Lim | Unsplash 라이선스 | [보기](https://unsplash.com/photos/Jk5gUfIaiu4) |
+
 ## 해안·포구 카드 사진 (my-jeju 브랜치)
 
 `web/src/lib/coast-sample.json` 의 `image` 칸(DB 시드 `supabase/seed_coast.sql` 에도 같은 값). 이 화면에는 **저작권 걱정 없는 사진(CC0 · 퍼블릭 도메인)** 과 **공공누리 제1유형** 사진(공공기관 사진, 출처를 밝히면 상업적 이용까지 자유)만 썼습니다. 파일을 저장소에 넣지 않고 위키미디어 공용의 가로 960px 주소를 바로 불러옵니다(`next.config.ts` 의 `images.remotePatterns`). 카드에 "사진: 저작자 · 라이선스" 를 원본 링크와 함께 보여 줍니다.

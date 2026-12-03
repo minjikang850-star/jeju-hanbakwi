@@ -43,7 +43,6 @@ export function CoastMain() {
   return (
     <div className="space-y-12">
       <CoastHero
-        hero={f.hero}
         draft={f.draft}
         onDraft={f.setDraft}
         onSearch={() => {

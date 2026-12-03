@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupByKind, loadCoastPlaces, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
-import { COAST_TEXT } from "./brand";
+import { COAST_TEXT, HERO_IMAGE } from "./brand";
 
 const place = (id: number, kind: CoastPlace["kind"], area: CoastPlace["area"], tags: string[]): CoastPlace => ({
   id, title: `곳${id}`, kind, area, address: "", lat: 33.4, lng: 126.5, one_liner: "", tags,
@@ -128,5 +128,14 @@ describe("임시 데이터", () => {
       expect(img.author).not.toBe("");
       expect(img.page.startsWith("https://commons.wikimedia.org/wiki/File:")).toBe(true);
     }
+  });
+});
+
+describe("메인 배너 사진 (brand.ts HERO_IMAGE)", () => {
+  it("저작권 걱정 없는 사진(CC0·퍼블릭 도메인·Unsplash 라이선스)이고, next.config 가 허용한 주소이며 출처가 있다", () => {
+    expect(["CC0", "Public domain", "Unsplash"]).toContain(HERO_IMAGE.license);
+    expect(HERO_IMAGE.src).toMatch(/^https:\/\/(thumb\.wikimedia\.org\/wikipedia\/commons\/|images\.unsplash\.com\/photo-)/);
+    expect(HERO_IMAGE.page).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|unsplash\.com\/photos\/)/);
+    expect(HERO_IMAGE.author).not.toBe("");
   });
 });

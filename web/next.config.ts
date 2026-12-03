@@ -4,7 +4,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // 해안 카드 사진(위키미디어 공용의 CC0·퍼블릭 도메인 사진)을 next/image 로 불러오기 위해 허용합니다.
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" },
+      // 메인 배너 사진 (Unsplash 라이선스, lib/brand.ts 의 HERO_IMAGE)
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
+    ],
   },
   // 메인(/)이 해안·포구 화면이 되었으므로, 예전 주소(/coast)로 들어와도 메인으로 보냅니다.
   // 코스 짜기(/coast/course)는 주소 그대로입니다.

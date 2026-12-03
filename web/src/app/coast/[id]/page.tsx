@@ -8,6 +8,7 @@ import { ArrowLeft, ExternalLink, MapPin, Navigation, Route, Sunrise, Sunset } f
 import { PlaceGuideNotes } from "@/components/PlaceGuideNotes";
 import { PlaceMapView } from "@/components/PlaceMapView";
 import { PlaceSunInfo } from "@/components/PlaceSunInfo";
+import { PlaceTravelInfo } from "@/components/PlaceTravelInfo";
 import { Empty, ErrorBox, Loading } from "@/components/States";
 import { usePlaceDetail } from "@/hooks/usePlaceDetail";
 import { kakaoDirectionsUrl, kakaoMapUrl } from "@/lib/place";
@@ -75,24 +76,7 @@ export default function PlaceDetailPage() {
             <h2 id="basic" className="text-xl font-extrabold">
               {PLACE_TEXT.basicHeading}
             </h2>
-            <dl className="divide-y divide-line rounded-card border border-line bg-surface text-sm">
-              <Row label="종류" value={p.kind} />
-              <Row label="권역" value={p.area} />
-              <Row label="주소" value={p.address} />
-              <Row label="위치" value={`북위 ${p.lat.toFixed(4)} · 동경 ${p.lng.toFixed(4)}`} />
-              <Row
-                label="해시태그"
-                value={
-                  <span className="flex flex-wrap gap-1.5">
-                    {p.tags.map((t) => (
-                      <span key={t} className="rounded-md border border-line bg-sand px-1.5 py-0.5 text-xs text-muted">
-                        #{t}
-                      </span>
-                    ))}
-                  </span>
-                }
-              />
-            </dl>
+            <PlaceTravelInfo place={p} info={d.info.info} status={d.info.status} />
           </section>
 
           {/* 여행할 때 필요한 정보 */}
@@ -147,14 +131,6 @@ export default function PlaceDetailPage() {
   );
 }
 
-function Row({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[5rem_1fr] gap-3 px-4 py-3">
-      <dt className="font-semibold text-muted">{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
 
 function ActionLink({ href, icon, label, external = false, primary = false }: { href: string; icon: React.ReactNode; label: string; external?: boolean; primary?: boolean }) {
   const cls = `inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold ${

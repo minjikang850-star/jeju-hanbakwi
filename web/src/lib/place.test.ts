@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCoastPlaces } from "./coast";
-import { kakaoDirectionsUrl, kakaoMapUrl, nearbyPlaces, sunSpots } from "./place";
+import { kakaoDirectionsUrl, kakaoMapUrl, nearbyPlaces, sunSpots, TRAVEL_FIELD_KEYS } from "./place";
+import { PLACE_TEXT } from "./brand";
 
 const places = loadCoastPlaces();
 const byTitle = (t: string) => places.find((p) => p.title === t)!;
@@ -36,5 +37,14 @@ describe("카카오맵 링크", () => {
     const p = byTitle("성산항");
     expect(kakaoMapUrl(p)).toBe(`https://map.kakao.com/link/map/${encodeURIComponent("성산항")},${p.lat},${p.lng}`);
     expect(kakaoDirectionsUrl(p).startsWith("https://map.kakao.com/link/to/")).toBe(true);
+  });
+});
+
+describe("여행 정보 칸 (GET /coast/{id}/info)", () => {
+  it("모든 칸에 화면 이름이 있다", () => {
+    for (const key of TRAVEL_FIELD_KEYS) expect(PLACE_TEXT.infoLabels[key]).toBeTruthy();
+  });
+  it("주소는 한국관광공사 공식 주소 모양(제주시·서귀포시로 시작)", () => {
+    for (const p of places) expect(p.address).toMatch(/^(제주시|서귀포시) /);
   });
 });

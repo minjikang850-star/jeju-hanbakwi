@@ -1,28 +1,24 @@
 // 메인 맨 위의 큰 사진 배너 + 검색칸.
 // 여행 예약 사이트 첫 화면처럼 "사진 한 장 + 큰 제목 + 흰 검색칸" 을 둡니다.
-// 사진은 데이터에서 사진이 있는 첫 곳을 쓰고, 없거나 못 불러오면 바다색 배경이 보입니다.
+// 사진은 brand.ts 의 HERO_IMAGE(제주 바다 전경, CC0)이고, 못 불러오면 바다색 배경이 보입니다.
 import Image from "next/image";
 import { Search } from "lucide-react";
-import type { CoastPlace } from "@/lib/coast";
-import { COAST_TEXT } from "@/lib/brand";
+import { COAST_TEXT, HERO_IMAGE } from "@/lib/brand";
 
 type Props = {
-  hero: CoastPlace | null;
   draft: string;
   onDraft: (text: string) => void;
   onSearch: () => void;
 };
 
-export function CoastHero({ hero, draft, onDraft, onSearch }: Props) {
-  const image = hero?.image;
+export function CoastHero({ draft, onDraft, onSearch }: Props) {
+  const image = HERO_IMAGE;
 
   return (
     <section className="relative -mx-4 -mt-6 flex min-h-[380px] flex-col justify-end overflow-hidden bg-linear-to-br from-primary to-ink px-5 pb-8 pt-16 text-white md:mx-0 md:mt-0 md:min-h-[440px] md:rounded-card md:px-12 md:pb-12">
-      {image && (
-        <Image src={image.src} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
-      )}
-      {/* 사진 위 글자가 잘 읽히도록 아래쪽을 어둡게 덮습니다. */}
-      <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/35 to-ink/10" aria-hidden="true" />
+      <Image src={image.src} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+      {/* 글자가 있는 아래쪽만 어둡게 덮고 위쪽은 비워 둡니다. (해 질 녘 노을빛이 살아 보이게) */}
+      <div className="absolute inset-0 bg-linear-to-t from-ink/75 via-ink/15 to-transparent" aria-hidden="true" />
 
       <div className="relative max-w-2xl space-y-3">
         <p className="text-sm font-semibold text-white/85">{COAST_TEXT.eyebrow}</p>
@@ -54,16 +50,14 @@ export function CoastHero({ hero, draft, onDraft, onSearch }: Props) {
         </form>
       </div>
 
-      {image && hero && (
-        <a
-          href={image.page}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute bottom-2 right-3 text-[11px] text-white/70 hover:underline"
-        >
-          사진: {hero.title} · {image.author} · {image.license}
-        </a>
-      )}
+      <a
+        href={image.page}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute bottom-2 right-3 text-[11px] text-white/70 hover:underline"
+      >
+        사진: {image.caption} · {image.author} · {image.license}
+      </a>
     </section>
   );
 }

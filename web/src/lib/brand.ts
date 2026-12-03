@@ -51,6 +51,17 @@ export const COAST_TEXT = {
   errorHint: "서버가 꺼져 있거나 인터넷 연결이 끊겼을 수 있어요.",
 } as const;
 
+// 메인 배너 사진: 에메랄드 물빛 제주 바다에서 노는 사람들. 사용자가 후보 20장 중 고름(9번).
+// Unsplash 라이선스: 허락·출처 표시 없이 무료로 쓸 수 있음(원본 그대로 되파는 것만 금지). 그래도 출처를 배너에 적습니다.
+// 바꾸려면 여기만 고치세요. (주소는 next.config.ts 가 허용한 위키미디어·Unsplash 주소여야 함 — coast.test.ts 가 검사)
+export const HERO_IMAGE = {
+  src: "https://images.unsplash.com/photo-1654784229968-b57e492882b4?w=2000&q=80",
+  caption: "에메랄드빛 제주 바다",
+  author: "Jieun Lim",
+  license: "Unsplash",
+  page: "https://unsplash.com/photos/Jk5gUfIaiu4",
+} as const;
+
 // 장소 상세 화면(/coast/[id]) 문구
 export const PLACE_TEXT = {
   back: "바다 둘러보기로 돌아가기",
@@ -63,6 +74,26 @@ export const PLACE_TEXT = {
   directions: "여기까지 길찾기",
   course: "코스 짜기로 가기",
   notFound: "이 장소를 찾을 수 없어요.",
+  // 여행 정보 (서버 GET /coast/{id}/info → 한국관광공사). 순서는 lib/place.ts 의 TRAVEL_FIELD_KEYS
+  infoLabels: {
+    hours: "운영시간",
+    closed: "쉬는 날",
+    fee: "입장료",
+    parking: "주차",
+    restroom: "화장실",
+    pet: "반려동물",
+    stroller: "유모차",
+    wheelchair: "휠체어",
+    access: "길·출입구",
+    family: "아이 편의",
+    transit: "대중교통",
+    contact: "문의",
+  },
+  infoShops: "여러 가게가 모인 곳이라 운영시간·주차·반려동물 동반 등은 가게마다 달라요.",
+  infoNone: "한국관광공사 공식 관광정보에 등록되지 않은 곳이라 주차·운영시간 등은 아직 없어요.",
+  infoLoading: "공식 여행 정보를 불러오는 중이에요...",
+  infoError: "공식 여행 정보를 지금 불러오지 못했어요.",
+  infoSource: "출처: 한국관광공사 관광정보(TourAPI)",
   // 일출·일몰 (서버 GET /coast/sun → 한국천문연구원)
   sunHeading: { 일출: "일출 명소", 일몰: "일몰 명소" },
   sunTimeLabel: { 일출: "오늘 일출", 일몰: "오늘 일몰" },

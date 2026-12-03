@@ -22,6 +22,31 @@ export type SunTimes = {
   source_url: string;
 };
 
+/** 서버 GET /coast/{id}/info 의 응답 (docs/api.md). 값은 한국관광공사 공식 글 그대로, 없으면 null */
+export const TRAVEL_FIELD_KEYS = [
+  "hours",
+  "closed",
+  "fee",
+  "parking",
+  "restroom",
+  "pet",
+  "stroller",
+  "wheelchair",
+  "access",
+  "family",
+  "transit",
+  "contact",
+] as const;
+export type TravelFieldKey = (typeof TRAVEL_FIELD_KEYS)[number];
+export type TravelInfo = {
+  place_id: number;
+  status: "official" | "shops" | "none";
+  official_title: string | null;
+  fields: Record<TravelFieldKey, string | null>;
+  source: string;
+  updated: string | null;
+};
+
 export type Nearby = { place: CoastPlace; km: number };
 
 /** 가까운 곳: 자기 자신을 빼고 직선거리가 가까운 순서로 limit 곳. */
