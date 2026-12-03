@@ -3,16 +3,18 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import 'chat_screen.dart';
 import 'coast_screen.dart';
 import 'course_screen.dart';
 
-/// 탭 2개를 담는 틀. 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴. (웹의 Header 와 같은 두 메뉴)
+/// 탭 3개를 담는 틀. 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴. (웹의 Header 와 같은 세 메뉴)
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   static const _tabs = [
     (icon: Icons.waves_outlined, selected: Icons.waves, label: CoastText.menu),
     (icon: Icons.route_outlined, selected: Icons.route, label: CourseText.menu),
+    (icon: Icons.chat_bubble_outline, selected: Icons.chat_bubble, label: ChatText.menu),
   ];
 
   @override
@@ -22,7 +24,7 @@ class HomeShell extends StatelessWidget {
       listenable: shell,
       builder: (context, _) {
         // IndexedStack: 탭을 바꿔도 각 화면이 상태(고른 조건, 스크롤 위치)를 유지합니다.
-        final body = IndexedStack(index: shell.tab, children: const [CoastScreen(), CourseScreen()]);
+        final body = IndexedStack(index: shell.tab, children: const [CoastScreen(), CourseScreen(), ChatScreen()]);
         final wide = MediaQuery.sizeOf(context).width >= 768;
         if (wide) {
           return Scaffold(

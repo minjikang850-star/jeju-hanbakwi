@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
 
-/// 하단 탭 이동을 맡는 작은 컨트롤러. (0 = 바다 둘러보기, 1 = 나만의 코스 만들기)
+/// 하단 탭 이동을 맡는 작은 컨트롤러. (0 = 바다 둘러보기, 1 = 나만의 코스 만들기, 2 = 바당 도우미)
 class ShellController extends ChangeNotifier {
   static const coastTab = 0;
   static const courseTab = 1;
+  static const chatTab = 2;
 
   int tab = coastTab;
 

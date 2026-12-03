@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
@@ -42,7 +43,7 @@ const sunJson = {
 
 /// 서버 없이 컨트롤러·화면을 시험하는 가짜 ApiClient. 무엇이 불렸는지 기록하고, 실패를 흉내 낼 수 있습니다.
 class FakeApi extends ApiClient {
-  FakeApi({List<CoastPlace>? places, this.failPlaces = false, this.failSun = false, this.failRoute = false})
+  FakeApi({List<CoastPlace>? places, this.failPlaces = false, this.failSun = false, this.failRoute = false, this.failChat = false})
       : places = places ?? samplePlaces(),
         super(baseUrl: 'http://fake');
 
@@ -50,10 +51,15 @@ class FakeApi extends ApiClient {
   bool failPlaces;
   bool failSun;
   bool failRoute;
+  bool failChat;
 
   int placeCalls = 0;
   int sunCalls = 0;
   final List<List<int>> routeCalls = [];
+  final List<({String message, List<ChatTurn> history})> chatCalls = [];
+
+  /// 챗봇의 다음 답. 기본은 협재 → 한림항 코스.
+  ChatReply chatReply = ChatReply.fromJson(chatJson);
 
   static const _down = ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
 
@@ -87,4 +93,22 @@ class FakeApi extends ApiClient {
       'total_minutes': 12 * (ids.length - 1),
     });
   }
+
+  @override
+  Future<ChatReply> sendChat(String message, List<ChatTurn> history) async {
+    chatCalls.add((message: message, history: history));
+    if (failChat) throw const ApiException('바당 도우미가 지금 답할 수 없어요.', statusCode: 503);
+    return chatReply;
+  }
 }
+
+/// 서버 POST /coast/chat 의 답 모양 (docs/api.md). 협재(2) → 한림항(17) 코스.
+const chatJson = {
+  'reply': '협재해수욕장에서 물놀이하고 한림항에서 비양도 배를 구경해요.',
+  'places': [
+    {'id': 2, 'title': '협재해수욕장', 'kind': '해변', 'area': '서부'},
+    {'id': 17, 'title': '한림항', 'kind': '포구', 'area': '서부'},
+  ],
+  'is_course': true,
+  'sources': ['해안·포구 47곳 (바당올레)'],
+};

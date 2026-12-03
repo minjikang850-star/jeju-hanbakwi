@@ -98,3 +98,34 @@ class CourseText {
   static const empty = '이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.';
   static const notice = '학습용 임시 데이터로 만든 예시 일정입니다. 영업시간·물때는 방문 전에 꼭 확인하세요.';
 }
+
+/// 바당 도우미 챗봇 화면 문구 (웹의 brand.ts CHAT_TEXT 와 같음). 챗봇이 하는 일은 docs/api.md 의 POST /coast/chat 표.
+class ChatText {
+  static const menu = '바당 도우미';
+  static const eyebrow = '제주 바다 여행 챗봇';
+  static const title = '바당 도우미에게 물어보세요';
+  static const subtitle = '바다 추천, 운영시간·주차 같은 공식 정보, 오늘 일출·일몰, 짧은 해안 코스까지 대화로 찾아 드려요.';
+  // 챗봇이 하는 일마다 예시 하나. 누르면 바로 보냅니다.
+  static const examples = [
+    '아이랑 물놀이하기 좋은 동쪽 해변 알려줘',
+    '성산일출봉 몇 시에 열어? 주차돼?',
+    '오늘 일몰 몇 시야? 어디서 보면 좋아?',
+    '서쪽 노을 반나절 코스 짜줘',
+  ];
+  static const examplesLabel = '이렇게 물어보세요';
+  static const followUpHint = '앞에서 말한 곳을 “거기 주차는?” 처럼 이어서 물어도 돼요.';
+  static const placeholder = '예: 노을 보기 좋은 포구 알려줘';
+  static const send = '보내기';
+  static const sending = '바당 도우미가 답을 찾는 중이에요...';
+  static const error = '바당 도우미가 지금 답하지 못했어요.';
+  static const errorHint = '서버가 꺼져 있거나 AI 키가 없을 수 있어요. 잠시 뒤 다시 보내 주세요.';
+  static const retry = '다시 보내기';
+  static const reset = '새 대화';
+  static const courseLabel = '추천 코스 (들르는 순서)';
+  static const placesLabel = '답에 나온 곳';
+  static const sourcesLabel = '참고한 자료';
+  static const tooLong = '500자까지 보낼 수 있어요.';
+  static const placeError = '장소 정보를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.';
+  // AI 답은 틀릴 수 있어서 늘 보여 주는 안내
+  static const notice = 'AI 가 만든 답이라 틀릴 수 있어요. 운영시간·물때·배 운항은 방문 전에 공식 안내에서 확인하세요.';
+}

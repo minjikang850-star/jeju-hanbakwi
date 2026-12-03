@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/chat.dart';
 import '../models/coast_place.dart';
 import '../models/coast_route.dart';
 import '../models/sun_times.dart';
@@ -53,13 +54,30 @@ class ApiClient {
   Future<CoastRoute> getCoastRoute(List<int> ids) async =>
       CoastRoute.fromJson(await _get('/coast/route', query: {'ids': ids.join(',')}) as Map<String, dynamic>);
 
+  /// 바당 도우미에게 묻기 (POST /coast/chat). 서버에 AI 키가 없거나 AI 가 못 답하면 503 → ApiException.
+  /// AI 가 도구를 부르며 답을 만들어서 다른 주소보다 오래 기다립니다.
+  Future<ChatReply> sendChat(String message, List<ChatTurn> history) async {
+    final body = {'message': message, 'history': [for (final t in history) t.toJson()]};
+    return ChatReply.fromJson(await _post('/coast/chat', body, timeout: const Duration(seconds: 60)) as Map<String, dynamic>);
+  }
+
   // ---- 공통 처리 ----
 
   Future<dynamic> _get(String path, {Map<String, String>? query}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: (query == null || query.isEmpty) ? null : query);
+    return _send(() => _client.get(uri, headers: {'Accept': 'application/json'}), const Duration(seconds: 30));
+  }
+
+  Future<dynamic> _post(String path, Object body, {required Duration timeout}) {
+    final uri = Uri.parse('$baseUrl$path');
+    final headers = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8'};
+    return _send(() => _client.post(uri, headers: headers, body: utf8.encode(jsonEncode(body))), timeout);
+  }
+
+  Future<dynamic> _send(Future<http.Response> Function() request, Duration timeout) async {
     final http.Response response;
     try {
-      response = await _client.get(uri, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 30));
+      response = await request().timeout(timeout);
     } catch (_) {
       // 서버가 꺼져 있거나 주소가 틀린 경우. 앱이 죽지 않고 안내 문구를 보여 주게 합니다.
       throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');

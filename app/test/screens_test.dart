@@ -118,4 +118,44 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
+
+  testWidgets('바당 도우미 탭: 예시 질문을 누르면 답 · 코스 번호 카드, 카드를 누르면 상세', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos());
+    await pumpApp(tester, api);
+    await tester.tap(find.text(ChatText.menu));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.title), findsOneWidget);
+    expect(find.text(ChatText.examples.last), findsOneWidget);
+
+    await tester.tap(find.text(ChatText.examples.last));
+    await tester.pumpAndSettle();
+    expect(api.chatCalls.single.message, ChatText.examples.last);
+    expect(find.text(ChatText.examples.last), findsOneWidget, reason: '내 말풍선 (예시 칩은 사라짐)');
+    expect(find.text(ChatText.courseLabel), findsOneWidget);
+    expect(find.text('협재해수욕장 → 한림항'), findsOneWidget);
+
+    await tester.tap(find.text('한림항').last);
+    await tester.pumpAndSettle();
+    expect(find.text(PlaceText.basicHeading), findsOneWidget, reason: '상세 화면');
+  });
+
+  testWidgets('바당 도우미 탭: 서버가 못 답하면 오류 말풍선 + 다시 보내기, 입력칸으로 보내기', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos(), failChat: true);
+    await pumpApp(tester, api);
+    await tester.tap(find.text(ChatText.menu));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, ChatText.placeholder), '노을 보기 좋은 포구');
+    await tester.pump(); // 글자가 들어간 뒤 한 번 그려야 보내기 버튼이 켜짐
+    await tester.tap(find.byTooltip(ChatText.send));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.error), findsOneWidget);
+    expect(find.text(ChatText.retry), findsOneWidget);
+
+    api.failChat = false;
+    await tester.tap(find.text(ChatText.retry));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.error), findsNothing);
+    expect(find.text(chatJson['reply'] as String), findsOneWidget);
+  });
 }
