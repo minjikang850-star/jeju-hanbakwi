@@ -66,11 +66,12 @@ void main() {
 
   testWidgets('메인: 검색하면 맞는 곳만 남고, 없으면 "조건 풀기"', (tester) async {
     await pumpApp(tester, FakeApi(places: placesWithoutPhotos()));
-    await tester.enterText(find.byType(TextField), '협재해수욕장');
+    // (협재해수욕장은 "협재해수욕장 가까이에 있는 …" 맛집도 함께 나와서, 한 곳만 나오는 이름으로 봅니다)
+    await tester.enterText(find.byType(TextField), '김녕해수욕장');
     await tester.tap(find.text(CoastText.searchButton));
     await tester.pumpAndSettle();
     expect(find.byType(CoastCard), findsOneWidget);
-    expect(find.descendant(of: find.byType(CoastCard), matching: find.text('협재해수욕장')), findsOneWidget);
+    expect(find.descendant(of: find.byType(CoastCard), matching: find.text('김녕해수욕장')), findsOneWidget);
 
     // 검색하면 결과 쪽으로 내려가므로 검색칸을 다시 화면에 올린 뒤 누릅니다.
     await tester.ensureVisible(find.byType(TextField));

@@ -34,7 +34,7 @@ class CoastCard extends StatelessWidget {
                 children: [
                   CoastPhoto(place: place),
                   // 메인 섹션과 같은 이름(물놀이 · 배 타기 …)이라 어느 줄의 카드인지 바로 보입니다.
-                  Positioned(left: 10, top: 10, child: KindBadge(kind: sectionOf(kind: place.kind, tags: place.tags))),
+                  Positioned(left: 10, top: 10, child: KindBadge(kind: badgeOf(kind: place.kind, tags: place.tags))),
                   // 일출·일몰 명소 표시 (해시태그 #일출 · #노을)
                   Positioned(
                     right: 10,
@@ -53,7 +53,7 @@ class CoastCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${sectionOf(kind: place.kind, tags: place.tags)} · ${place.area}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text('${badgeOf(kind: place.kind, tags: place.tags)} · ${place.area}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 4),
                   Text(
                     place.title,

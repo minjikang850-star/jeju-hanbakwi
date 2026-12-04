@@ -96,10 +96,20 @@ void main() {
       expect(sectionOf(kind: '해안 명소', tags: ['산책', '지질·풍경']), '해안 절경');
       expect(sectionOf(kind: '해안 명소', tags: ['해녀']), '포구·이야기');
       expect(sectionOf(kind: '맛집', tags: ['물가 체험']), '맛집');
+      // 카드 이름표: 맛집 섹션은 식당이면 맛집, #카페면 카페. 다른 섹션은 섹션 이름 그대로
+      expect(badgeOf(kind: '맛집', tags: ['회', '먹거리·포구']), '맛집');
+      expect(badgeOf(kind: '맛집', tags: ['카페', '먹거리·포구']), '카페');
+      expect(badgeOf(kind: '해변', tags: ['물가 체험', '카페']), '물놀이');
     });
-    test('실제 75곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 16', () {
+    test('실제 135곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 76', () {
       final g = groupBySection(samplePlaces());
-      expect({for (final e in g.entries) e.key: e.value.length}, {'물놀이': 14, '배 타기': 9, '해안 절경': 17, '포구·이야기': 19, '맛집': 16});
+      expect({for (final e in g.entries) e.key: e.value.length}, {'물놀이': 14, '배 타기': 9, '해안 절경': 17, '포구·이야기': 19, '맛집': 76});
+      // 맛집은 음식 종류(첫 태그)마다 4곳 이상 있어 고를 수 있습니다.
+      const kinds = ['한식', '해산물', '갈치', '회', '국수', '해장국', '흑돼지·고기', '중식', '일식', '양식', '버거·분식', '카페'];
+      for (final k in kinds) {
+        expect(g['맛집']!.where((p) => p.tags.first == k).length, greaterThanOrEqualTo(4), reason: k);
+      }
+      expect(g['맛집']!.every((p) => kinds.contains(p.tags.first)), isTrue);
       expect(g['배 타기']!.map((p) => p.title), contains('우도 잠수함'));
       expect(g['포구·이야기']!.map((p) => p.title), containsAll(['제주해녀박물관', '하도리 철새도래지', '한림항']));
     });

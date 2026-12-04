@@ -115,7 +115,8 @@ void main() {
       expect(cafe.tags, contains('카페'));
       expect(distanceKm(dodu, cafe), lessThanOrEqualTo(mealDetourKm));
       final seongsan = byId(21);
-      expect(pickMeal(meals, seongsan, '연인과')!.id, pickMeal(meals, seongsan, null)!.id);
+      // 성산항 근처에는 8km 안에 국숫집이 없어서 (혼자: 국수) 가장 가까운 식당을 그대로 씁니다.
+      expect(pickMeal(meals, seongsan, '혼자')!.id, pickMeal(meals, seongsan, null)!.id);
     });
   });
 

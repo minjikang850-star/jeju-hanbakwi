@@ -47,6 +47,13 @@ String sectionOf({required String kind, required List<String> tags}) {
   return '포구·이야기';
 }
 
+/// 카드 왼쪽 위 이름표 (웹 badgeOf 와 같은 규칙). 맛집 섹션은 식당(맛집)과 카페(#카페)를 나눠 보여 줍니다.
+String badgeOf({required String kind, required List<String> tags}) {
+  final section = sectionOf(kind: kind, tags: tags);
+  if (section == '맛집' && tags.contains('카페')) return '카페';
+  return section;
+}
+
 /// 섹션별로 나눕니다. 화면은 coastSections 순서대로 섹션을 그립니다.
 Map<String, List<CoastPlace>> groupBySection(List<CoastPlace> places) {
   final groups = <String, List<CoastPlace>>{for (final s in coastSections) s: []};
