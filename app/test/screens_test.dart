@@ -45,7 +45,7 @@ void main() {
     expect(find.text(CoastText.title), findsOneWidget);
     expect(find.text('07:24'), findsOneWidget);
     expect(find.text('17:25'), findsOneWidget);
-    expect(find.text(CoastText.sections['해변']!), findsOneWidget);
+    expect(find.text(CoastText.sections['물놀이']!), findsOneWidget);
     expect(find.byType(CoastCard), findsWidgets);
     expect(find.text(Brand.disclaimer), findsOneWidget);
   });
@@ -89,7 +89,10 @@ void main() {
     await tester.enterText(find.byType(TextField), '성산일출봉');
     await tester.tap(find.text(CoastText.searchButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(CoastCard).first);
+    // 성산포 유람선(배 타기 섹션)도 소개에 성산일출봉이 있어 먼저 나오므로, 이름으로 고릅니다.
+    final card = find.widgetWithText(CoastCard, '성산일출봉');
+    await tester.ensureVisible(card);
+    await tester.tap(card);
     await tester.pumpAndSettle();
 
     expect(find.byType(PlaceDetailScreen), findsOneWidget);

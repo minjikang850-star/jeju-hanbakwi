@@ -42,7 +42,7 @@ void main() {
       c.search('  협재해수욕장  ');
       expect(c.query, '협재해수욕장');
       expect(c.filtered.map((p) => p.title), ['협재해수욕장']);
-      expect(c.groups['해변']!.single.title, '협재해수욕장');
+      expect(c.groups['물놀이']!.single.title, '협재해수욕장');
       c.reset();
       expect([c.area, c.tag, c.query, c.isFiltered], [null, null, '', false]);
     });

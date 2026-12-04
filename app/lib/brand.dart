@@ -101,7 +101,14 @@ class CoastText {
   static const areasHeading = '권역별로 둘러보기';
   static const resultsHeading = '제주 바다 모아 보기';
   static const tagsHeading = '이런 바다는 어때요?';
-  static const sections = {'해변': '물빛 고운 해변', '해안 명소': '걸어 보는 해안 명소', '포구': '포구와 항구 산책', '맛집': '바닷가 맛집과 시장'};
+  // 메인 아래 섹션 제목 (logic/coast_filter.dart 의 sectionOf 로 나눔, 웹과 같음). 카드 왼쪽 위 작은 표시는 키 이름
+  static const sections = {
+    '물놀이': '물놀이하기 좋은 해변',
+    '배 타기': '배 타고 나가는 바다',
+    '해안 절경': '걸으며 보는 해안 절경',
+    '포구·이야기': '포구 마을과 바다 이야기',
+    '맛집': '바닷가 맛집과 시장',
+  };
   static const empty = '고른 조건에 맞는 곳이 없어요.';
   static const reset = '조건 풀기';
   static const showAll = '모두 보기';

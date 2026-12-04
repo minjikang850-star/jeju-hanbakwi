@@ -87,12 +87,21 @@ void main() {
     }
   });
 
-  group('groupByKind · countByArea · popularTags', () {
-    test('종류별로 나눈다', () {
-      final g = groupByKind(places);
-      expect(ids(g['해변']!), [1]);
-      expect(ids(g['포구']!), [2]);
-      expect(g['맛집'], isEmpty);
+  group('sectionOf · groupBySection · countByArea · popularTags', () {
+    test('섹션은 하러 가는 일로 나눈다 (웹과 같은 규칙)', () {
+      expect(sectionOf(kind: '해변', tags: ['해수욕', '물가 체험']), '물놀이');
+      expect(sectionOf(kind: '포구', tags: ['스노클링', '물가 체험']), '물놀이');
+      expect(sectionOf(kind: '포구', tags: ['배 타기', '배·물 체험']), '배 타기');
+      expect(sectionOf(kind: '포구', tags: ['배 타기', '배·물 체험', '먹거리·포구']), '포구·이야기'); // 배가 뜨는 항구
+      expect(sectionOf(kind: '해안 명소', tags: ['산책', '지질·풍경']), '해안 절경');
+      expect(sectionOf(kind: '해안 명소', tags: ['해녀']), '포구·이야기');
+      expect(sectionOf(kind: '맛집', tags: ['물가 체험']), '맛집');
+    });
+    test('실제 73곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 14', () {
+      final g = groupBySection(samplePlaces());
+      expect({for (final e in g.entries) e.key: e.value.length}, {'물놀이': 14, '배 타기': 9, '해안 절경': 17, '포구·이야기': 19, '맛집': 14});
+      expect(g['배 타기']!.map((p) => p.title), contains('우도 잠수함'));
+      expect(g['포구·이야기']!.map((p) => p.title), containsAll(['제주해녀박물관', '하도리 철새도래지', '한림항']));
     });
     test('권역 개수를 센다 (없는 권역은 0)', () {
       expect(countByArea(places), {'제주시': 0, '동부': 1, '서귀포시': 0, '서부': 2});

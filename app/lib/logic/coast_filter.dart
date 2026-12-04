@@ -33,11 +33,25 @@ Map<String, CoastPlace?> areaCovers(List<CoastPlace> places) {
   return covers;
 }
 
-/// 종류별로 나눕니다. 화면은 coastKinds 순서(해변 → 해안 명소 → 포구 → 맛집)대로 섹션을 그립니다.
-Map<String, List<CoastPlace>> groupByKind(List<CoastPlace> places) {
-  final groups = <String, List<CoastPlace>>{for (final k in coastKinds) k: []};
+/// 메인 아래 섹션("무엇을 하러 가는 곳인지"로 나눈 것, 웹 lib/coast.ts 의 COAST_SECTIONS 와 같음).
+/// 데이터의 kind 는 그대로 두고 화면에서만 다시 묶습니다. 제목은 brand.dart 의 CoastText.sections.
+const coastSections = ['물놀이', '배 타기', '해안 절경', '포구·이야기', '맛집'];
+
+/// 이 장소가 들어갈 섹션 (웹 sectionOf 와 같은 규칙). 이름표 대신 테마 태그로 정합니다.
+/// 물놀이: #물가 체험 / 배 타기: 배·물 체험이면서 포구 먹거리가 없는 곳 / 해안 절경: 해안 명소 중 #지질·풍경 / 나머지: 포구·이야기
+String sectionOf({required String kind, required List<String> tags}) {
+  if (kind == '맛집') return '맛집';
+  if (tags.contains('물가 체험')) return '물놀이';
+  if (kind == '포구' && tags.contains('배·물 체험') && !tags.contains('먹거리·포구')) return '배 타기';
+  if (kind == '해안 명소' && tags.contains('지질·풍경')) return '해안 절경';
+  return '포구·이야기';
+}
+
+/// 섹션별로 나눕니다. 화면은 coastSections 순서대로 섹션을 그립니다.
+Map<String, List<CoastPlace>> groupBySection(List<CoastPlace> places) {
+  final groups = <String, List<CoastPlace>>{for (final s in coastSections) s: []};
   for (final p in places) {
-    groups[p.kind]?.add(p);
+    groups[sectionOf(kind: p.kind, tags: p.tags)]!.add(p);
   }
   return groups;
 }

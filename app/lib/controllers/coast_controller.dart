@@ -71,7 +71,7 @@ class CoastController extends ChangeNotifier with SafeNotifier {
   bool get isFiltered => area != null || tag != null || query.isNotEmpty;
 
   List<CoastPlace> get filtered => filterCoast(places, area: area, tag: tag, query: query);
-  Map<String, List<CoastPlace>> get groups => groupByKind(filtered);
+  Map<String, List<CoastPlace>> get groups => groupBySection(filtered);
   Map<String, int> get areaCounts => countByArea(places);
   Map<String, CoastPlace?> get covers => areaCovers(places);
   List<String> get tags => popularTags(places);

@@ -5,6 +5,7 @@ import '../brand.dart';
 import '../controllers/coast_controller.dart';
 import '../controllers/load_status.dart';
 import '../controllers/sun_controller.dart';
+import '../logic/coast_filter.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 import '../widgets/area_cards.dart';
@@ -33,7 +34,7 @@ class _CoastScreenState extends State<CoastScreen> {
 
   // 고른 뒤 결과가 보이도록 그 자리로 내려 주기 위한 표시
   final _resultsKey = GlobalKey();
-  final _kindKeys = {for (final k in coastKinds) k: GlobalKey()};
+  final _sectionKeys = {for (final s in coastSections) s: GlobalKey()};
 
   @override
   void initState() {
@@ -163,9 +164,9 @@ class _CoastScreenState extends State<CoastScreen> {
       ];
     }
     return [
-      for (final kind in coastKinds)
-        if (groups[kind]!.isNotEmpty)
-          _KindSection(key: _kindKeys[kind], kind: kind, places: groups[kind]!, onOpen: _openPlace),
+      for (final section in coastSections)
+        if (groups[section]!.isNotEmpty)
+          _PlaceSection(key: _sectionKeys[section], section: section, places: groups[section]!, onOpen: _openPlace),
     ];
   }
 }
@@ -333,22 +334,22 @@ class _FilterSummary extends StatelessWidget {
   }
 }
 
-/// 종류 한 섹션. 해변·해안 명소는 가로로 넘기는 줄, 포구·맛집은 바둑판(좁은 화면은 한 줄씩).
-class _KindSection extends StatelessWidget {
-  const _KindSection({super.key, required this.kind, required this.places, required this.onOpen});
-  final String kind;
+/// 섹션 하나. 곳이 많은 포구·이야기 · 맛집은 바둑판(좁은 화면은 한 줄씩), 나머지는 가로로 넘기는 줄.
+class _PlaceSection extends StatelessWidget {
+  const _PlaceSection({super.key, required this.section, required this.places, required this.onOpen});
+  final String section;
   final List<CoastPlace> places;
   final ValueChanged<CoastPlace> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final grid = kind == '포구' || kind == '맛집';
+    final grid = section == '포구·이야기' || section == '맛집';
     return Padding(
       padding: const EdgeInsets.only(bottom: 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionTitle(CoastText.sections[kind] ?? kind, trailing: '${places.length}곳'),
+          SectionTitle(CoastText.sections[section] ?? section, trailing: '${places.length}곳'),
           if (grid)
             LayoutBuilder(
               builder: (context, box) {
