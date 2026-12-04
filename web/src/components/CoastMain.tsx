@@ -3,6 +3,7 @@
 // 메인(/) = 해안·포구 화면. 여행 예약 사이트 첫 화면의 흐름을 따릅니다.
 // 사진 배너 + 검색 → 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
 import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { AreaCards } from "@/components/AreaCards";
 import { CardRow } from "@/components/CardRow";
 import { CoastCard } from "@/components/CoastCard";
@@ -145,25 +146,43 @@ export function CoastMain() {
 }
 
 function PlaceSection({ section, places }: { section: CoastSection; places: CoastPlace[] }) {
+  // 모든 섹션은 같은 크기 카드를 가로로 넘기는 줄. "전체보기" 를 누르면 그 섹션의 모든 곳을 바둑판으로 펼칩니다.
+  const [all, setAll] = useState(false);
   if (places.length === 0) return null;
-  const grid = section === "포구·이야기" || section === "맛집"; // 곳이 많은 두 섹션은 바둑판, 나머지는 가로로 넘기는 줄
+  const title = COAST_TEXT.sections[section];
 
   return (
-    <section id={sectionId(section)} aria-label={COAST_TEXT.sections[section]} className="scroll-mt-20 space-y-4">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-xl font-extrabold">{COAST_TEXT.sections[section]}</h2>
-        <span className="text-sm text-muted">{places.length}곳</span>
+    <section id={sectionId(section)} aria-label={title} className="scroll-mt-20 space-y-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-xl font-extrabold">{title}</h2>
+        <div className="flex shrink-0 items-baseline gap-3">
+          <span className="text-sm text-muted">{places.length}곳</span>
+          <button
+            type="button"
+            onClick={() => {
+              // 접을 때는 길게 펼친 목록 아래에 남지 않도록 섹션 머리로 올려 줍니다.
+              if (all) scrollToId(sectionId(section));
+              setAll(!all);
+            }}
+            aria-expanded={all}
+            aria-label={`${title} ${all ? COAST_TEXT.viewLess : COAST_TEXT.viewAll}`}
+            className="inline-flex items-center gap-0.5 text-sm font-semibold text-primary hover:text-primary-dark"
+          >
+            {all ? COAST_TEXT.viewLess : COAST_TEXT.viewAll}
+            <ChevronRight size={16} aria-hidden="true" className={all ? "-rotate-90" : ""} />
+          </button>
+        </div>
       </div>
-      {grid ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {all ? (
+        <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {places.map((p) => (
             <li key={p.id}>
-              <CoastCard place={p} wide />
+              <CoastCard place={p} />
             </li>
           ))}
         </ul>
       ) : (
-        <CardRow label={COAST_TEXT.sections[section]}>
+        <CardRow label={title}>
           {places.map((p) => (
             <li key={p.id} className="w-64 shrink-0 snap-start">
               <CoastCard place={p} />
