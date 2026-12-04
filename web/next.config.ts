@@ -2,11 +2,14 @@ import type { NextConfig } from "next";
 
 // 교재용으로 설정을 최소로 유지합니다.
 const nextConfig: NextConfig = {
-  // 해안 카드 사진(위키미디어 공용의 CC0·퍼블릭 도메인 사진)을 next/image 로 불러오기 위해 허용합니다.
+  // 해안 카드 사진을 next/image 로 불러오기 위해 허용합니다.
   images: {
     remotePatterns: [
+      // 위키미디어 공용의 CC0·퍼블릭 도메인 사진
       { protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" },
-      // 메인 배너 사진 (Unsplash 라이선스, lib/brand.ts 의 HERO_IMAGE)
+      // 한국관광공사 TourAPI(공공데이터) 사진, 공공누리 제1·3유형 (출처 표시)
+      { protocol: "https", hostname: "tong.visitkorea.or.kr", pathname: "/cms/**" },
+      // 메인 배너 · 공공데이터 사진이 없는 곳 (Unsplash 라이선스)
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
     ],
   },

@@ -119,15 +119,20 @@ describe("임시 데이터", () => {
     expect(ids).toEqual(ids.map((_, i) => i + 1));
   });
 
-  it("사진은 저작권 걱정 없는 것(CC0·퍼블릭 도메인)과 공공누리 제1유형(공공데이터, 출처 표시)만, next.config 가 허용한 주소에서 쓴다", () => {
+  it("사진은 공공데이터(공공누리 제1·3유형, 출처 표시)와 저작권 걱정 없는 것(CC0·퍼블릭 도메인·Unsplash)만, next.config 가 허용한 주소에서 쓴다", () => {
     const images = loadCoastPlaces().flatMap((p) => (p.image ? [p.image] : []));
     expect(images.length).toBeGreaterThan(0);
     for (const img of images) {
-      expect(["CC0", "Public domain", "공공누리 제1유형"]).toContain(img.license);
-      expect(img.src.startsWith("https://thumb.wikimedia.org/wikipedia/commons/")).toBe(true);
+      expect(["CC0", "Public domain", "공공누리 제1유형", "공공누리 제3유형", "Unsplash"]).toContain(img.license);
+      expect(img.src).toMatch(/^https:\/\/(thumb\.wikimedia\.org\/wikipedia\/commons\/|tong\.visitkorea\.or\.kr\/cms\/|images\.unsplash\.com\/photo-)/);
       expect(img.author).not.toBe("");
-      expect(img.page.startsWith("https://commons.wikimedia.org/wiki/File:")).toBe(true);
+      expect(img.page).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|api\.visitkorea\.or\.kr\/|unsplash\.com\/photos\/)/);
     }
+  });
+
+  it("맛집을 뺀 모든 장소에 사진이 있다 (빠진 곳 없음)", () => {
+    const missing = loadCoastPlaces().filter((p) => p.kind !== "맛집" && !p.image).map((p) => p.title);
+    expect(missing).toEqual([]);
   });
 });
 
