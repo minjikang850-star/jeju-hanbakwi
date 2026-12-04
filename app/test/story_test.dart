@@ -12,7 +12,7 @@ void main() {
   setUpAll(() => mapTilesEnabled = false);
 
   group('이야기 한 꼭지: 제주 해녀 (트윈쉽스 참고자료 3.6, 웹 story.ts 와 같음)', () {
-    test('이어지는 장소는 모두 바당올레 47곳 안에 있다', () {
+    test('이어지는 장소는 모두 바당올레 장소 목록 안에 있다', () {
       final titles = {for (final p in samplePlaces()) p.title};
       for (final s in haenyeoPlaces) {
         expect(titles, contains(s.title));

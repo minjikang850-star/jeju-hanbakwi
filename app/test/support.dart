@@ -170,5 +170,5 @@ const chatJson = {
     {'id': 17, 'title': '한림항', 'kind': '포구', 'area': '서부'},
   ],
   'is_course': true,
-  'sources': ['해안·포구 47곳 (바당올레)'],
+  'sources': ['바당올레 해안·포구 장소 목록'],
 };

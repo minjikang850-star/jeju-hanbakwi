@@ -37,8 +37,8 @@ void main() {
         expect(near[i].km, greaterThanOrEqualTo(near[i - 1].km));
       }
     });
-    test('성산일출봉 가까이에는 성산항이 있다', () {
-      expect(near.map((n) => n.place.title), contains('성산항'));
+    test('성산일출봉 가까이에는 성산포항에서 떠나는 배(우도 잠수함)가 있다', () {
+      expect(near.map((n) => n.place.title), contains('우도 잠수함'));
     });
   });
 
@@ -55,11 +55,12 @@ void main() {
         expect(titles, contains(t));
       }
     });
-    test('링크는 확인한 공식 사이트(https)로만 간다', () {
+    test('링크는 확인한 공식 사이트(비짓제주 · 해운조합) 또는 참고자료의 공식 링크로만 간다', () {
       final allowed = RegExp(r'^https://(www\.visitjeju\.net/kr/detail/view\?contentsid=|island\.theksa\.co\.kr/)');
+      final fromReference = {for (final l in referenceLinks.values) l.url}; // 참고자료의 공식 링크 칸
       for (final p in places) {
         for (final link in guide(p)?.links ?? const <OfficialLink>[]) {
-          expect(allowed.hasMatch(link.url), isTrue, reason: link.url);
+          expect(allowed.hasMatch(link.url) || fromReference.contains(link.url), isTrue, reason: link.url);
           expect(link.label, isNotEmpty);
         }
       }
@@ -82,6 +83,9 @@ void main() {
     });
     test('보호구역은 보호구역 주의, 아무 안내도 없는 곳은 null', () {
       expect(guide(byTitle('성산일출봉'))?.cautions, contains('보호구역'));
+      expect(guide(byTitle('토끼섬 문주란 자생지'))?.cautions, ['보호구역']);
+      expect(guide(byTitle('제주해녀박물관'))?.cautions, isEmpty, reason: '전시관이라 해녀 "보기만" 주의 없음');
+      expect(guide(byTitle('하도어촌체험휴양마을'))?.cautions, ['해녀']);
       expect(guide(byTitle('함덕해수욕장')), isNull);
     });
     test('주의 종류마다 화면 문구가 있다', () {

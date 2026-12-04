@@ -262,11 +262,15 @@ class _ThemeBanners extends StatelessWidget {
   const _ThemeBanners({required this.onPick});
   final ValueChanged<String> onPick;
 
+  // CoastText.themes 순서와 같게 (웹 CoastMain 의 THEME_TONE 과 같은 색)
   static final _tones = [
-    (AppColors.jejustone.withValues(alpha: 0.15), AppColors.secondary), // 노을: 따뜻한 jeju stone
-    (AppColors.seaglass.withValues(alpha: 0.25), AppColors.primaryDark), // 해수욕: sea glass
-    (AppColors.ink.withValues(alpha: 0.05), AppColors.ink), // 일출: forest green
+    (AppColors.jejustone.withValues(alpha: 0.15), AppColors.secondary), // 배·물 체험
+    (AppColors.seaglass.withValues(alpha: 0.25), AppColors.primaryDark), // 물가 체험
     (AppColors.primary.withValues(alpha: 0.1), AppColors.primary), // 해녀: deep ocean
+    (AppColors.ink.withValues(alpha: 0.05), AppColors.ink), // 지질·풍경: forest green
+    (AppColors.jejustone.withValues(alpha: 0.25), AppColors.ink), // 이야기: jeju stone
+    (AppColors.seaglass.withValues(alpha: 0.4), AppColors.ink), // 생태: sea glass
+    (AppColors.surface, AppColors.ink), // 먹거리·포구
   ];
 
   @override

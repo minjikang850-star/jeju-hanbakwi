@@ -96,8 +96,8 @@ void main() {
     expect(find.text(PlaceText.basicHeading), findsOneWidget);
     expect(find.text(GuideText.cautions['보호구역']!), findsOneWidget);
     expect(find.text('일출 명소'), findsWidgets);
-    await tester.scrollUntilVisible(find.text('성산항'), 200);
-    expect(find.text('성산항'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('우도 잠수함'), 200);
+    expect(find.text('우도 잠수함'), findsOneWidget);
   });
 
   testWidgets('코스 탭: 기본 코스와 도로 기준 안내, 권역을 바꾸면 그 권역 코스', (tester) async {

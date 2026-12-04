@@ -87,11 +87,14 @@ class CoastText {
   static const themesHeading = '테마로 떠나는 바다';
   // 테마 배너. tag 는 데이터에 있는 해시태그여야 합니다.
   static const themes = [
-    (tag: '노을', title: '노을 지는 서쪽 바다', body: '해 질 녘에 걷기 좋은 해안'),
-    (tag: '해수욕', title: '물놀이하기 좋은 해변', body: '얕고 맑은 바다에서 첨벙'),
-    (tag: '일출', title: '해 뜨는 동쪽 바다', body: '부지런한 아침의 선물'),
-    // 이야기 한 꼭지 "제주 해녀" (트윈쉽스 참고자료 3.6). 고르면 결과 위에 짧은 해녀 안내(StoryText)
+    // 트윈쉽스 참고자료 3절의 분류 7가지 (웹 brand.ts 와 같음). tag 는 모든 장소에 붙인 테마 태그
+    (tag: '배·물 체험', title: '배 타고 보는 바다', body: '도항선·유람선·잠수함·요트'),
+    (tag: '물가 체험', title: '바다에 발 담그기', body: '해수욕·카약·스노클링'),
     (tag: '해녀', title: '해녀가 일구는 바다', body: '물질하는 포구와 해녀 밥상'),
+    (tag: '지질·풍경', title: '화산이 빚은 해안', body: '절벽·주상절리·해안길 풍경'),
+    (tag: '이야기', title: '바다에 깃든 이야기', body: '신화·테우·도대불·원담'),
+    (tag: '생태', title: '바다 생명 만나기', body: '철새·문주란·돌고래·산호'),
+    (tag: '먹거리·포구', title: '포구와 바다 밥상', body: '회·해산물·시장·카페'),
   ];
   static const themeCta = '보러 가기';
   static const areasHeading = '권역별로 둘러보기';
