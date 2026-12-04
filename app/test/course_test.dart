@@ -109,11 +109,11 @@ void main() {
     });
     test('식사: 가까운 곳에 동행에게 맞는 식당이 있으면 그곳, 너무 멀면 가장 가까운 곳', () {
       final meals = places.where((p) => p.kind == '맛집').toList();
-      final hallim = byId(17);
-      expect(pickMeal(meals, hallim, null)!.title, '한림항 앞 식당가');
-      final cafe = pickMeal(meals, hallim, '연인과')!;
+      final dodu = byId(16); // 도두항: 물회 집(순옥이네명가)이 가장 가깝고 용담 해안 카페(인그리드)가 조금 떨어져 있음
+      expect(pickMeal(meals, dodu, null)!.title, '순옥이네명가');
+      final cafe = pickMeal(meals, dodu, '연인과')!;
       expect(cafe.tags, contains('카페'));
-      expect(distanceKm(hallim, cafe), lessThanOrEqualTo(mealDetourKm));
+      expect(distanceKm(dodu, cafe), lessThanOrEqualTo(mealDetourKm));
       final seongsan = byId(21);
       expect(pickMeal(meals, seongsan, '연인과')!.id, pickMeal(meals, seongsan, null)!.id);
     });

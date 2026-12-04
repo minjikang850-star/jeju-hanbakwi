@@ -37,7 +37,7 @@ void main() {
       final hyeopjae = placeByTitle(places, '협재해수욕장');
       expect(hyeopjae.image?.author, '한국관광공사');
       expect(hyeopjae.image?.license, '공공누리 제1유형');
-      expect(placeByTitle(places, '도두항 앞 식당가').image, isNull); // 맛집은 사진 없음
+      expect(placeByTitle(places, '순옥이네명가').image, isNull); // 공공데이터 사진이 없는 맛집
     });
 
     test('좌표가 없는 곳은 뺀다 (지도·거리 계산을 못 해서)', () async {
