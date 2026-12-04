@@ -32,9 +32,9 @@
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 1 | 포트폴리오 PPT | `portfolio/badang_portfolio.pptx` — ⏳ 아직 없음 (파일을 이 이름으로 넣으면 이 줄의 링크가 됩니다) |
+| 1 | 포트폴리오 PPT (17장) | [portfolio/badang_portfolio.pptx](portfolio/badang_portfolio.pptx) — 소개 · 문제와 답 · 구조 · 주요 기능 5가지 · 앱 · 개인정보 동의 · 기술 · 테스트 · 배포와 켜는 법 · 다음 단계 |
 | 2 | 포트폴리오 PDF (A4 19쪽) | [portfolio/badang_portfolio.pdf](portfolio/badang_portfolio.pdf) · 원본 [badang_portfolio.html](portfolio/badang_portfolio.html) |
-| 3 | 기능 소개 영상 | `portfolio/badang_intro.mp4` — ⏳ 아직 없음 (아래 "영상 찍는 순서" 참고) |
+| 3 | 기능 소개 영상 (1분 19초) | [portfolio/badang_intro.mp4](portfolio/badang_intro.mp4) — 실제 화면을 차례로 훑으며 자막으로 기능 설명 (소리 없음) |
 | 4 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs> |
 | 5 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
 
@@ -47,8 +47,8 @@ python -m pip install segno
 python -c "import segno; segno.make('https://jeju-hanbakwi-web-five.vercel.app/', error='m').save('portfolio/qr_web.png', scale=10, border=2)"
 ```
 
-영상 찍는 순서 (1~2분): 메인(해시태그 · 일출·일몰) → 장소 상세(♥ 찜 · 코스 짜기) → 바당올레 추천코스(이동수단 바꾸기) → 나만의 바당길(지도에서 고르기 · 저장 · 공유) → 바당 도우미 챗봇 → 앱 같은 화면.
-Windows 는 `Win + Alt + R`(Xbox Game Bar)로 화면을 녹화할 수 있습니다. 파일을 `portfolio/badang_intro.mp4` 로 넣습니다.
+영상 순서: 표지 → 바다 둘러보기 → 장소 상세(성산일출봉) → 바당올레 추천코스 → 나만의 바당길 → 바당 도우미 → 개인정보 동의 · 처리방침 → 앱 → 배포 주소와 켜는 법 → QR.
+목소리를 넣은 시연 영상을 따로 찍고 싶으면 Windows 의 `Win + Alt + R`(Xbox Game Bar)로 화면을 녹화해 같은 이름으로 바꿔 넣으면 됩니다.
 
 ## 2. 주요 기능
 

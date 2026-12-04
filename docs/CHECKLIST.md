@@ -383,7 +383,9 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 항목 | 확인 |
 |---|---|
 | README: 목차 13개, 제출물 표, 주요 기능, 폴더, 켜기/끄기, 처음 설치 튜토리얼, 앱, 검사, 배포, 개인정보, 스토어, 문서, 규칙, 외부 서비스 | ✅ |
-| 포트폴리오 PPT · 기능 소개 영상 | ⏳ 아직 없음 — README 에 넣을 파일 이름(`portfolio/badang_portfolio.pptx`, `badang_intro.mp4`)과 영상 찍는 순서만 적음 (사용자가 만들지 정하지 않음) |
+| 포트폴리오 PPT 17장 `portfolio/badang_portfolio.pptx` (2026-12-04 사용자가 만들기로 정함) | ✅ 이 PC 의 PowerPoint 로 열어 17장 모두 그림으로 내보내 겹침 · 넘침을 보고 고침 |
+| 기능 소개 영상 `portfolio/badang_intro.mp4` (1분 19초, 1280×720, 소리 없음) | ✅ 장면 10곳을 뽑아 확인 / ⏳ 목소리 설명은 없음 — 필요하면 사람이 녹화 |
+| 영상 · PPT 의 화면 | ✅ 배포 웹(Edge 헤드리스 캡처) · 로컬 처리방침 · 로컬 앱 웹 빌드. 개인정보 동의는 아직 운영 배포 전이라 로컬 화면 |
 | QR 그림 `portfolio/qr_web.png` (segno 로 만듦, 오류 정정 M) | ✅ 만듦 / ⏳ 휴대폰으로 찍어 열리는지는 사람이 확인 (이 PC 브라우저에 QR 읽기 기능 없음) |
 | `scripts/setup.ps1` 설치 (가상환경 · pip · npm · flutter pub get · 설정 파일 없을 때만 복사) | ✅ 실행해 끝까지 통과, 기존 `.env`·`env.json` 덮어쓰지 않음 |
 | `scripts/start.ps1` → 서버 `/health` ok · `/coast` 목록 · 웹 200, `-App` → 앱 빌드 후 5050 200 | ✅ |
