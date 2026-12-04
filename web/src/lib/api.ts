@@ -1,5 +1,6 @@
 // 서버(api/) 를 부르는 곳은 이 파일 하나입니다. 화면·훅은 여기 함수만 씁니다.
 // 서버 주소는 .env.local(배포에서는 Vercel 환경변수) 의 NEXT_PUBLIC_API_URL 로 정합니다.
+import type { ServerConsent } from "./consent";
 import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
 import type { RoadLeg, TravelMode } from "./course";
 import type { ChatQuota, ChatReply, ChatTurn, KeyCheck } from "./chat";
@@ -139,4 +140,14 @@ export async function savePlace(token: string, placeId: number): Promise<void> {
 
 export async function unsavePlace(token: string, placeId: number): Promise<void> {
   await sendWithAuth<void>(`/me/saved-places/${placeId}`, { token }, { method: "DELETE" });
+}
+
+/** 내가 동의한 개인정보 수집·이용 동의서 버전 (docs/api.md 의 GET /me/consent) */
+export async function fetchConsent(token: string): Promise<ServerConsent> {
+  return sendWithAuth<ServerConsent>("/me/consent", { token });
+}
+
+/** 동의 기록 남기기 (PUT /me/consent). 옛 버전이면 400 old_version */
+export async function putConsent(token: string, version: string): Promise<ServerConsent> {
+  return sendWithAuth<ServerConsent>("/me/consent", { token }, { method: "PUT", body: { version } });
 }

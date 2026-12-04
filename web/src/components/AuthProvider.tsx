@@ -2,9 +2,13 @@
 
 // 로그인 상태(토큰·이메일)를 화면 전체에 나눠 주고 구글 로그인·로그아웃을 실행합니다. (main 브랜치와 같은 방식)
 // 바당 도우미는 계정마다 무료 3번을 세야 해서 로그인이 필요합니다. Supabase 호출은 로그인에만 씁니다.
+// 구글 로그인(가입) 앞뒤에 개인정보 수집·이용 동의를 받습니다 (hooks/useConsentGate, docs/privacy.md).
+// 화면들은 signInWithGoogle 만 부르면 동의 창이 필요할 때 알아서 먼저 뜹니다.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
+import { ConsentDialog } from "./ConsentDialog";
+import { useConsentGate } from "@/hooks/useConsentGate";
 
 type AuthState = {
   /** 세션을 아직 확인하는 중이면 true */
@@ -39,7 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const signInWithGoogle = useCallback(async (next: string = "/chat") => {
+  // 동의를 받은 뒤 실제로 구글 로그인을 시작하는 함수 (화면에는 아래 gate.requestSignIn 을 나눠 줌)
+  const startGoogle = useCallback(async (next: string) => {
     const supabase = getSupabase();
     if (!supabase) return;
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + next } });
@@ -53,6 +58,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) await supabase.auth.signOut({ scope: "local" });
   }, []);
 
+  const gate = useConsentGate({
+    userId: session?.user.id ?? null,
+    token: session?.access_token ?? null,
+    signIn: startGoogle,
+    signOut,
+  });
+  const { requestSignIn } = gate;
+  const signInWithGoogle = useCallback((next: string = "/chat") => requestSignIn(next), [requestSignIn]);
+
   const value = useMemo<AuthState>(
     () => ({
       loading,
@@ -65,7 +79,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loading, session, signInWithGoogle, signOut],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {gate.mode && (
+        <ConsentDialog
+          // 창을 새로 열 때마다 체크를 비웁니다.
+          key={gate.mode.kind}
+          kind={gate.mode.kind}
+          error={gate.error}
+          busy={gate.busy}
+          onAgree={gate.agree}
+          onDecline={gate.decline}
+        />
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {

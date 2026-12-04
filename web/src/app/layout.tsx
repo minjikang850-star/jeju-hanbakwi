@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Header } from "@/components/Header";
-import { BRAND, OFFICIAL_LINKS } from "@/lib/brand";
+import Link from "next/link";
+import { BRAND, OFFICIAL_LINKS, PRIVACY_TEXT } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -40,6 +41,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             ))}
           </p>
           <p className="mt-1">{BRAND.reference}</p>
+          <p className="mt-2">
+            <Link href="/privacy" className="font-semibold text-ink hover:underline">
+              {PRIVACY_TEXT.link}
+            </Link>
+          </p>
         </footer>
       </body>
     </html>
