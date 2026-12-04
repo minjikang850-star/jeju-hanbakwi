@@ -268,32 +268,37 @@ class _ThemeBanners extends StatelessWidget {
     (AppColors.seaglass.withValues(alpha: 0.25), AppColors.primaryDark), // 물가 체험
     (AppColors.primary.withValues(alpha: 0.1), AppColors.primary), // 해녀: deep ocean
     (AppColors.ink.withValues(alpha: 0.05), AppColors.ink), // 지질·풍경: forest green
+    (AppColors.secondary.withValues(alpha: 0.1), AppColors.secondary), // 일출·일몰
     (AppColors.jejustone.withValues(alpha: 0.25), AppColors.ink), // 이야기: jeju stone
     (AppColors.seaglass.withValues(alpha: 0.4), AppColors.ink), // 생태: sea glass
     (AppColors.surface, AppColors.ink), // 먹거리·포구
   ];
 
+  // 8개를 넓은 화면은 4개씩 2줄, 휴대폰은 2개씩 4줄 (웹과 같음)
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < CoastText.themes.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: _ThemeBanner(theme: CoastText.themes[i], background: _tones[i].$1, foreground: _tones[i].$2, onPick: onPick),
-            ),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 12.0;
+        final columns = constraints.maxWidth >= 600 ? 4 : 2;
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < CoastText.themes.length; i++)
+              _ThemeBanner(theme: CoastText.themes[i], width: width, background: _tones[i].$1, foreground: _tones[i].$2, onPick: onPick),
+          ],
+        );
+      },
     );
   }
 }
 
 class _ThemeBanner extends StatelessWidget {
-  const _ThemeBanner({required this.theme, required this.background, required this.foreground, required this.onPick});
+  const _ThemeBanner({required this.theme, required this.width, required this.background, required this.foreground, required this.onPick});
   final ({String tag, String title, String body}) theme;
+  final double width;
   final Color background;
   final Color foreground;
   final ValueChanged<String> onPick;
@@ -307,7 +312,7 @@ class _ThemeBanner extends StatelessWidget {
         onTap: () => onPick(theme.tag),
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: Container(
-          width: 260,
+          width: width,
           padding: const EdgeInsets.all(18),
           child: DefaultTextStyle.merge(
             style: TextStyle(color: foreground),

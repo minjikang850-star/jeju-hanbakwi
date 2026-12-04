@@ -38,6 +38,14 @@ void main() {
       expect(OfficialLinks.items.map((l) => l.url).join(' '), allOf(contains('komsa.or.kr'), contains('weather.go.kr')));
     });
 
+    test('메인 테마 8개(웹과 같은 순서): 참고자료 7개 분류 + 일출·일몰, 테마마다 장소가 있다', () {
+      expect(CoastText.themes.map((t) => t.tag), ['배·물 체험', '물가 체험', '해녀', '지질·풍경', '일출·일몰', '이야기', '생태', '먹거리·포구']);
+      final places = samplePlaces();
+      for (final t in CoastText.themes) {
+        expect(places.where((p) => p.tags.contains(t.tag)), isNotEmpty, reason: t.tag);
+      }
+    });
+
     test('챗봇 답의 links 를 읽고, 옛 서버(links 없음)면 빈 목록', () {
       final withLinks = ChatReply.fromJson({...chatJson, 'links': [{'label': '오늘 배가 뜨나요?', 'url': 'https://komsa.or.kr/'}]});
       expect(withLinks.links.single.url, 'https://komsa.or.kr/');
