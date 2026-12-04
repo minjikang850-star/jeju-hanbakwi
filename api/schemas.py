@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Spot(BaseModel):
@@ -86,6 +86,38 @@ class User(BaseModel):
     """로그인한 사람. id 는 Supabase 가 토큰으로 확인해 준 값만 씁니다."""
     id: str
     email: str | None = None
+
+
+class MyCourseIn(BaseModel):
+    """docs/api.md 의 POST /me/courses 요청. 장소 번호는 들르는 순서대로."""
+    title: str = Field(min_length=1, max_length=40)
+    place_ids: list[int] = Field(min_length=1, max_length=10)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("제목을 적어 주세요.")
+        return value
+
+    @field_validator("place_ids")
+    @classmethod
+    def no_repeat(cls, value: list[int]) -> list[int]:
+        if len(set(value)) != len(value):
+            raise ValueError("같은 장소를 두 번 넣을 수 없어요.")
+        return value
+
+
+class MyCourse(BaseModel):
+    id: int
+    title: str
+    place_ids: list[int]
+    created_at: str
+
+
+class MyCourseList(BaseModel):
+    items: list[MyCourse]
 
 
 class ChatQuota(BaseModel):

@@ -11,6 +11,9 @@
   get_coast_places(ids) → 그 번호들의 해안·포구 (순서는 상관없음, 없는 번호는 빠짐)
   add_chat_usage(user_id, key_source) → 바당 도우미 답 하나를 기록 (키·질문은 적지 않음)
   count_chat_usage(user_id, since=None, key_source=None) → 그 사람의 기록 수 (since: 시각 글자 이후만)
+  list_my_courses(user_id) → 그 사람의 바당길 [{id, title, place_ids, created_at}] (최근 순)
+  add_my_course(user_id, title, place_ids) → 저장한 바당길 하나
+  delete_my_course(user_id, course_id) → 지웠으면 True, 내 것이 아니거나 없으면 False
 """
 
 from functools import lru_cache
@@ -78,6 +81,34 @@ class SupabaseRepo:
         if key_source:
             query = query.eq("key_source", key_source)
         return query.execute().count or 0
+
+
+    # ---------- 나만의 바당길 (trips 표, itinerary = {"kind": "badagil", "place_ids": [...]}) ----------
+    # 서버는 비밀 키로 RLS 를 건너뛰므로 모든 질의에 user_id 조건을 붙입니다.
+    MY_COURSE_KIND = "badagil"
+
+    @staticmethod
+    def _to_course(row: dict) -> dict:
+        return {"id": row["id"], "title": row["title"], "place_ids": row["itinerary"]["place_ids"], "created_at": row["created_at"]}
+
+    def list_my_courses(self, user_id: str):
+        rows = (
+            self.db.table("trips").select("id,title,itinerary,created_at")
+            .eq("user_id", user_id).eq("itinerary->>kind", self.MY_COURSE_KIND)
+            .order("created_at", desc=True).execute().data
+        )
+        return [self._to_course(r) for r in rows]
+
+    def add_my_course(self, user_id: str, title: str, place_ids: list[int]):
+        row = {"user_id": user_id, "title": title, "itinerary": {"kind": self.MY_COURSE_KIND, "place_ids": place_ids}}
+        return self._to_course(self.db.table("trips").insert(row).execute().data[0])
+
+    def delete_my_course(self, user_id: str, course_id: int) -> bool:
+        result = (
+            self.db.table("trips").delete()
+            .eq("id", course_id).eq("user_id", user_id).eq("itinerary->>kind", self.MY_COURSE_KIND).execute()
+        )
+        return bool(result.data)
 
 
 def get_repo() -> SupabaseRepo:

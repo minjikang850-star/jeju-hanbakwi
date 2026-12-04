@@ -74,6 +74,7 @@ class FakeRepo:
         self.spots = [dict(spot) for spot in SPOTS]
         self.coast = [dict(place) for place in COAST]
         self.chat_usage: list[dict] = []  # {user_id, key_source, created_at(datetime)}
+        self.my_courses: list[dict] = []  # {id, user_id, title, place_ids, created_at}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -106,3 +107,18 @@ class FakeRepo:
             and (start is None or row["created_at"] >= start)
             and (key_source is None or row["key_source"] == key_source)
         )
+
+    def list_my_courses(self, user_id):
+        mine = [c for c in self.my_courses if c["user_id"] == user_id]
+        return [{k: v for k, v in c.items() if k != "user_id"} for c in reversed(mine)]
+
+    def add_my_course(self, user_id, title, place_ids):
+        course = {"id": len(self.my_courses) + 1, "user_id": user_id, "title": title, "place_ids": place_ids,
+                  "created_at": datetime.now(timezone.utc).isoformat()}
+        self.my_courses.append(course)
+        return {k: v for k, v in course.items() if k != "user_id"}
+
+    def delete_my_course(self, user_id, course_id):
+        before = len(self.my_courses)
+        self.my_courses = [c for c in self.my_courses if not (c["id"] == course_id and c["user_id"] == user_id)]
+        return len(self.my_courses) < before
