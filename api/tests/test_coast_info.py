@@ -95,3 +95,23 @@ def test_real_table_is_well_formed():
     assert len(REAL_TABLE) == 122
     for pid, (cid, ctype, rel) in REAL_TABLE.items():
         assert 1 <= pid <= 149 and cid.isdigit() and ctype.isdigit() and rel in ("same", "near")
+
+
+def test_kakao_shop_info(client, monkeypatch, fake_tour):
+    """TourAPI 에 없는 맛집은 카카오맵에서 옮겨 적은 값을, 출처를 바꿔 돌려줍니다."""
+    monkeypatch.setattr(tour, "KAKAO_PLACES", {2: {"official_title": "어느 식당", "hours": "07:00~15:00", "closed": "수요일"}})
+    body = client.get("/coast/2/info").json()
+    assert body["status"] == "official" and body["official_title"] == "어느 식당"
+    assert body["source"] == tour.KAKAO_SOURCE
+    assert (body["fields"]["hours"], body["fields"]["closed"], body["fields"]["fee"]) == ("07:00~15:00", "수요일", None)
+    assert fake_tour == []  # 바깥에 묻지 않음
+
+
+def test_every_food_place_has_info():
+    """맛집 76곳(74~149)은 모두 TourAPI 나 카카오맵 표 둘 중 한 곳에만 있습니다."""
+    kakao = tour.KAKAO_PLACES
+    assert not set(kakao) & set(REAL_TABLE)
+    food = set(range(74, 150))
+    assert food - set(REAL_TABLE) - set(kakao) == set()
+    for shop in kakao.values():
+        assert set(shop) <= {"official_title", *tour.EMPTY_FIELDS} and shop["official_title"]

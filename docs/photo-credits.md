@@ -104,3 +104,26 @@
 | 애월항 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju.jpg) |
 
 맛집 사진 (2026-12-04, 맛집 16곳으로 바꾸며 예전 맛집 사진 5장은 뺌): TourAPI 음식점 정보에 공공누리 사진이 있는 10곳은 그 사진(한국관광공사 · 공공누리 제1·3유형, 화면에 출처 표시)을 쓰고, 없는 6곳(순옥이네명가 · 오드랑베이커리 · 미영이네 · 해변횟집 · 화순한가네식당 · 허그인 제주)은 사진 없이 둡니다. 가게 블로그·지도 앱 사진은 쓰지 않습니다. 같은 날 음식 종류별로 60곳(90~149)을 더하며, TourAPI 공공누리 사진이 있는 48곳도 같은 방법으로 넣었습니다.
+
+맛집 사진 채움 (2026-12-04): 공공데이터 사진이 없던 18곳을 모두 채웠습니다. 서귀피안 베이커리는 TourAPI 에 새로 찾은 공공누리 제3유형 사진(한국관광공사)을 쓰고, 나머지 17곳은 가게 사진이 공공데이터에 없어 위키미디어 공용의 **CC0 음식 사진**(그 가게의 음식과 같은 종류)을 씁니다. 실제 가게 사진이 아니라서 화면의 출처에 "(음식 예시 사진)" 이라고 적습니다.
+
+| 장소 | 지은이 | 라이선스 | 원본 |
+|---|---|---|---|
+| 순옥이네명가 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2015%EB%85%84_3%EC%9B%94_20%EC%9D%BC_%EB%B4%89%ED%8F%AC%EB%A8%B8%EA%B5%AC%EB%A6%AC%EC%A7%91_%EB%AC%BC%ED%9A%8C_DSC07477.jpg) |
+| 오드랑베이커리 | cocoparisienne | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Baguette-246424.jpg) |
+| 미영이네 (모슬포) | littlepepper | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hoe_(raw_fish).jpg) |
+| 해변횟집 (애월) | Choi Kwang-mo | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2020-03-17_18.27.35_Korean_Hoe.jpg) |
+| 화순한가네식당 | Choikwangmo9 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:%ED%99%8D%EC%B2%9C%EA%B5%B0_%EB%93%A4%EA%BD%83%EC%8C%88%EB%B0%A5_%EC%82%AC%EA%B3%A8%EC%9A%B0%EA%B1%B0%EC%A7%80%EA%B5%AD_%EB%B0%98%EC%B0%AC_%EB%B0%A5_Wild_Flower_Ssambap_Banchan_IMG_0310.jpg) |
+| 허그인 제주 | mcfoodie | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Coffee_cup_and_coffee_bean.jpg) |
+| 몰래물밥상 | hide pose | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Haemul-jeongol.jpg) |
+| 수눌음 (모슬포) | hyun chun kim | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Baendaengi-hoe-muchim.jpg) |
+| 큰갯물횟집 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2015%EB%85%84_3%EC%9B%94_20%EC%9D%BC_%EB%B4%89%ED%8F%AC%EB%A8%B8%EA%B5%AC%EB%A6%AC%EC%A7%91_%EB%AC%BC%ED%9A%8C_DSC07481.jpg) |
+| 산지해장국 성산점 | sangmins | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Haejangguk_(hangover_soup).jpg) |
+| 금능해장국 | 최규민 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Kongnamul-haejang-guk.jpg) |
+| 맨도롱 해장국 | 박진영 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Ppyeo-haejang-guk.jpg) |
+| 애월그때그집 | 이동원 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Samgyeopsal_table.jpg) |
+| 그시절그짬뽕 | Jungyeon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Jjamppong_(Korean_Chines_seafood_noodle_soup).jpg) |
+| 카고크루즈 | Andy Li | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Smoked_salmon_pasta_-_Figaros,_Brighton_2024-04-19.jpg) |
+| 칠분의오 | Petey21 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hamburger_and_fries.jpg) |
+| 떡하니문어떡볶이 | Fumikas Sagisavas | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_rice_cake_(tteokbokki).jpg) |
+

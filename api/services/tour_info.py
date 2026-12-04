@@ -151,6 +151,25 @@ TOUR_PLACES: dict[int, tuple[str, str, str]] = {
     149: ("2853302", "39", "same"),  # 마노커피하우스
 }
 
+# TourAPI 에 없는 맛집 7곳은 카카오맵 장소 정보에서 사람이 옮겨 적은 값을 씁니다.
+# (가게가 바꾸면 달라질 수 있어 확인한 날을 출처에 함께 적습니다. 없는 칸은 None — 지어내지 않습니다)
+KAKAO_SOURCE = "카카오맵 장소 정보 (2026-12-04 확인)"
+KAKAO_PLACES: dict[int, dict] = {
+    85: {"official_title": "미영이네 본점", "contact": "064-792-0077",
+         "hours": "11:30~22:00 (주문 마감 20:30)", "closed": "수요일"},
+    86: {"official_title": "해변횟집", "contact": "064-799-7710", "hours": "매일 11:00~21:30",
+         "closed": "카카오맵·전화 연결음으로 알림", "parking": "무료 주차", "pet": "반려동물 동반 가능"},
+    87: {"official_title": "화순한가네식당", "contact": "070-4119-5912",
+         "hours": "10:00~17:00 (재료가 떨어지면 일찍 마감)", "closed": "목요일", "parking": "무료 주차"},
+    89: {"official_title": "허그인 제주", "contact": "0503-7152-9117", "hours": "매일 09:00~19:00", "parking": "무료 주차"},
+    113: {"official_title": "산지해장국 성산점", "contact": "064-782-4978", "hours": "07:00~15:00", "closed": "수요일",
+          "parking": "매장 앞 5대, 근처 무료 공용 주차장"},
+    114: {"official_title": "금능해장국", "contact": "064-743-7755", "hours": "07:00~15:00", "closed": "월요일",
+          "parking": "가게 앞 주차 공간, 근처 마을 공용 주차장", "pet": "반려동물 동반 가능"},
+    115: {"official_title": "맨도롱 해장국", "contact": "064-733-2402",
+          "closed": "임시 휴업 중 (방문 전 전화로 확인하세요)", "parking": "주차 불가, 근처 공영 주차장 이용"},
+}
+
 
 class InfoUnavailable(Exception):
     """키가 없거나 TourAPI 가 답하지 않음 → 503"""
@@ -245,6 +264,10 @@ def place_info(place_id: int) -> dict:
     """응답 모양(TravelInfo). 장소가 DB 에 있는지는 주소(router)가 먼저 확인합니다."""
     entry = TOUR_PLACES.get(place_id)
     base = {"place_id": place_id, "source": SOURCE, "updated": None, "official_title": None, "fields": dict(EMPTY_FIELDS)}
+    if entry is None and place_id in KAKAO_PLACES:
+        shop = dict(KAKAO_PLACES[place_id])
+        title = shop.pop("official_title")
+        return {**base, "status": "official", "source": KAKAO_SOURCE, "official_title": title, "fields": {**base["fields"], **shop}}
     if entry is None:
         return {**base, "status": "none"}
     content_id, content_type, relation = entry
