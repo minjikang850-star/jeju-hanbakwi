@@ -2,7 +2,7 @@
 
 // 메인(해안·포구) 화면의 상태(검색어·권역·해시태그)와 거른 결과를 한곳에서 관리합니다.
 import { useMemo, useState } from "react";
-import { areaCovers, countByArea, filterCoast, groupByKind, popularTags, type CoastArea } from "@/lib/coast";
+import { areaCovers, countByArea, filterCoast, groupBySection, popularTags, type CoastArea } from "@/lib/coast";
 import { useCoastPlaces } from "./useCoastPlaces";
 
 export function useCoastFilter() {
@@ -36,7 +36,7 @@ export function useCoastFilter() {
       setQuery("");
     },
     total: filtered.length,
-    groups: groupByKind(filtered),
+    groups: groupBySection(filtered),
     areaCounts: countByArea(all),
     covers: areaCovers(all),
     tags: popularTags(all),

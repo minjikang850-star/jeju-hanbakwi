@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupByKind, loadCoastPlaces, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
+import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupBySection, loadCoastPlaces, sectionOf, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
 import { COAST_TEXT, HERO_IMAGE } from "./brand";
 
 const place = (id: number, kind: CoastPlace["kind"], area: CoastPlace["area"], tags: string[]): CoastPlace => ({
@@ -68,11 +68,21 @@ describe("테마 배너 (brand.ts)", () => {
   });
 });
 
-describe("groupByKind · countByArea · popularTags", () => {
-  it("종류별로 나눈다", () => {
-    const g = groupByKind(places);
-    expect(g["해변"].map((p) => p.id)).toEqual([1]);
-    expect(g["포구"].map((p) => p.id)).toEqual([2]);
+describe("sectionOf · groupBySection · countByArea · popularTags", () => {
+  it("섹션은 하러 가는 일로 나눈다: 물놀이 · 배 타기 · 해안 절경 · 포구·이야기 · 맛집", () => {
+    expect(sectionOf({ kind: "해변", tags: ["해수욕", "물가 체험"] })).toBe("물놀이");
+    expect(sectionOf({ kind: "포구", tags: ["스노클링", "물가 체험"] })).toBe("물놀이");
+    expect(sectionOf({ kind: "포구", tags: ["배 타기", "배·물 체험"] })).toBe("배 타기");
+    expect(sectionOf({ kind: "포구", tags: ["배 타기", "배·물 체험", "먹거리·포구"] })).toBe("포구·이야기"); // 배가 뜨는 항구
+    expect(sectionOf({ kind: "해안 명소", tags: ["산책", "지질·풍경"] })).toBe("해안 절경");
+    expect(sectionOf({ kind: "해안 명소", tags: ["해녀"] })).toBe("포구·이야기");
+    expect(sectionOf({ kind: "맛집", tags: ["물가 체험"] })).toBe("맛집");
+  });
+  it("실제 73곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 14", () => {
+    const g = groupBySection(loadCoastPlaces());
+    expect(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.length]))).toEqual({ 물놀이: 14, "배 타기": 9, "해안 절경": 17, "포구·이야기": 19, 맛집: 14 });
+    expect(g["배 타기"].map((p) => p.title)).toContain("우도 잠수함");
+    expect(g["포구·이야기"].map((p) => p.title)).toEqual(expect.arrayContaining(["제주해녀박물관", "하도리 철새도래지", "한림항"]));
   });
   it("권역 개수를 센다 (없는 권역은 0)", () => {
     expect(countByArea(places)).toEqual({ 제주시: 0, 동부: 1, 서귀포시: 0, 서부: 2 });

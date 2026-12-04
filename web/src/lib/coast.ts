@@ -6,6 +6,13 @@ import samples from "./coast-sample.json";
 export const COAST_KINDS = ["해변", "해안 명소", "포구", "맛집"] as const;
 export type CoastKind = (typeof COAST_KINDS)[number];
 
+/**
+ * 메인 아래 섹션(사용자가 "무엇을 하러 가는 곳인지"로 나눈 것). 데이터의 kind 는 그대로 두고 화면에서만 다시 묶습니다.
+ * 이름은 brand.ts 의 COAST_TEXT.sections 에 있습니다.
+ */
+export const COAST_SECTIONS = ["물놀이", "배 타기", "해안 절경", "포구·이야기", "맛집"] as const;
+export type CoastSection = (typeof COAST_SECTIONS)[number];
+
 // 비짓제주와 같은 네 권역으로 나눕니다.
 export const COAST_AREAS = ["제주시", "동부", "서귀포시", "서부"] as const;
 export type CoastArea = (typeof COAST_AREAS)[number];
@@ -93,10 +100,25 @@ export function areaCovers(places: CoastPlace[]): Record<CoastArea, CoastPlace |
   return covers;
 }
 
-/** 종류별로 나눕니다. 화면은 이 순서(해변 → 해안 명소 → 포구 → 맛집)대로 섹션을 그립니다. */
-export function groupByKind(places: CoastPlace[]): Record<CoastKind, CoastPlace[]> {
-  const groups: Record<CoastKind, CoastPlace[]> = { 해변: [], "해안 명소": [], 포구: [], 맛집: [] };
-  for (const p of places) groups[p.kind].push(p);
+/**
+ * 이 장소가 들어갈 섹션. 이름표 대신 테마 태그로 정해서, 장소가 늘어도 규칙을 고칠 일이 적습니다.
+ * - 물놀이: #물가 체험 (해수욕장 · 카약 · 스노클링)
+ * - 배 타기: 배·물 체험이면서 포구 먹거리가 없는 곳 (잠수함 · 유람선 · 요트 · 여객선)
+ * - 해안 절경: 해안 명소 중 #지질·풍경 (절벽 · 오름 · 해안도로)
+ * - 포구·이야기: 나머지 (포구 · 항구, 해녀 · 생태 이야기가 있는 곳)
+ */
+export function sectionOf(place: Pick<CoastPlace, "kind" | "tags">): CoastSection {
+  if (place.kind === "맛집") return "맛집";
+  if (place.tags.includes("물가 체험")) return "물놀이";
+  if (place.kind === "포구" && place.tags.includes("배·물 체험") && !place.tags.includes("먹거리·포구")) return "배 타기";
+  if (place.kind === "해안 명소" && place.tags.includes("지질·풍경")) return "해안 절경";
+  return "포구·이야기";
+}
+
+/** 섹션별로 나눕니다. 화면은 COAST_SECTIONS 순서대로 섹션을 그립니다. */
+export function groupBySection(places: CoastPlace[]): Record<CoastSection, CoastPlace[]> {
+  const groups: Record<CoastSection, CoastPlace[]> = { 물놀이: [], "배 타기": [], "해안 절경": [], "포구·이야기": [], 맛집: [] };
+  for (const p of places) groups[sectionOf(p)].push(p);
   return groups;
 }
 

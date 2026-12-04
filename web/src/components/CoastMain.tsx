@@ -12,7 +12,7 @@ import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
-import { COAST_KINDS, type CoastKind, type CoastPlace } from "@/lib/coast";
+import { COAST_SECTIONS, type CoastPlace, type CoastSection } from "@/lib/coast";
 import { COAST_TEXT } from "@/lib/brand";
 
 // 테마 배너 색. 색은 globals.css 토큰만 씁니다.
@@ -30,7 +30,7 @@ const THEME_TONE = {
   sand: { card: "from-jejustone/25 to-surface border-jejustone/25", accent: "text-secondary" }, // 먹거리·포구
 } as const;
 
-const kindId = (kind: CoastKind) => `kind-${COAST_KINDS.indexOf(kind)}`;
+const sectionId = (section: CoastSection) => `section-${COAST_SECTIONS.indexOf(section)}`;
 
 // 고른 뒤 결과가 보이도록 결과 머리로 내려 줍니다. (sticky 머리글에 가리지 않게 scroll-mt 를 줌)
 function scrollToId(id: string) {
@@ -138,20 +138,20 @@ export function CoastMain() {
       ) : f.total === 0 ? (
         <EmptyState onReset={f.reset} />
       ) : (
-        COAST_KINDS.map((kind) => <KindSection key={kind} kind={kind} places={f.groups[kind]} />)
+        COAST_SECTIONS.map((section) => <PlaceSection key={section} section={section} places={f.groups[section]} />)
       )}
     </div>
   );
 }
 
-function KindSection({ kind, places }: { kind: CoastKind; places: CoastPlace[] }) {
+function PlaceSection({ section, places }: { section: CoastSection; places: CoastPlace[] }) {
   if (places.length === 0) return null;
-  const grid = kind === "포구" || kind === "맛집"; // 포구·맛집은 바둑판, 나머지는 가로로 넘기는 줄
+  const grid = section === "포구·이야기" || section === "맛집"; // 곳이 많은 두 섹션은 바둑판, 나머지는 가로로 넘기는 줄
 
   return (
-    <section id={kindId(kind)} aria-label={kind} className="scroll-mt-20 space-y-4">
+    <section id={sectionId(section)} aria-label={COAST_TEXT.sections[section]} className="scroll-mt-20 space-y-4">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-xl font-extrabold">{COAST_TEXT.sections[kind]}</h2>
+        <h2 className="text-xl font-extrabold">{COAST_TEXT.sections[section]}</h2>
         <span className="text-sm text-muted">{places.length}곳</span>
       </div>
       {grid ? (
@@ -163,7 +163,7 @@ function KindSection({ kind, places }: { kind: CoastKind; places: CoastPlace[] }
           ))}
         </ul>
       ) : (
-        <CardRow label={COAST_TEXT.sections[kind]}>
+        <CardRow label={COAST_TEXT.sections[section]}>
           {places.map((p) => (
             <li key={p.id} className="w-64 shrink-0 snap-start">
               <CoastCard place={p} />
