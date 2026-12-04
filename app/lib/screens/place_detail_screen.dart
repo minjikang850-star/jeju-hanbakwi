@@ -58,9 +58,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   }
 
   void _goCourse() {
-    // 첫 화면(탭 틀)까지 돌아간 뒤 "바당올레 추천코스" 탭으로 바꿉니다.
+    // 첫 화면(탭 틀)까지 돌아간 뒤 "나만의 바당길 만들기" 탭으로 가서 이 장소를 코스에 넣습니다.
     Navigator.of(context).popUntil((route) => route.isFirst);
-    AppScope.of(context).shell.goTab(ShellController.courseTab);
+    AppScope.of(context).shell.goMyCourse(widget.place.id);
   }
 
   @override
@@ -78,7 +78,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
             children: [
               _Header(place: p, spots: _spots),
               const SizedBox(height: 28),
-              const SectionTitle(PlaceText.basicHeading),
+              SectionTitle(PlaceText.basicHeading, action: _SaveHeart(placeId: p.id)),
               ListenableBuilder(
                 listenable: _info,
                 builder: (context, _) => _BasicInfo(place: p, info: _info.info, status: _info.status),
@@ -298,6 +298,45 @@ class _BasicInfo extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// 기본 정보 옆 하트(♥). 누르면 찜하고, 다시 누르면 풉니다. 로그인 전이면 구글 로그인부터. (웹의 SaveHeart)
+class _SaveHeart extends StatelessWidget {
+  const _SaveHeart({required this.placeId});
+  final int placeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = AppScope.of(context).saved;
+    return ListenableBuilder(
+      listenable: saved,
+      builder: (context, _) {
+        final on = saved.isSaved(placeId);
+        final label = !saved.loggedIn ? SavedText.loginToSave : (on ? SavedText.saved : SavedText.save);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            on
+                ? FilledButton.icon(
+                    onPressed: () => saved.toggle(placeId),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.secondary, visualDensity: VisualDensity.compact),
+                    icon: const Icon(Icons.favorite, size: 18),
+                    label: Text(label),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: saved.auth.configured || saved.loggedIn ? () => saved.toggle(placeId) : null,
+                    style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                    icon: const Icon(Icons.favorite_border, size: 18, color: AppColors.secondary),
+                    label: Text(label),
+                  ),
+            if (saved.error != null)
+              Text(saved.error!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          ],
+        );
+      },
     );
   }
 }

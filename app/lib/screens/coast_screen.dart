@@ -15,6 +15,7 @@ import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
 import '../widgets/story_widgets.dart';
 import '../widgets/sun_panels.dart';
+import '../widgets/tag_chips.dart';
 import 'home_shell.dart';
 import 'place_detail_screen.dart';
 
@@ -117,7 +118,7 @@ class _CoastScreenState extends State<CoastScreen> {
                   ),
                   const SizedBox(height: 32),
                   SectionTitle(CoastText.resultsHeading, key: _resultsKey),
-                  _TagChips(tags: c.tags, selected: c.tag, onToggle: c.toggleTag),
+                  TagChips(tags: c.tags, selected: c.tag, onToggle: c.toggleTag),
                   const SizedBox(height: 8),
                   _FilterSummary(
                     controller: c,
@@ -274,30 +275,6 @@ class _ThemeBanner extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// 해시태그 칩 줄 (가로로 넘김). 같은 칩을 다시 누르면 풉니다.
-class _TagChips extends StatelessWidget {
-  const _TagChips({required this.tags, required this.selected, required this.onToggle});
-  final List<String> tags;
-  final String? selected;
-  final ValueChanged<String> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final t in tags)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilterChip(label: Text('#$t'), selected: selected == t, onSelected: (_) => onToggle(t)),
-            ),
-        ],
       ),
     );
   }

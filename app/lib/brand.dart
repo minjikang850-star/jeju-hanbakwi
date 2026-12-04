@@ -185,6 +185,20 @@ class CourseText {
   static const notice = '학습용 임시 데이터로 만든 예시 일정입니다. 영업시간·물때는 방문 전에 꼭 확인하세요.';
 }
 
+/// 찜한 곳(♥) 문구 (웹의 brand.ts SAVED_TEXT 와 같음). 저장은 docs/api.md 의 /me/saved-places
+class SavedText {
+  static const save = '찜하기';
+  static const saved = '찜했어요';
+  static const loginToSave = '로그인하고 찜하기';
+  static const error = '찜을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  static const heading = '찜한 곳';
+  static const mapLegend = '♥ 찜한 곳은 지도에 하트로 보여요.';
+  static const empty = '아직 찜한 곳이 없어요. 장소 기본 정보의 ♥ 로 찜해 보세요.';
+  static const loginHint = '로그인하면 장소 기본 정보에서 찜한 곳(♥)이 이 지도에 보여요.';
+  static const loading = '찜한 곳을 불러오는 중이에요...';
+  static const loadError = '찜한 곳을 불러오지 못했어요.';
+}
+
 /// 나만의 바당길 만들기 화면 문구 (웹의 brand.ts MY_COURSE_TEXT 와 같음). 저장은 docs/api.md 의 /me/courses
 class MyCourseText {
   static const menu = '나만의 바당길 만들기';

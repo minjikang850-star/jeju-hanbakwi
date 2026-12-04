@@ -11,6 +11,7 @@ import '../widgets/course_map.dart';
 import '../widgets/course_timeline.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
+import '../widgets/tag_chips.dart';
 
 /// "바당올레 추천코스". 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다. (웹의 /coast/course)
 class CourseScreen extends StatefulWidget {
@@ -119,13 +120,10 @@ class _Choices extends StatelessWidget {
               isSelected: (who) => c.companion == who,
               onTap: c.toggleCompanion,
             ),
-            _ChoiceGroup(
-              label: CourseText.tagLabel,
-              options: c.tags,
-              display: (t) => '#$t',
-              isSelected: (t) => c.tag == t,
-              onTap: c.toggleTag,
-            ),
+            // 해시태그: 메인 화면과 같은 목록 · 같은 가로 줄(◀ ▶)
+            const Text(CourseText.tagLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            TagChips(tags: c.tags, selected: c.tag, onToggle: c.toggleTag),
           ],
         ),
       ),

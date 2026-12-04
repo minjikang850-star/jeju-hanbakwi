@@ -186,6 +186,28 @@ mixin FakeMyCourses on ApiClient {
     myCourseTokens.add(token);
     myCourses.removeWhere((c) => c.id == id);
   }
+
+  // 찜한 곳 (GET /me/saved-places, PUT · DELETE /me/saved-places/{id}). 최근 것이 먼저.
+  final List<int> savedPlaceIds = [];
+  bool failSavedPlaces = false;
+
+  @override
+  Future<List<int>> getSavedPlaces(String token) async {
+    if (failSavedPlaces) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return [...savedPlaceIds];
+  }
+
+  @override
+  Future<void> savePlace(String token, int placeId) async {
+    if (failSavedPlaces) throw const ApiException('찜을 저장하지 못했어요.', statusCode: 503);
+    if (!savedPlaceIds.contains(placeId)) savedPlaceIds.insert(0, placeId);
+  }
+
+  @override
+  Future<void> unsavePlace(String token, int placeId) async {
+    if (failSavedPlaces) throw const ApiException('찜을 풀지 못했어요.', statusCode: 503);
+    savedPlaceIds.remove(placeId);
+  }
 }
 
 /// 로그인한 척하는 가짜 AuthService (Supabase 를 부르지 않음). loggedIn: false 면 로그인 전.

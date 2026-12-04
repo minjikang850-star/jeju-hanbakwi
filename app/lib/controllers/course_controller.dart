@@ -68,8 +68,8 @@ class CourseController extends ChangeNotifier with SafeNotifier {
 
   CourseSummary get summary => summarizeCourse(course);
 
-  /// 테마 칩은 구경할 곳의 태그만 씁니다. (맛집 태그 "카페"·"시장"은 코스의 테마가 아니라서)
-  List<String> get tags => popularTags(places.where((p) => p.kind != '맛집').toList());
+  /// 해시태그는 메인 화면(CoastController.tags)과 같은 목록·순서. 맛집 태그를 고르면 식사 칸을 그 맛집으로 채웁니다.
+  List<String> get tags => popularTags(places);
 
   LoadStatus get roadStatus {
     if (_draft.stops.length < 2) return LoadStatus.idle;

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/controllers/course_controller.dart';
 import 'package:jeju_hanbakwi/controllers/load_status.dart';
+import 'package:jeju_hanbakwi/logic/coast_filter.dart';
+import 'package:jeju_hanbakwi/models/coast_place.dart';
 
 import '../support.dart';
 
@@ -78,11 +80,18 @@ void main() {
     expect(c.course.stops.map((s) => s.place.id).join(','), isNot(before));
   });
 
-  test('테마 칩에는 맛집에만 있는 태그(카페·시장)가 나오지 않는다', () async {
-    final c = make(FakeApi());
+  test('해시태그는 메인 화면과 같은 목록이고, 맛집 태그(#카페)를 고르면 식사 칸을 그 맛집으로', () async {
+    final api = FakeApi();
+    final c = make(api);
     await c.load();
-    expect(c.tags, isNot(contains('카페')));
-    expect(c.tags, contains('노을'));
+    expect(c.tags, popularTags(api.places), reason: '메인(CoastController.tags)과 같은 계산');
+    expect(c.tags, contains('카페'));
+    final area = coastAreas.firstWhere((a) => api.places.any((p) => p.area == a && p.kind == '맛집' && p.tags.contains('카페')));
+    c.setArea(area);
+    c.toggleTag('카페');
+    final meals = c.course.stops.where((s) => s.isMeal).toList();
+    expect(meals, isNotEmpty);
+    expect(meals.first.place.tags, contains('카페'));
   });
 
   test('서버가 꺼져 있으면 error', () async {

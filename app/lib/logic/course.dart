@@ -199,7 +199,9 @@ Course buildCourse(List<CoastPlace> places, CourseOptions opts) {
       }
       continue;
     }
-    final meals = inArea.where((p) => p.kind == '맛집' && !used.contains(p.id)).toList();
+    // 고른 해시태그가 맛집 태그(#카페 · #회 …)면 그 맛집 중에서 고릅니다. 맞는 곳이 없으면 모든 맛집에서.
+    final allMeals = inArea.where((p) => p.kind == '맛집' && !used.contains(p.id)).toList();
+    final meals = opts.tag == null ? allMeals : _narrow(allMeals, [opts.tag!]);
     final meal = pickMeal(meals, chosen.isEmpty ? null : chosen.last.place, opts.companion);
     if (meal != null) {
       used.add(meal.id);

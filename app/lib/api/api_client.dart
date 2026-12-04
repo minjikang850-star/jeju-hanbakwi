@@ -100,6 +100,25 @@ class ApiClient {
     await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
   }
 
+  // ---- 찜한 곳 (로그인 필요, docs/api.md 의 /me/saved-places) ----
+
+  /// 내가 찜한 장소 번호. 최근에 찜한 것이 먼저
+  Future<List<int>> getSavedPlaces(String token) async {
+    final json = await _get('/me/saved-places', headers: _auth(token, null)) as Map<String, dynamic>;
+    return [for (final item in json['items'] as List) ((item as Map)['place_id'] as num).toInt()];
+  }
+
+  /// 찜하기 (이미 찜했으면 그대로). 너무 많으면 code "too_many" 인 ApiException
+  Future<void> savePlace(String token, int placeId) async {
+    final uri = Uri.parse('$baseUrl/me/saved-places/$placeId');
+    await _send(() => _client.put(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
+  }
+
+  Future<void> unsavePlace(String token, int placeId) async {
+    final uri = Uri.parse('$baseUrl/me/saved-places/$placeId');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
+  }
+
   Map<String, String> _auth(String token, String? aiKey) => {
         'Authorization': 'Bearer $token',
         if (aiKey != null) 'X-Gemini-Key': aiKey,

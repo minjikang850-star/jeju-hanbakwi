@@ -6,6 +6,7 @@ import '../brand.dart';
 import '../config.dart';
 import '../controllers/load_status.dart';
 import '../controllers/my_course_controller.dart';
+import '../controllers/saved_places_controller.dart';
 import '../logic/course.dart';
 import '../logic/my_course.dart';
 import '../models/coast_place.dart';
@@ -31,14 +32,28 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
   final _title = TextEditingController();
   final _mapKey = GlobalKey();
 
+  late final ShellController _shell = AppScope.of(context).shell;
+  late final SavedPlacesController _saved = AppScope.of(context).saved;
+
   @override
   void initState() {
     super.initState();
     _c.load();
+    _shell.addListener(_takePending);
+    _takePending();
+  }
+
+  // 장소 상세의 "코스 짜기로 가기" 로 넘어온 장소를 코스에 넣고 지도에서 보여 줍니다.
+  void _takePending() {
+    final id = _shell.takePendingPlace();
+    if (id == null) return;
+    _c.add(id);
+    if (_c.active != id) _c.select(id);
   }
 
   @override
   void dispose() {
+    _shell.removeListener(_takePending);
     _c.dispose();
     _query.dispose();
     _title.dispose();
@@ -63,7 +78,7 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListenableBuilder(
-        listenable: _c,
+        listenable: Listenable.merge([_c, _saved]),
         builder: (context, _) {
           // 저장한 코스를 열거나 비우면 이름 칸도 맞춥니다. (입력 중에는 같은 값이라 그대로)
           if (_title.text != _c.title) _title.text = _c.title;
@@ -74,7 +89,7 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
           } else if (_c.status == LoadStatus.error) {
             body = ErrorView(message: CoastText.error, onRetry: _c.load);
           } else {
-            final picker = _Picker(c: _c, query: _query, mapKey: _mapKey, onChanged: () => setState(() {}));
+            final picker = _Picker(c: _c, saved: _saved, query: _query, mapKey: _mapKey, onChanged: () => setState(() {}));
             final mine = _Mine(c: _c, title: _title, onSelect: _selectFromList, onShare: _share);
             body = wide
                 ? Row(
@@ -109,8 +124,9 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
 
 /// 고르는 곳: 지도 → 지도에서 누른 장소 카드 → 장소 찾기
 class _Picker extends StatelessWidget {
-  const _Picker({required this.c, required this.query, required this.mapKey, required this.onChanged});
+  const _Picker({required this.c, required this.saved, required this.query, required this.mapKey, required this.onChanged});
   final MyCourseController c;
+  final SavedPlacesController saved;
   final TextEditingController query;
   final GlobalKey mapKey;
   final VoidCallback onChanged;
@@ -136,12 +152,15 @@ class _Picker extends StatelessWidget {
               active: c.active,
               fitKey: c.fitKey,
               onTap: c.select,
+              savedIds: saved.ids,
             ),
           ),
         ),
         const SizedBox(height: 6),
         const Text(MyCourseText.mapHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
         if (tapped != null) ...[const SizedBox(height: 8), _TappedCard(c: c, place: tapped)],
+        const SizedBox(height: 12),
+        _SavedPlaces(c: c, saved: saved),
         const SizedBox(height: 16),
         const Text(MyCourseText.searchLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
@@ -170,6 +189,60 @@ class _Picker extends StatelessWidget {
             padding: EdgeInsets.only(top: 8),
             child: Text(MyCourseText.full, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
           ),
+      ],
+    );
+  }
+}
+
+/// 찜한 곳(♥): 지도에 하트로 보이고, 여기서 바로 코스에 넣을 수 있습니다. (웹의 SavedPlaces)
+class _SavedPlaces extends StatelessWidget {
+  const _SavedPlaces({required this.c, required this.saved});
+  final MyCourseController c;
+  final SavedPlacesController saved;
+
+  @override
+  Widget build(BuildContext context) {
+    const small = TextStyle(fontSize: 12, color: AppColors.muted);
+    if (!saved.loggedIn) return const Text(SavedText.loginHint, style: small);
+    final byId = {for (final p in c.places) p.id: p};
+    final list = [for (final id in saved.ids) if (byId[id] != null) byId[id]!];
+    final Widget body = switch (saved.status) {
+      LoadStatus.loading || LoadStatus.idle => const Text(SavedText.loading, style: small),
+      LoadStatus.error => const Text(SavedText.loadError, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+      LoadStatus.ready when list.isEmpty => const Text(SavedText.empty, style: small),
+      LoadStatus.ready => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final p in list)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: c.ids.contains(p.id)
+                      ? InputChip(
+                          avatar: const Icon(Icons.check, size: 16),
+                          label: Text(p.title),
+                          selected: true,
+                          onPressed: () => c.select(p.id),
+                          tooltip: '${p.title} ${MyCourseText.added}',
+                        )
+                      : InputChip(
+                          avatar: const Icon(Icons.add, size: 16),
+                          label: Text(p.title),
+                          onPressed: c.full ? null : () => c.add(p.id),
+                          tooltip: '${p.title} ${MyCourseText.add}',
+                        ),
+                ),
+            ],
+          ),
+        ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('♥ ${SavedText.heading}${list.isEmpty ? '' : '  ${list.length}곳'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        body,
+        if (list.isNotEmpty) ...[const SizedBox(height: 4), const Text(SavedText.mapLegend, style: small)],
       ],
     );
   }

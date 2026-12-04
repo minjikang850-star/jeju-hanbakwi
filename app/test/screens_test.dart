@@ -160,10 +160,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(CourseText.title), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('동부 하루 코스'), 200);
+    // 해시태그 줄(가로)에도 Scrollable 이 있어서 화면 전체를 굴리는 것을 짚어 줍니다.
+    final page = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('동부 하루 코스'), 200, scrollable: page);
     expect(find.text(CourseText.roadReady), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, '서부'), -200);
+    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, '서부'), -200, scrollable: page);
     await tester.tap(find.widgetWithText(ChoiceChip, '서부'));
     await tester.pumpAndSettle();
     expect(find.text('서부 하루 코스'), findsOneWidget);
@@ -209,6 +211,29 @@ void main() {
     expect(api.myCourses.single.placeIds, [seongsan, hamdeok]);
     expect(api.myCourses.single.title, MyCourseText.defaultTitle);
     expect(find.text(MyCourseText.saved), findsOneWidget);
+  });
+
+  testWidgets('장소 상세: 하트로 찜 → 코스 짜기로 가기 → 나만의 바당길에 그 곳, 찜한 곳 줄', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos());
+    await pumpApp(tester, api);
+    final hamdeok = placeByTitle(api.places, '함덕해수욕장');
+    await tester.scrollUntilVisible(find.text('함덕해수욕장').first, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('함덕해수욕장').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(SavedText.save));
+    await tester.pumpAndSettle();
+    expect(api.savedPlaceIds, [hamdeok.id]);
+    expect(find.text(SavedText.saved), findsOneWidget);
+
+    final course = find.text(PlaceText.course);
+    await tester.scrollUntilVisible(course, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(course);
+    await tester.pumpAndSettle();
+    expect(find.text(MyCourseText.title), findsOneWidget);
+    expect(find.text('1 / 10곳'), findsOneWidget);
+    expect(find.text('♥ ${SavedText.heading}  1곳'), findsOneWidget);
+    expect(find.byTooltip('함덕해수욕장 ${MyCourseText.added}'), findsOneWidget, reason: '찜한 곳 줄에서 코스에 있음으로 보임');
   });
 
   testWidgets('넓은 화면(태블릿·웹)은 왼쪽 메뉴로 그린다', (tester) async {

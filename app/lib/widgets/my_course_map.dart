@@ -20,6 +20,7 @@ class MyCourseMap extends StatefulWidget {
     required this.active,
     required this.fitKey,
     required this.onTap,
+    this.savedIds = const [],
   });
 
   final List<CoastPlace> places;
@@ -28,6 +29,7 @@ class MyCourseMap extends StatefulWidget {
   final int? active; // 고른 장소 번호(id)
   final int fitKey; // 코스를 열 때마다 늘어남 → 그 코스에 맞춰 보여 줌
   final ValueChanged<int> onTap;
+  final List<int> savedIds; // 찜한 곳(♥) — 아직 코스에 없으면 점 대신 하트로
 
   @override
   State<MyCourseMap> createState() => _MyCourseMapState();
@@ -70,6 +72,7 @@ class _MyCourseMapState extends State<MyCourseMap> {
   @override
   Widget build(BuildContext context) {
     final order = {for (var i = 0; i < widget.stops.length; i++) widget.stops[i].place.id: i + 1};
+    final saved = widget.savedIds.toSet();
     final line = widget.roadPath ?? [for (final s in widget.stops) LatLng(s.place.lat, s.place.lng)];
     return FlutterMap(
       mapController: _map,
@@ -94,7 +97,7 @@ class _MyCourseMapState extends State<MyCourseMap> {
         MarkerLayer(
           markers: [
             for (final p in widget.places)
-              if (!order.containsKey(p.id))
+              if (!order.containsKey(p.id) && !saved.contains(p.id))
                 Marker(
                   point: LatLng(p.lat, p.lng),
                   width: 28,
@@ -102,6 +105,22 @@ class _MyCourseMapState extends State<MyCourseMap> {
                   child: GestureDetector(
                     onTap: () => widget.onTap(p.id),
                     child: Tooltip(message: p.title, child: Center(child: _Dot(meal: p.kind == '맛집', active: widget.active == p.id))),
+                  ),
+                ),
+          ],
+        ),
+        // 찜한 곳(♥): 점보다 크고 위에
+        MarkerLayer(
+          markers: [
+            for (final p in widget.places)
+              if (!order.containsKey(p.id) && saved.contains(p.id))
+                Marker(
+                  point: LatLng(p.lat, p.lng),
+                  width: 30,
+                  height: 30,
+                  child: GestureDetector(
+                    onTap: () => widget.onTap(p.id),
+                    child: Tooltip(message: '♥ ${p.title}', child: Center(child: _Heart(active: widget.active == p.id))),
                   ),
                 ),
           ],
@@ -155,6 +174,28 @@ class _Dot extends StatelessWidget {
         border: Border.all(color: meal ? AppColors.secondary : AppColors.primary, width: 3),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 1))],
       ),
+    );
+  }
+}
+
+/// 찜한 곳의 하트 표시. 고른 하트는 조금 크게.
+class _Heart extends StatelessWidget {
+  const _Heart({required this.active});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = active ? 30.0 : 26.0;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        border: active ? Border.all(color: AppColors.ink, width: 2) : null,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 5, offset: const Offset(0, 1))],
+      ),
+      child: Icon(Icons.favorite, size: size * 0.6, color: AppColors.secondary),
     );
   }
 }
