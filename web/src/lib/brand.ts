@@ -74,7 +74,7 @@ export const COAST_TEXT = {
   titleMeaning: "제주어로 “오늘은 어느 바다로 갈까요?”",
   subtitle: "제주의 바다를 발견하고, 나만의 바당길을 만들어 보세요",
   searchLabel: "해안·포구 검색",
-  searchPlaceholder: "어디로 떠나고 싶으세요? 🔍",
+  searchPlaceholder: "어디로 떠나고 싶으세요?",
   searchButton: "검색하기",
   themesHeading: "테마로 떠나는 바다",
   // 테마 배너. tag 는 데이터에 있는 해시태그여야 합니다 (coast.test.ts 가 검사).
