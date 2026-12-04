@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/logic/coast_filter.dart' show tagsOf;
 import 'package:jeju_hanbakwi/logic/story.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/widgets/map_parts.dart';
@@ -41,10 +42,10 @@ void main() {
     });
 
     test('메인 테마 8개(웹과 같은 순서): 참고자료 7개 분류 + 일출·일몰, 테마마다 장소가 있다', () {
-      expect(CoastText.themes.map((t) => t.tag), ['배·물 체험', '물가 체험', '해녀', '지질·풍경', '일출·일몰', '이야기', '생태', '먹거리·포구']);
+      expect(CoastText.themes.map((t) => t.tag), ['배·물 체험', '물가 체험', '해녀', '지질·풍경', '일출·일몰', '이야기', '생태', '포구·맛집']);
       final places = samplePlaces();
       for (final t in CoastText.themes) {
-        expect(places.where((p) => p.tags.contains(t.tag)), isNotEmpty, reason: t.tag);
+        expect(places.where((p) => tagsOf(t.tag).any(p.tags.contains)), isNotEmpty, reason: t.tag);
       }
     });
 

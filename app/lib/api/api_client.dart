@@ -11,6 +11,7 @@ import '../models/chat.dart';
 import '../models/coast_place.dart';
 import '../models/coast_route.dart';
 import '../models/sun_times.dart';
+import '../models/travel_info.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
@@ -49,6 +50,9 @@ class ApiClient {
 
   /// 오늘(한국 날짜) 제주 일출·일몰 (GET /coast/sun). 서버에 인증키가 없으면 503 → ApiException
   Future<SunTimes> getSunTimes() async => SunTimes.fromJson(await _get('/coast/sun') as Map<String, dynamic>);
+
+  /// 장소 한 곳의 운영시간·쉬는 날·주차 … (GET /coast/{id}/info). 서버가 못 구하면(503) ApiException
+  Future<TravelInfo> getPlaceInfo(int id) async => TravelInfo.fromJson(await _get('/coast/$id/info') as Map<String, dynamic>);
 
   /// 들르는 순서대로 장소 번호 2~10개의 실제 도로 거리·시간 (GET /coast/route).
   /// 서버가 못 구하면(503) ApiException 을 던지고, 화면은 직선 어림값을 씁니다.

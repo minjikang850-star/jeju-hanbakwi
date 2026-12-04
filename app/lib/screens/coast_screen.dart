@@ -188,7 +188,7 @@ class _ThemeBanners extends StatelessWidget {
     (AppColors.jejustone, 0.45, 0.35, AppColors.secondary), // 일출·일몰
     (AppColors.secondary, 0.3, 0.25, AppColors.secondary), // 이야기
     (AppColors.seaglass, 0.4, 0.4, AppColors.ink), // 생태
-    (AppColors.jejustone, 0.25, 0.25, AppColors.secondary), // 먹거리·포구
+    (AppColors.jejustone, 0.25, 0.25, AppColors.secondary), // 포구·맛집
   ];
 
   // 8개를 넓은 화면은 4개씩 2줄, 휴대폰은 2개씩 4줄 (웹과 같음)
@@ -249,7 +249,7 @@ class _ThemeBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('#${theme.tag}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
+                Text(tagLabel(theme.tag), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
                 const SizedBox(height: 2),
                 Text(theme.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
@@ -315,7 +315,7 @@ class _FilterSummary extends StatelessWidget {
     final parts = [
       if (c.query.isNotEmpty) '"${c.query}"',
       c.area ?? '전체 권역',
-      if (c.tag != null) '#${c.tag}',
+      if (c.tag != null) tagLabel(c.tag!),
     ];
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,

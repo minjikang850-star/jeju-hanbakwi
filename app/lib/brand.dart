@@ -95,7 +95,7 @@ class CoastText {
     (tag: '일출·일몰', title: '일출·일몰 예쁜 바다', body: '해 뜨는 동쪽, 노을 지는 서쪽'),
     (tag: '이야기', title: '바다에 깃든 이야기', body: '신화·테우·도대불·원담'),
     (tag: '생태', title: '바다 생명 만나기', body: '철새·문주란·돌고래·산호'),
-    (tag: '먹거리·포구', title: '포구와 바다 밥상', body: '한식·회·중식·일식·카페'),
+    (tag: '포구·맛집', title: '포구와 바다 밥상', body: '한식·회·중식·일식·카페'),
   ];
   static const themeCta = '보러 가기';
   static const areasHeading = '권역별로 둘러보기';
@@ -133,6 +133,26 @@ class PlaceText {
   static const sunLoading = '공식 일출·일몰 시각을 불러오는 중이에요...';
   static const sunError = '공식 일출·일몰 시각을 지금 불러오지 못했어요. 한국천문연구원 사이트에서 확인하세요.';
   static const sunLink = '한국천문연구원에서 장소별 시각 확인';
+  // 여행 정보 (서버 GET /coast/{id}/info). 순서는 models/travel_info.dart 의 travelFieldKeys (웹 brand.ts 의 infoLabels 와 같음)
+  static const infoLabels = {
+    'hours': '운영시간',
+    'closed': '쉬는 날',
+    'fee': '입장료',
+    'parking': '주차',
+    'restroom': '화장실',
+    'pet': '반려동물',
+    'stroller': '유모차',
+    'wheelchair': '휠체어',
+    'access': '길·출입구',
+    'family': '아이 편의',
+    'transit': '대중교통',
+    'contact': '문의',
+  };
+  static const infoShops = '여러 가게가 모인 곳이라 운영시간·주차·반려동물 동반 등은 가게마다 달라요.';
+  static const infoNone = '한국관광공사 공식 관광정보에 등록되지 않은 곳이라 주차·운영시간 등은 아직 없어요.';
+  static const infoLoading = '공식 여행 정보를 불러오는 중이에요...';
+  static const infoError = '공식 여행 정보를 지금 불러오지 못했어요.';
+  static const infoSource = '출처: '; // 뒤에 서버가 준 source (한국관광공사 TourAPI 또는 카카오맵) 를 붙입니다
 }
 
 /// 코스 짜기 화면 문구

@@ -98,10 +98,31 @@ void main() {
 
     expect(find.byType(PlaceDetailScreen), findsOneWidget);
     expect(find.text(PlaceText.basicHeading), findsOneWidget);
+    // 기본 정보: 위도·경도 줄은 없고, 서버가 준 운영시간·쉬는 날과 출처가 보인다
+    expect(find.text('위치'), findsNothing);
+    expect(find.text('07:00~19:00'), findsOneWidget);
+    expect(find.text('매월 첫째 주 월요일'), findsOneWidget);
+    expect(find.text('입장료'), findsNothing); // 없는 칸은 줄째 뺀다
+    expect(find.textContaining('출처: 한국관광공사 관광정보(TourAPI)'), findsOneWidget);
     expect(find.text(GuideText.cautions['보호구역']!), findsOneWidget);
     expect(find.text('일출 명소'), findsWidgets);
     await tester.scrollUntilVisible(find.text('우도 잠수함'), 200);
     expect(find.text('우도 잠수함'), findsOneWidget);
+  });
+
+  testWidgets('상세: 여행 정보를 못 받아도 기본 정보는 보이고 안내 문구가 나온다', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos())..failInfo = true;
+    await pumpApp(tester, api);
+    await tester.enterText(find.byType(TextField), '성산일출봉');
+    await tester.tap(find.text(CoastText.searchButton));
+    await tester.pumpAndSettle();
+    final card = find.widgetWithText(CoastCard, '성산일출봉');
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(find.text('주소'), findsOneWidget);
+    expect(find.text(PlaceText.infoError), findsOneWidget);
+    expect(api.infoCalls, isNotEmpty);
   });
 
   testWidgets('코스 탭: 기본 코스와 도로 기준 안내, 권역을 바꾸면 그 권역 코스', (tester) async {

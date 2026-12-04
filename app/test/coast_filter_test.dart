@@ -83,8 +83,24 @@ void main() {
   test('테마 배너의 해시태그가 데이터에 있다 (brand.dart)', () {
     final tags = popularTags(samplePlaces());
     for (final t in CoastText.themes) {
-      expect(tags, contains(t.tag));
+      for (final x in tagsOf(t.tag)) {
+        expect(tags, contains(x));
+      }
     }
+  });
+
+  test('포구·맛집 배너는 #포구 #맛집 #카페 로 나눠 보이고, 셋 중 하나만 있어도 걸린다', () {
+    expect(tagLabel('포구·맛집'), '#포구 #맛집 #카페');
+    expect(tagLabel('노을'), '#노을');
+    final hits = filterCoast(samplePlaces(), tag: '포구·맛집');
+    expect(hits.any((p) => p.kind == '포구'), isTrue);
+    expect(hits.any((p) => p.tags.contains('카페')), isTrue);
+  });
+
+  test('맛집 76곳은 모두 사진과 출처가 있다', () {
+    final food = samplePlaces().where((p) => p.kind == '맛집');
+    expect(food, hasLength(76));
+    expect([for (final p in food) if (p.image == null || p.image!.author.isEmpty) p.title], isEmpty);
   });
 
   group('sectionOf · groupBySection · countByArea · popularTags', () {
@@ -92,13 +108,13 @@ void main() {
       expect(sectionOf(kind: '해변', tags: ['해수욕', '물가 체험']), '물놀이');
       expect(sectionOf(kind: '포구', tags: ['스노클링', '물가 체험']), '물놀이');
       expect(sectionOf(kind: '포구', tags: ['배 타기', '배·물 체험']), '배 타기');
-      expect(sectionOf(kind: '포구', tags: ['배 타기', '배·물 체험', '먹거리·포구']), '포구·이야기'); // 배가 뜨는 항구
+      expect(sectionOf(kind: '포구', tags: ['배 타기', '배·물 체험', '포구']), '포구·이야기'); // 배가 뜨는 항구
       expect(sectionOf(kind: '해안 명소', tags: ['산책', '지질·풍경']), '해안 절경');
       expect(sectionOf(kind: '해안 명소', tags: ['해녀']), '포구·이야기');
       expect(sectionOf(kind: '맛집', tags: ['물가 체험']), '맛집');
       // 카드 이름표: 맛집 섹션은 식당이면 맛집, #카페면 카페. 다른 섹션은 섹션 이름 그대로
-      expect(badgeOf(kind: '맛집', tags: ['회', '먹거리·포구']), '맛집');
-      expect(badgeOf(kind: '맛집', tags: ['카페', '먹거리·포구']), '카페');
+      expect(badgeOf(kind: '맛집', tags: ['회', '맛집']), '맛집');
+      expect(badgeOf(kind: '맛집', tags: ['카페']), '카페');
       expect(badgeOf(kind: '해변', tags: ['물가 체험', '카페']), '물놀이');
     });
     test('실제 135곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 76', () {

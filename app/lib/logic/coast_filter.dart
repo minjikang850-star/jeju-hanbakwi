@@ -2,11 +2,18 @@
 import '../models/coast_place.dart';
 
 /// 권역·해시태그·검색어 조건을 모두 만족하는 곳만 남깁니다. null(검색어는 빈 글자)이면 "전체" 입니다.
+/// 테마 배너 하나가 해시태그 여러 개를 묶을 때 (포구와 바다 밥상 = #포구 #맛집 #카페). 데이터에는 낱개 태그만 붙입니다.
+const tagGroups = {'포구·맛집': ['포구', '맛집', '카페']};
+List<String> tagsOf(String tag) => tagGroups[tag] ?? [tag];
+
+/// 화면에 보일 해시태그 글자 (#포구 #맛집 #카페)
+String tagLabel(String tag) => tagsOf(tag).map((t) => '#$t').join(' ');
+
 List<CoastPlace> filterCoast(List<CoastPlace> places, {String? area, String? tag, String query = ''}) {
   // 띄어쓰기는 matchesQuery 가 낱말을 나누는 데 쓰므로 여기서 지우지 않습니다.
   final q = query.trim();
   return places
-      .where((p) => (area == null || p.area == area) && (tag == null || p.tags.contains(tag)) && (q.isEmpty || matchesQuery(p, q)))
+      .where((p) => (area == null || p.area == area) && (tag == null || tagsOf(tag).any(p.tags.contains)) && (q.isEmpty || matchesQuery(p, q)))
       .toList();
 }
 
@@ -42,7 +49,7 @@ const coastSections = ['물놀이', '배 타기', '해안 절경', '포구·이�
 String sectionOf({required String kind, required List<String> tags}) {
   if (kind == '맛집') return '맛집';
   if (tags.contains('물가 체험')) return '물놀이';
-  if (kind == '포구' && tags.contains('배·물 체험') && !tags.contains('먹거리·포구')) return '배 타기';
+  if (kind == '포구' && tags.contains('배·물 체험') && !tags.contains('포구')) return '배 타기';
   if (kind == '해안 명소' && tags.contains('지질·풍경')) return '해안 절경';
   return '포구·이야기';
 }

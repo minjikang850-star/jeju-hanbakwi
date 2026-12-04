@@ -7,6 +7,7 @@ import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
+import 'package:jeju_hanbakwi/models/travel_info.dart';
 
 /// 웹의 web/src/lib/coast-sample.json 을 그대로 복사한 시험용 데이터 (DB 시드 supabase/seed_coast.sql 의 원본).
 /// 그 파일은 사진을 image: {src, author, license, page} 로 들고 있어서,
@@ -41,6 +42,21 @@ const sunJson = {
   'source': '한국천문연구원',
   'source_url': 'https://astro.kasi.re.kr/life/pageView/9',
 };
+
+/// GET /coast/{id}/info 의 답 (docs/api.md). 운영시간·쉬는 날·주차만 있고 나머지는 null
+Map<String, dynamic> infoJson(int id) => {
+      'place_id': id,
+      'status': 'official',
+      'official_title': '성산일출봉',
+      'fields': {
+        for (final k in travelFieldKeys) k: null,
+        'hours': '07:00~19:00',
+        'closed': '매월 첫째 주 월요일',
+        'parking': '가능',
+      },
+      'source': '한국관광공사 관광정보(TourAPI)',
+      'updated': '2026-11-24',
+    };
 
 /// 서버 없이 컨트롤러·화면을 시험하는 가짜 ApiClient. 무엇이 불렸는지 기록하고, 실패를 흉내 낼 수 있습니다.
 class FakeApi extends ApiClient {
@@ -85,6 +101,16 @@ class FakeApi extends ApiClient {
     sunCalls++;
     if (failSun) throw const ApiException('일출·일몰 시각을 지금 가져올 수 없습니다.', statusCode: 503);
     return SunTimes.fromJson(sunJson);
+  }
+
+  bool failInfo = false;
+  final List<int> infoCalls = [];
+
+  @override
+  Future<TravelInfo> getPlaceInfo(int id) async {
+    infoCalls.add(id);
+    if (failInfo) throw const ApiException('여행 정보를 지금 가져올 수 없습니다.', statusCode: 503);
+    return TravelInfo.fromJson(infoJson(id));
   }
 
   /// 구간마다 10km · 12분인 도로를 돌려줍니다.

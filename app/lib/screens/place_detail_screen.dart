@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../controllers/load_status.dart';
+import '../controllers/place_info_controller.dart';
 import '../controllers/sun_controller.dart';
 import '../logic/place.dart';
 import '../models/coast_place.dart';
+import '../models/travel_info.dart';
 import '../theme.dart';
 import '../widgets/coast_card.dart';
 import '../widgets/story_widgets.dart';
@@ -37,17 +40,20 @@ class PlaceDetailScreen extends StatefulWidget {
 class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   late final List<String> _spots = sunSpots(widget.place);
   late final SunController _sun = SunController(api: AppScope.of(context).api);
+  late final PlaceInfoController _info = PlaceInfoController(api: AppScope.of(context).api);
 
   @override
   void initState() {
     super.initState();
     // 일출·일몰 명소일 때만 공식 시각을 부릅니다.
     if (_spots.isNotEmpty) _sun.load();
+    _info.load(widget.place.id);
   }
 
   @override
   void dispose() {
     _sun.dispose();
+    _info.dispose();
     super.dispose();
   }
 
@@ -73,7 +79,10 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               _Header(place: p, spots: _spots),
               const SizedBox(height: 28),
               const SectionTitle(PlaceText.basicHeading),
-              _BasicInfo(place: p),
+              ListenableBuilder(
+                listenable: _info,
+                builder: (context, _) => _BasicInfo(place: p, info: _info.info, status: _info.status),
+              ),
               const SizedBox(height: 28),
               const SectionTitle(PlaceText.travelHeading),
               ListenableBuilder(
@@ -226,20 +235,48 @@ class _CreditLink extends StatelessWidget {
   }
 }
 
-/// 기본 정보 표 (종류 · 권역 · 주소 · 위치 · 해시태그)
+/// 기본 정보 표 (종류 · 권역 · 주소 · 해시태그) + 서버가 준 운영시간 · 쉬는 날 · 주차 …
+/// 정보가 없는 칸은 줄째 빼고, 지어내지 않습니다. (웹의 components/PlaceTravelInfo.tsx)
 class _BasicInfo extends StatelessWidget {
-  const _BasicInfo({required this.place});
+  const _BasicInfo({required this.place, required this.info, required this.status});
   final CoastPlace place;
+  final TravelInfo? info;
+  final LoadStatus status;
 
   @override
   Widget build(BuildContext context) {
+    final ready = status == LoadStatus.ready ? info : null;
     final rows = <(String, Widget)>[
       ('종류', Text(place.kind)),
       ('권역', Text(place.area)),
       ('주소', Text(place.address)),
-      ('위치', Text('북위 ${place.lat.toStringAsFixed(4)} · 동경 ${place.lng.toStringAsFixed(4)}')),
       ('해시태그', TagWrap(tags: place.tags)),
+      if (ready != null && ready.hasFields)
+        for (final key in travelFieldKeys)
+          if (ready.fields[key] case final value? when value.isNotEmpty) (PlaceText.infoLabels[key]!, Text(value)),
     ];
+    final note = switch (status) {
+      LoadStatus.loading => PlaceText.infoLoading,
+      LoadStatus.error => PlaceText.infoError,
+      _ when ready == null => null,
+      _ when ready.status == 'shops' => PlaceText.infoShops,
+      _ when ready.status == 'none' => PlaceText.infoNone,
+      _ => '${PlaceText.infoSource}${ready.source}${ready.updated != null ? ' · ${ready.updated} 수정' : ''}',
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _table(rows),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(note, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          ),
+      ],
+    );
+  }
+
+  Widget _table(List<(String, Widget)> rows) {
     return Card(
       child: Column(
         children: [

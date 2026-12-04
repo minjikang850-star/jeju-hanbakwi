@@ -37,7 +37,10 @@ void main() {
       final hyeopjae = placeByTitle(places, '협재해수욕장');
       expect(hyeopjae.image?.author, '한국관광공사');
       expect(hyeopjae.image?.license, '공공누리 제1유형');
-      expect(placeByTitle(places, '순옥이네명가').image, isNull); // 공공데이터 사진이 없는 맛집
+      // 공공데이터 사진이 없는 맛집은 저작권 없는(CC0) 음식 사진을 "예시 사진" 이라고 밝혀 씀
+      final soonok = placeByTitle(places, '순옥이네명가');
+      expect(soonok.image?.author, endsWith('(음식 예시 사진)'));
+      expect(soonok.image?.license, 'CC0');
     });
 
     test('좌표가 없는 곳은 뺀다 (지도·거리 계산을 못 해서)', () async {
@@ -54,6 +57,20 @@ void main() {
       final places = await api.getCoastPlaces();
       expect(places.map((p) => p.title), ['좌표 있음']);
     });
+  });
+
+  test('여행 정보: GET /coast/{id}/info 를 부르고 없는 칸은 null', () async {
+    late Uri asked;
+    final api = ApiClient(baseUrl: 'http://fake', client: MockClient((req) async {
+      asked = req.url;
+      return jsonResponse(infoJson(7));
+    }));
+    final info = await api.getPlaceInfo(7);
+    expect(asked.path, '/coast/7/info');
+    expect(info.hasFields, isTrue);
+    expect(info.fields['hours'], '07:00~19:00');
+    expect(info.fields['fee'], isNull);
+    expect(info.updated, '2026-11-24');
   });
 
   test('GET /coast/sun: 일출·일몰 시각을 읽는다', () async {
