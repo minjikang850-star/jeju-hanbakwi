@@ -22,7 +22,8 @@ export type SunTimes = {
   source_url: string;
 };
 
-/** 서버 GET /coast/{id}/info 의 응답 (docs/api.md). 값은 한국관광공사 공식 글 그대로, 없으면 null */
+/** 서버 GET /coast/{id}/info 의 응답 (docs/api.md). 값은 한국관광공사 공식 글 그대로, 없으면 null
+ *  기본 정보 표에 보여 줄 칸만 적습니다. 서버가 주는 access(길·출입구) · transit(대중교통)은 글이 길어 표에서 뺐습니다. */
 export const TRAVEL_FIELD_KEYS = [
   "hours",
   "closed",
@@ -32,9 +33,7 @@ export const TRAVEL_FIELD_KEYS = [
   "pet",
   "stroller",
   "wheelchair",
-  "access",
   "family",
-  "transit",
   "contact",
 ] as const;
 export type TravelFieldKey = (typeof TRAVEL_FIELD_KEYS)[number];

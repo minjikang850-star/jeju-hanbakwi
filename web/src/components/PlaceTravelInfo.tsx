@@ -1,6 +1,6 @@
 // 장소 상세의 "기본 정보" 표. 종류·권역·주소는 우리 데이터, 그 아래 운영시간·주차·화장실·반려동물·유모차·휠체어 …는
 // 한국관광공사 공식 값(서버 GET /coast/{id}/info)을 그대로 보여 줍니다. 공식 자료에 없는 칸은 줄째 빼고, 지어내지 않습니다.
-import { Accessibility, Baby, Bus, CalendarX, Car, Clock, Dog, Footprints, Phone, Ticket, Toilet, Users, type LucideIcon } from "lucide-react";
+import { Accessibility, Baby, CalendarX, Car, Clock, Dog, Phone, Ticket, Toilet, Users, type LucideIcon } from "lucide-react";
 import type { CoastPlace } from "@/lib/coast";
 import { TRAVEL_FIELD_KEYS, type TravelFieldKey, type TravelInfo } from "@/lib/place";
 import { PLACE_TEXT } from "@/lib/brand";
@@ -14,9 +14,7 @@ const ICONS: Record<TravelFieldKey, LucideIcon> = {
   pet: Dog,
   stroller: Baby,
   wheelchair: Accessibility,
-  access: Footprints,
   family: Users,
-  transit: Bus,
   contact: Phone,
 };
 

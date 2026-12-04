@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" },
       // 한국관광공사 TourAPI(공공데이터) 사진, 공공누리 제1·3유형 (출처 표시)
       { protocol: "https", hostname: "tong.visitkorea.or.kr", pathname: "/cms/**" },
+      // 제주관광공사 비짓제주 관광정보 오픈 API(공공데이터포털, 이용허락범위 제한 없음)의 사진 — 출처 표시
+      { protocol: "https", hostname: "api.cdn.visitjeju.net", pathname: "/photomng/**" },
       // 메인 배너 · 공공데이터 사진이 없는 곳 (Unsplash 라이선스)
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
     ],

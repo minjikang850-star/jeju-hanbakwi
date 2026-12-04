@@ -149,14 +149,14 @@ describe("임시 데이터", () => {
     expect(ids).toEqual([...new Set(ids)].sort((a, b) => a - b));
   });
 
-  it("사진은 공공데이터(공공누리 제1·3유형, 출처 표시)와 저작권 걱정 없는 것(CC0·퍼블릭 도메인·Unsplash)만, next.config 가 허용한 주소에서 쓴다", () => {
+  it("사진은 공공데이터(공공누리 제1·3유형, 비짓제주 오픈 API, 출처 표시)와 저작권 걱정 없는 것(CC0·퍼블릭 도메인·Unsplash)만, next.config 가 허용한 주소에서 쓴다", () => {
     const images = loadCoastPlaces().flatMap((p) => (p.image ? [p.image] : []));
     expect(images.length).toBeGreaterThan(0);
     for (const img of images) {
-      expect(["CC0", "Public domain", "공공누리 제1유형", "공공누리 제3유형", "Unsplash"]).toContain(img.license);
-      expect(img.src).toMatch(/^https:\/\/(thumb\.wikimedia\.org\/wikipedia\/commons\/|tong\.visitkorea\.or\.kr\/cms\/|images\.unsplash\.com\/photo-)/);
+      expect(["CC0", "Public domain", "공공누리 제1유형", "공공누리 제3유형", "공공데이터 이용허락 제한 없음", "Unsplash"]).toContain(img.license);
+      expect(img.src).toMatch(/^https:\/\/(thumb\.wikimedia\.org\/wikipedia\/commons\/|tong\.visitkorea\.or\.kr\/cms\/|api\.cdn\.visitjeju\.net\/photomng\/|images\.unsplash\.com\/photo-)/);
       expect(img.author).not.toBe("");
-      expect(img.page).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|api\.visitkorea\.or\.kr\/|unsplash\.com\/photos\/)/);
+      expect(img.page).toMatch(/^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|api\.visitkorea\.or\.kr\/|www\.visitjeju\.net\/kr\/detail\/view\?contentsid=|unsplash\.com\/photos\/)/);
     }
   });
 
