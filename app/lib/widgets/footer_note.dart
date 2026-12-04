@@ -32,9 +32,10 @@ class FooterNote extends StatelessWidget {
 
 /// 섹션 제목 (굵은 큰 글자)
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.trailing});
+  const SectionTitle(this.text, {super.key, this.trailing, this.action});
   final String text;
   final String? trailing; // 오른쪽 작은 글자 (예: "5곳")
+  final Widget? action; // 그 옆 버튼 (예: 전체보기)
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +46,7 @@ class SectionTitle extends StatelessWidget {
         children: [
           Expanded(child: Text(text, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
           if (trailing != null) Text(trailing!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+          if (action != null) ...[const SizedBox(width: 4), action!],
         ],
       ),
     );

@@ -64,6 +64,32 @@ void main() {
     expect(find.byType(CoastCard), findsWidgets);
   });
 
+  testWidgets('메인 섹션: 같은 크기 카드가 가로 한 줄, 전체보기를 누르면 바둑판으로 모두 · 접기', (tester) async {
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()), size: const Size(1280, 900));
+    expect(find.text(CoastText.viewAll), findsNWidgets(CoastText.sections.length));
+    Iterable<Offset> foodCards() => tester
+        .widgetList<CoastCard>(find.byType(CoastCard))
+        .where((c) => c.place.kind == '맛집')
+        .map((c) => tester.getTopLeft(find.byWidget(c)));
+    // 가로 줄: 맛집 카드가 모두 같은 높이에 있고 폭은 256
+    expect(foodCards().map((o) => o.dy).toSet(), hasLength(1));
+    expect(tester.getSize(find.byType(CoastCard).first).width, 256);
+
+    final button = find.text(CoastText.viewAll).last; // 맨 아래 섹션 = 바닷가 맛집과 카페
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text(CoastText.viewLess), findsOneWidget);
+    expect(foodCards(), hasLength(76));
+    expect(foodCards().map((o) => o.dy).toSet().length, greaterThan(1)); // 여러 줄로 펼침
+
+    await tester.ensureVisible(find.text(CoastText.viewLess));
+    await tester.tap(find.text(CoastText.viewLess));
+    await tester.pumpAndSettle();
+    expect(find.text(CoastText.viewLess), findsNothing);
+    expect(foodCards().map((o) => o.dy).toSet(), hasLength(1));
+  });
+
   testWidgets('메인: 검색하면 맞는 곳만 남고, 없으면 "조건 풀기"', (tester) async {
     await pumpApp(tester, FakeApi(places: placesWithoutPhotos()));
     // (협재해수욕장은 "협재해수욕장 가까이에 있는 …" 맛집도 함께 나와서, 한 곳만 나오는 이름으로 봅니다)

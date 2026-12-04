@@ -109,6 +109,9 @@ class CoastText {
     '포구·이야기': '포구 마을과 바다 이야기',
     '맛집': '바닷가 맛집과 카페',
   };
+  // 섹션 오른쪽 "전체보기": 가로 줄 ↔ 모든 곳을 바둑판으로 (웹 brand.ts 와 같음)
+  static const viewAll = '전체보기';
+  static const viewLess = '접기';
   static const empty = '고른 조건에 맞는 곳이 없어요.';
   static const reset = '조건 풀기';
   static const showAll = '모두 보기';

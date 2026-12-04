@@ -334,34 +334,63 @@ class _FilterSummary extends StatelessWidget {
   }
 }
 
-/// 섹션 하나. 곳이 많은 포구·이야기 · 맛집은 바둑판(좁은 화면은 한 줄씩), 나머지는 가로로 넘기는 줄.
-class _PlaceSection extends StatelessWidget {
+/// 섹션 하나. 모든 섹션은 같은 크기(256) 카드를 가로로 넘기는 줄이고,
+/// 오른쪽 "전체보기" 를 누르면 그 섹션의 모든 곳을 같은 크기 카드의 바둑판으로 펼칩니다. (웹의 CoastMain PlaceSection)
+class _PlaceSection extends StatefulWidget {
   const _PlaceSection({super.key, required this.section, required this.places, required this.onOpen});
   final String section;
   final List<CoastPlace> places;
   final ValueChanged<CoastPlace> onOpen;
 
   @override
+  State<_PlaceSection> createState() => _PlaceSectionState();
+}
+
+class _PlaceSectionState extends State<_PlaceSection> {
+  static const _cardWidth = 256.0;
+  static const _gap = 16.0;
+  bool _all = false;
+
+  void _toggle() {
+    // 접을 때는 길게 펼친 목록 아래에 남지 않도록 섹션 머리로 올려 줍니다.
+    if (_all) Scrollable.ensureVisible(context, duration: const Duration(milliseconds: 300));
+    setState(() => _all = !_all);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final grid = section == '포구·이야기' || section == '맛집';
+    final places = widget.places;
     return Padding(
       padding: const EdgeInsets.only(bottom: 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionTitle(CoastText.sections[section] ?? section, trailing: '${places.length}곳'),
-          if (grid)
+          SectionTitle(
+            CoastText.sections[widget.section] ?? widget.section,
+            trailing: '${places.length}곳',
+            action: TextButton.icon(
+              onPressed: _toggle,
+              iconAlignment: IconAlignment.end,
+              icon: Icon(_all ? Icons.expand_less : Icons.chevron_right, size: 18),
+              label: Text(_all ? CoastText.viewLess : CoastText.viewAll),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(0, 32),
+                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          if (_all)
             LayoutBuilder(
               builder: (context, box) {
-                final columns = box.maxWidth >= 900 ? 3 : (box.maxWidth >= 560 ? 2 : 1);
-                const gap = 16.0;
-                final width = (box.maxWidth - gap * (columns - 1)) / columns;
+                // 가로 줄 카드와 비슷한 크기로: 한 줄에 들어가는 만큼 칸을 나눔 (좁은 화면은 한 칸)
+                final columns = ((box.maxWidth + _gap) / (_cardWidth + _gap)).floor().clamp(1, 4);
+                final width = (box.maxWidth - _gap * (columns - 1)) / columns;
                 return Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
+                  spacing: _gap,
+                  runSpacing: _gap,
                   children: [
-                    for (final p in places)
-                      SizedBox(width: width, child: CoastCard(place: p, wide: true, onTap: () => onOpen(p))),
+                    for (final p in places) SizedBox(width: width, child: CoastCard(place: p, onTap: () => widget.onOpen(p))),
                   ],
                 );
               },
@@ -374,8 +403,8 @@ class _PlaceSection extends StatelessWidget {
                 children: [
                   for (final p in places)
                     Padding(
-                      padding: const EdgeInsets.only(right: 16),
-                      child: SizedBox(width: 256, child: CoastCard(place: p, onTap: () => onOpen(p))),
+                      padding: const EdgeInsets.only(right: _gap),
+                      child: SizedBox(width: _cardWidth, child: CoastCard(place: p, onTap: () => widget.onOpen(p))),
                     ),
                 ],
               ),
