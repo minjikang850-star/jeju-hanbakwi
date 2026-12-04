@@ -94,6 +94,27 @@ void main() {
     expect(meals.first.place.tags, contains('카페'));
   });
 
+  test('이동수단을 바꾸면 같은 장소로 그 이동수단의 도로 시간을 다시 묻는다', () async {
+    final api = FakeApi();
+    final c = make(api);
+    await c.load();
+    await settle();
+    final before = c.course.stops.map((s) => s.place.id).toList();
+    c.select(1);
+    c.setMode('walk');
+    expect(c.mode, 'walk');
+    expect(c.active, 1, reason: '같은 장소라 고른 것은 그대로');
+    await settle();
+    expect(api.routeModes.last, 'walk');
+    expect(c.course.stops.map((s) => s.place.id).toList(), before);
+    // 가짜 도로의 도보 시간은 구간마다 150분
+    expect(c.summary.legs.every((l) => l.minutes == 150), isTrue);
+    c.setMode('walk');
+    await settle();
+    expect(api.routeModes, hasLength(2), reason: '같은 이동수단은 다시 묻지 않음');
+    c.dispose();
+  });
+
   test('서버가 꺼져 있으면 error', () async {
     final c = make(FakeApi(failPlaces: true));
     await c.load();

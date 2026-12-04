@@ -77,6 +77,7 @@ class FakeApi extends ApiClient with FakeMyCourses {
   int placeCalls = 0;
   int sunCalls = 0;
   final List<List<int>> routeCalls = [];
+  final List<String> routeModes = []; // 이동수단 (car · transit · walk)
   final List<({String message, List<ChatTurn> history, String token, String? aiKey})> chatCalls = [];
   final List<String?> keyChecks = [];
 
@@ -117,20 +118,23 @@ class FakeApi extends ApiClient with FakeMyCourses {
     return TravelInfo.fromJson(infoJson(id));
   }
 
-  /// 구간마다 10km · 12분인 도로를 돌려줍니다.
+  /// 구간마다 10km · 12분인 도로를 돌려줍니다. (도보는 150분, 대중교통은 40분 — 서버의 어림과 같은 셈)
   @override
-  Future<CoastRoute> getCoastRoute(List<int> ids) async {
+  Future<CoastRoute> getCoastRoute(List<int> ids, {String mode = 'car'}) async {
     routeCalls.add(ids);
+    routeModes.add(mode);
     if (failRoute) throw const ApiException('도로 경로를 지금 가져올 수 없습니다.', statusCode: 503);
     final byId = {for (final p in places) p.id: p};
     return CoastRoute.fromJson({
       'source': 'osrm',
       'legs': [
-        for (var i = 0; i + 1 < ids.length; i++) {'from_id': ids[i], 'to_id': ids[i + 1], 'km': 10.0, 'minutes': 12},
+        for (var i = 0; i + 1 < ids.length; i++)
+          {'from_id': ids[i], 'to_id': ids[i + 1], 'km': 10.0, 'minutes': const {'walk': 150, 'transit': 40}[mode] ?? 12},
       ],
       'path': [for (final id in ids) [byId[id]!.lat, byId[id]!.lng]],
       'total_km': 10.0 * (ids.length - 1),
-      'total_minutes': 12 * (ids.length - 1),
+      'total_minutes': (const {'walk': 150, 'transit': 40}[mode] ?? 12) * (ids.length - 1),
+      'mode': mode,
     });
   }
 

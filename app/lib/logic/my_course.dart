@@ -29,7 +29,7 @@ List<int> moveStop(List<int> ids, int index, int dir) {
 
 /// 고른 순서대로 일정을 만듭니다. 오전 9시 출발, 장소마다 [stayMinutes] 머묾.
 /// 이동은 직선 어림(moveMinutes)이고, 도로 구간(legs)이 순서와 맞으면 실제 도로 값으로 바꿉니다.
-Course buildMyCourse(List<CoastPlace> places, List<int> ids, [List<RoadLeg>? legs]) {
+Course buildMyCourse(List<CoastPlace> places, List<int> ids, [List<RoadLeg>? legs, String mode = 'car']) {
   final byId = {for (final p in places) p.id: p};
   final picked = [for (final id in ids) if (byId[id] != null) byId[id]!];
   var clock = startMinutes;
@@ -38,7 +38,7 @@ Course buildMyCourse(List<CoastPlace> places, List<int> ids, [List<RoadLeg>? leg
     final place = picked[i];
     final after = i + 1 < picked.length ? picked[i + 1] : null;
     final km = after == null ? 0.0 : distanceKm(place, after);
-    final NextMove? next = after == null ? null : (km: km, minutes: moveMinutes(km));
+    final NextMove? next = after == null ? null : (km: km, minutes: moveMinutes(km, mode));
     final stay = stayMinutes[place.kind] ?? 60;
     stops.add(CourseStop(time: formatTime(clock), label: place.kind, minutes: stay, place: place, next: next));
     clock += stay + (next?.minutes ?? 0);

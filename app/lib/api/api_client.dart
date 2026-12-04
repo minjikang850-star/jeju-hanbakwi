@@ -55,10 +55,10 @@ class ApiClient {
   /// 장소 한 곳의 운영시간·쉬는 날·주차 … (GET /coast/{id}/info). 서버가 못 구하면(503) ApiException
   Future<TravelInfo> getPlaceInfo(int id) async => TravelInfo.fromJson(await _get('/coast/$id/info') as Map<String, dynamic>);
 
-  /// 들르는 순서대로 장소 번호 2~10개의 실제 도로 거리·시간 (GET /coast/route).
+  /// 들르는 순서대로 장소 번호 2~10개의 실제 도로 거리·시간 (GET /coast/route). mode 는 car · transit · walk
   /// 서버가 못 구하면(503) ApiException 을 던지고, 화면은 직선 어림값을 씁니다.
-  Future<CoastRoute> getCoastRoute(List<int> ids) async =>
-      CoastRoute.fromJson(await _get('/coast/route', query: {'ids': ids.join(',')}) as Map<String, dynamic>);
+  Future<CoastRoute> getCoastRoute(List<int> ids, {String mode = 'car'}) async =>
+      CoastRoute.fromJson(await _get('/coast/route', query: {'ids': ids.join(','), 'mode': mode}) as Map<String, dynamic>);
 
   // ---- 바당 도우미 (로그인 필요, docs/api.md 의 POST /coast/chat) ----
   // token: 로그인 토큰(Authorization: Bearer). aiKey: 이 폰에 보관한 내 Gemini 키(X-Gemini-Key) — 서버는 이 요청에만 씁니다.

@@ -73,7 +73,17 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
   bool get full => ids.length >= myCourseMax;
 
   /// 보여 줄 코스: 도로 정보가 있으면 그 거리·시간으로, 없으면 직선 어림.
-  Course get course => buildMyCourse(places, ids, _route?.legs);
+  Course get course => buildMyCourse(places, ids, _route?.legs, mode);
+
+  /// 이동수단 (car · transit · walk)
+  String mode = 'car';
+
+  void setMode(String value) {
+    if (value == mode) return;
+    mode = value;
+    _askRoad();
+    notifyListeners();
+  }
   CourseSummary get summary => summarizeCourse(course);
 
   LoadStatus get roadStatus {
@@ -121,7 +131,7 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
   }
 
   void _askRoad() {
-    final key = ids.join(',');
+    final key = '${ids.join(',')}|$mode';
     if (key == _roadKey) return;
     _roadKey = key;
     _route = null;
@@ -129,9 +139,10 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
     _timer?.cancel();
     if (ids.length < 2) return;
     final asked = [...ids];
+    final askedMode = mode;
     _timer = Timer(roadWait, () async {
       try {
-        final route = await api.getCoastRoute(asked);
+        final route = await api.getCoastRoute(asked, mode: askedMode);
         if (isDisposed || key != _roadKey) return;
         _route = route;
       } on ApiException {

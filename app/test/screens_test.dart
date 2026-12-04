@@ -160,16 +160,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(CourseText.title), findsOneWidget);
-    // 해시태그 줄(가로)에도 Scrollable 이 있어서 화면 전체를 굴리는 것을 짚어 줍니다.
+    // 지도 등 다른 Scrollable 이 있어서 화면 전체를 굴리는 것을 짚어 줍니다.
     final page = find.byType(Scrollable).first;
+    // 해시태그는 넘기지 않고 한눈에 (줄바꿈 칩)
+    expect(find.widgetWithText(ChoiceChip, '#카페'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('동부 하루 코스'), 200, scrollable: page);
-    expect(find.text(CourseText.roadReady), findsOneWidget);
+    expect(find.textContaining(CourseText.roadReady), findsOneWidget);
+    expect(find.textContaining(TravelText.note['car']!), findsOneWidget);
+
+    // 이동수단: 도보를 고르면 그 시간으로 다시 묻고 구간 글이 "걸어서"
+    await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, TravelText.modes['walk']!), -200, scrollable: page);
+    await tester.tap(find.widgetWithText(ChoiceChip, TravelText.modes['walk']!));
+    await tester.pumpAndSettle();
+    expect(api.routeModes.last, 'walk');
+    await tester.scrollUntilVisible(find.textContaining('걸어서 약').first, 200, scrollable: page);
+    expect(find.textContaining('걸어서 약 150분'), findsWidgets);
+    expect(find.textContaining(TravelText.note['walk']!), findsOneWidget);
 
     await tester.scrollUntilVisible(find.widgetWithText(ChoiceChip, '서부'), -200, scrollable: page);
     await tester.tap(find.widgetWithText(ChoiceChip, '서부'));
     await tester.pumpAndSettle();
     expect(find.text('서부 하루 코스'), findsOneWidget);
-    expect(api.routeCalls, hasLength(2));
+    expect(api.routeCalls, hasLength(3));
   });
 
   testWidgets('나만의 바당길 탭: 찾아서 넣고, 순서 바꾸고, 합계 · 저장 · 저장한 목록', (tester) async {

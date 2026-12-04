@@ -29,6 +29,12 @@ void main() {
       expect(moveMinutes(18.5), 40);
       expect(moveMinutes(27.5), 60);
     });
+    test('이동수단: 도보는 시속 4km, 대중교통은 시속 20km + 기다리기 10분, 1km 이하는 걸어서 (웹과 같은 값)', () {
+      expect(moveMinutes(10, 'car'), 20);
+      expect(moveMinutes(10, 'walk'), 200);
+      expect(moveMinutes(10, 'transit'), 50);
+      expect(moveMinutes(0.5, 'transit'), 10);
+    });
     test('한 바퀴 순서: 제주시 → 동부 → 서귀포 → 서부', () {
       final order = [15, 7, 11, 2].map((id) => loopOrder(byId(id))).toList();
       expect([...order]..sort(), order);

@@ -44,6 +44,21 @@ void main() {
     c.dispose();
   });
 
+  test('이동수단(대중교통)을 고르면 그 이동수단으로 다시 묻는다', () async {
+    final api = FakeApi();
+    final c = make(api, FakeAuth(loggedIn: false));
+    await c.load();
+    c.add(c.places[0].id);
+    c.add(c.places[6].id);
+    await settle();
+    expect(api.routeModes.last, 'car');
+    c.setMode('transit');
+    await settle();
+    expect(api.routeModes.last, 'transit');
+    expect(c.summary.legs.single.minutes, 40);
+    c.dispose();
+  });
+
   test('도로 정보를 못 받으면 error 이고 직선 어림 그대로', () async {
     final c = make(FakeApi(failRoute: true), FakeAuth(loggedIn: false));
     await c.load();

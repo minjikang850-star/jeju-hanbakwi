@@ -34,6 +34,9 @@ class CourseController extends ChangeNotifier with SafeNotifier {
   String? companion;
   int _variant = 0;
 
+  /// 이동수단 (car · transit · walk). 바꿔도 같은 장소로, 시간만 다시 셉니다.
+  String mode = 'car';
+
   /// 일정·지도에서 고른 장소의 순서(0부터). 코스가 바뀌면 고른 것을 풉니다.
   int? active;
 
@@ -89,6 +92,15 @@ class CourseController extends ChangeNotifier with SafeNotifier {
   void toggleTag(String value) => _change(() => tag = tag == value ? null : value);
   void toggleCompanion(String value) => _change(() => companion = companion == value ? null : value);
 
+  void setMode(String value) {
+    if (value == mode) return;
+    mode = value;
+    final keep = active; // 같은 장소라 고른 것도 그대로
+    _rebuild();
+    active = keep;
+    notifyListeners();
+  }
+
   void reshuffle() {
     _variant += 1;
     _rebuild();
@@ -108,23 +120,24 @@ class CourseController extends ChangeNotifier with SafeNotifier {
 
   void _rebuild() {
     active = null;
-    _draft = buildCourse(places, CourseOptions(duration: duration, area: area, tag: tag, companion: companion, variant: _variant));
+    _draft = buildCourse(places, CourseOptions(duration: duration, area: area, tag: tag, companion: companion, variant: _variant, mode: mode));
     _askRoad();
     notifyListeners();
   }
 
   void _askRoad() {
     final ids = [for (final s in _draft.stops) s.place.id];
-    final key = ids.join(',');
+    final key = '${ids.join(',')}|$mode'; // 이동수단이 바뀌어도 다시 묻습니다
     if (key == _roadKey) return; // 같은 순서면 이미 받았거나 묻는 중
     _roadKey = key;
     _route = null;
     _roadFailed = false;
     _timer?.cancel();
     if (ids.length < 2) return;
+    final asked = mode;
     _timer = Timer(roadWait, () async {
       try {
-        final route = await api.getCoastRoute(ids);
+        final route = await api.getCoastRoute(ids, mode: asked);
         if (isDisposed || key != _roadKey) return;
         _route = route;
       } on ApiException {

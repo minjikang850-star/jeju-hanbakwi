@@ -11,7 +11,7 @@ import '../widgets/course_map.dart';
 import '../widgets/course_timeline.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
-import '../widgets/tag_chips.dart';
+import '../widgets/travel_mode_picker.dart';
 
 /// "바당올레 추천코스". 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다. (웹의 /coast/course)
 class CourseScreen extends StatefulWidget {
@@ -120,10 +120,16 @@ class _Choices extends StatelessWidget {
               isSelected: (who) => c.companion == who,
               onTap: c.toggleCompanion,
             ),
-            // 해시태그: 메인 화면과 같은 목록 · 같은 가로 줄(◀ ▶)
-            const Text(CourseText.tagLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            TagChips(tags: c.tags, selected: c.tag, onToggle: c.toggleTag),
+            TravelModePicker(mode: c.mode, onChanged: c.setMode),
+            const SizedBox(height: 16),
+            // 해시태그: 메인 화면과 같은 목록. 여기서는 넘기지 않고 줄을 바꿔 한눈에 봅니다.
+            _ChoiceGroup(
+              label: CourseText.tagLabel,
+              options: c.tags,
+              display: (t) => '#$t',
+              isSelected: (t) => c.tag == t,
+              onTap: c.toggleTag,
+            ),
           ],
         ),
       ),
@@ -224,8 +230,8 @@ class _Result extends StatelessWidget {
                 _Stat(icon: Icons.place_outlined, label: '들르는 곳', value: '${stops.length}곳'),
                 const VerticalDivider(width: 1, color: AppColors.line),
                 _Stat(
-                  icon: Icons.directions_car_outlined,
-                  label: course.isRoad ? '차로 이동 (도로)' : '차로 이동 (직선 어림)',
+                  icon: modeIcon(c.mode),
+                  label: '${TravelText.move[c.mode]} 이동 (${course.isRoad ? '도로' : '직선 어림'})',
                   value: '${formatDuration(summary.driveMinutes)} · ${formatKm(summary.driveKm)}km',
                 ),
               ],
@@ -250,9 +256,9 @@ class _Result extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         // 거리·시간이 무엇을 기준으로 했는지 늘 밝힙니다.
-        _RoadNote(status: c.roadStatus),
+        _RoadNote(status: c.roadStatus, mode: c.mode),
         const SizedBox(height: 12),
-        CourseTimeline(stops: stops, legs: summary.legs, road: course.isRoad, active: c.active, onSelect: onSelect),
+        CourseTimeline(stops: stops, legs: summary.legs, road: course.isRoad, mode: c.mode, active: c.active, onSelect: onSelect),
         notice,
       ],
     );
@@ -290,18 +296,20 @@ class _Stat extends StatelessWidget {
 }
 
 class _RoadNote extends StatelessWidget {
-  const _RoadNote({required this.status});
+  const _RoadNote({required this.status, required this.mode});
   final LoadStatus status;
+  final String mode;
 
   @override
   Widget build(BuildContext context) {
-    final text = switch (status) {
+    var text = switch (status) {
       LoadStatus.idle => '',
       LoadStatus.loading => CourseText.roadLoading,
       LoadStatus.ready => CourseText.roadReady,
       LoadStatus.error => CourseText.roadError,
     };
     if (text.isEmpty) return const SizedBox.shrink();
+    text = '$text ${TravelText.note[mode]}';
     final error = status == LoadStatus.error;
     return Text(
       text,

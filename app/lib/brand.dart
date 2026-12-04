@@ -179,10 +179,22 @@ class CourseText {
   static const reshuffle = '다른 코스 보기';
   // 거리·시간의 근거 안내 (CourseController 의 도로 상태별)
   static const roadLoading = '실제 도로 거리를 확인하는 중이에요. 잠깐 직선거리로 어림한 값을 보여 드려요.';
-  static const roadReady = '실제 도로 기준 거리·시간이에요(OpenStreetMap 도로 자료). 막히는 길·신호·주차는 빠져 있어 5분 단위로 넉넉히 잡았어요.';
+  static const roadReady = '실제 도로 기준 거리·시간이에요(OpenStreetMap 도로 자료). 5분 단위로 넉넉히 잡았어요.';
   static const roadError = '실제 도로 정보를 불러오지 못해 직선거리로 어림했어요. 실제 거리는 더 길 수 있으니 각 구간의 길찾기로 확인하세요.';
   static const empty = '이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.';
   static const notice = '학습용 임시 데이터로 만든 예시 일정입니다. 영업시간·물때는 방문 전에 꼭 확인하세요.';
+}
+
+/// 이동수단(자차 · 대중교통 · 도보) 문구 (웹의 brand.ts TRAVEL_TEXT 와 같음). 추천코스와 나만의 바당길이 함께 씁니다.
+class TravelText {
+  static const label = '어떻게 이동해요?';
+  static const modes = {'car': '자차', 'transit': '대중교통', 'walk': '도보'};
+  static const move = {'car': '차로', 'transit': '대중교통으로', 'walk': '걸어서'}; // "차로 약 12분"
+  static const note = {
+    'car': '자차 시간에는 막히는 길·신호·주차가 빠져 있어요.',
+    'transit': '대중교통 시간은 어림값이에요. 버스 평균 시속 20km에 구간마다 기다리기 10분을 더했고, 1km 이하는 걸어서 잡았어요. 실제 배차는 길찾기에서 확인하세요.',
+    'walk': '걷는 시간은 시속 4km로 어림했어요.',
+  };
 }
 
 /// 찜한 곳(♥) 문구 (웹의 brand.ts SAVED_TEXT 와 같음). 저장은 docs/api.md 의 /me/saved-places
@@ -206,7 +218,7 @@ class MyCourseText {
   static const eyebrow = '내가 고른 바다로 잇는 하루';
   static const title = '나만의 바당길 만들기';
   static const subtitle = '지도나 검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꿔 보세요. 이동거리와 예상 소요시간을 바로 계산해 드려요.';
-  static const mapHint = '지도의 점을 누르면 코스에 넣거나 뺄 수 있어요.';
+  static const mapHint = '점에 커서를 올리면 장소 이름이 보이고, 누르면 코스에 넣거나 뺄 수 있어요. 마우스 휠로 확대·축소해요.';
   static const searchLabel = '장소 찾기';
   static const searchPlaceholder = '이름이나 동네로 찾기 (예: 함덕, 포구, 횟집)';
   static const add = '코스에 넣기';

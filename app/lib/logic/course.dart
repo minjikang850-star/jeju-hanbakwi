@@ -49,9 +49,22 @@ const mealDetourKm = 8.0;
 
 const startMinutes = 9 * 60; // 오전 9시 출발
 
-/// 차로 가는 시간 어림값(분). 실제 길은 직선보다 30%쯤 길고 시속 40km 로 간다고 보고,
-/// 10분 단위로 올립니다. 아무리 가까워도 주차·걷기에 10분은 잡습니다.
-int moveMinutes(double km) => math.max(10, ((km * 1.3) / 40 * 6).ceil() * 10);
+/// 이동수단. 서버 GET /coast/route?mode= 와 같은 값 (자차 · 대중교통 · 도보)
+const travelModes = ['car', 'transit', 'walk'];
+
+/// 이동 시간 어림값(분, 직선거리로). 실제 길은 직선보다 30%쯤 길다고 보고 10분 단위로 올립니다.
+/// 아무리 가까워도 주차·걷기에 10분은 잡습니다. (웹 lib/course.ts · 서버 services/road_route.py 와 같은 어림)
+/// - 자차: 시속 40km / 도보: 시속 4km / 대중교통: 버스 시속 20km + 기다리기 10분, 1km 이하는 걸어서
+int moveMinutes(double km, [String mode = 'car']) {
+  final roadKm = km * 1.3;
+  final walk = roadKm / 4 * 60;
+  final raw = mode == 'car'
+      ? roadKm / 40 * 60
+      : (mode == 'walk' || roadKm <= 1)
+          ? walk
+          : roadKm / 20 * 60 + 10;
+  return math.max(10, (raw / 10).ceil() * 10);
+}
 
 class CourseOptions {
   final String duration;
@@ -59,8 +72,9 @@ class CourseOptions {
   final String? tag;
   final String? companion;
   final int variant; // "다른 코스 보기" 를 누른 횟수
+  final String mode; // 이동수단 (travelModes)
 
-  const CourseOptions({required this.duration, required this.area, this.tag, this.companion, this.variant = 0});
+  const CourseOptions({required this.duration, required this.area, this.tag, this.companion, this.variant = 0, this.mode = 'car'});
 }
 
 /// 다음 장소까지 거리·시간
@@ -218,7 +232,7 @@ Course buildCourse(List<CoastPlace> places, CourseOptions opts) {
     NextMove? next;
     if (after != null) {
       final km = distanceKm(c.place, after.place);
-      next = (km: km, minutes: moveMinutes(km));
+      next = (km: km, minutes: moveMinutes(km, opts.mode));
     }
     stops.add(CourseStop(time: formatTime(clock), label: c.label, minutes: c.stay, place: c.place, next: next));
     clock += c.stay + (next?.minutes ?? 0);
@@ -276,7 +290,7 @@ class CourseLeg {
 
 class CourseSummary {
   final List<CourseLeg> legs;
-  final int driveMinutes; // 차로 움직이는 시간 합
+  final int driveMinutes; // 움직이는 시간 합 (고른 이동수단)
   final double driveKm; // 거리 합 (소수 첫째 자리)
   final int stayMinutes; // 머무는 시간 합
 

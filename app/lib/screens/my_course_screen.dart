@@ -16,6 +16,7 @@ import '../widgets/footer_note.dart';
 import '../widgets/map_parts.dart';
 import '../widgets/my_course_map.dart';
 import '../widgets/state_views.dart';
+import '../widgets/travel_mode_picker.dart';
 
 /// "나만의 바당길 만들기" (웹의 /coast/my). 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
 /// 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 공유 링크를 복사합니다.
@@ -346,6 +347,8 @@ class _Mine extends StatelessWidget {
             child: const Text(MyCourseText.emptyCourse, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600)),
           )
         else ...[
+          TravelModePicker(mode: c.mode, onChanged: c.setMode),
+          const SizedBox(height: 12),
           Card(
             child: Column(
               children: [
@@ -353,7 +356,7 @@ class _Mine extends StatelessWidget {
                   child: Row(children: [
                     _Stat(icon: Icons.place_outlined, label: MyCourseText.distance, value: '${formatKm(summary.driveKm)}km'),
                     const VerticalDivider(width: 1, color: AppColors.line),
-                    _Stat(icon: Icons.directions_car_outlined, label: MyCourseText.drive, value: formatDuration(summary.driveMinutes)),
+                    _Stat(icon: modeIcon(c.mode), label: MyCourseText.drive, value: formatDuration(summary.driveMinutes)),
                   ]),
                 ),
                 const Divider(height: 1, color: AppColors.line),
@@ -373,7 +376,7 @@ class _Mine extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${MyCourseText.stayNote} ${_roadNote(c.roadStatus)}',
+            '${MyCourseText.stayNote} ${_roadNote(c.roadStatus)} ${TravelText.note[c.mode]}',
             style: TextStyle(
               fontSize: 12,
               color: c.roadStatus == LoadStatus.error ? AppColors.secondary : AppColors.muted,
@@ -383,7 +386,7 @@ class _Mine extends StatelessWidget {
           const SizedBox(height: 12),
           for (var i = 0; i < stops.length; i++) ...[
             _StopRow(c: c, stop: stops[i], index: i, last: i == stops.length - 1, onSelect: onSelect),
-            if (i < summary.legs.length) _LegRow(leg: summary.legs[i], road: course.isRoad),
+            if (i < summary.legs.length) _LegRow(leg: summary.legs[i], road: course.isRoad, mode: c.mode),
           ],
           const SizedBox(height: 12),
           Card(
@@ -514,9 +517,10 @@ class _StopRow extends StatelessWidget {
 }
 
 class _LegRow extends StatelessWidget {
-  const _LegRow({required this.leg, required this.road});
+  const _LegRow({required this.leg, required this.road, required this.mode});
   final CourseLeg leg;
   final bool road;
+  final String mode;
 
   @override
   Widget build(BuildContext context) {
@@ -533,7 +537,7 @@ class _LegRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.directions_car_outlined, size: 15),
+              Icon(modeIcon(mode), size: 15),
               const SizedBox(width: 4),
               Text('약 ${leg.minutes}분', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
             ],

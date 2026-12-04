@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../logic/course.dart';
 import '../theme.dart';
 import 'external_link.dart';
 import 'place_guide_notes.dart';
+import 'travel_mode_picker.dart';
 
 /// 코스를 시간 순서대로 세로 줄에 늘어놓습니다. 번호는 지도 핀 번호와 같습니다. (웹의 CourseTimeline)
 /// 장소 사이에는 "① → ② 차로 약 N분 · 거리 · 떠나는 시각 → 닿는 시각" 과 길찾기 링크를 둡니다.
@@ -13,6 +15,7 @@ class CourseTimeline extends StatelessWidget {
     required this.stops,
     required this.legs,
     required this.road,
+    this.mode = 'car',
     required this.active,
     required this.onSelect,
   });
@@ -20,6 +23,7 @@ class CourseTimeline extends StatelessWidget {
   final List<CourseStop> stops;
   final List<CourseLeg> legs;
   final bool road; // true 면 실제 도로 거리, false 면 직선 어림
+  final String mode; // 이동수단 (구간 글과 아이콘)
   final int? active;
   final ValueChanged<int> onSelect;
 
@@ -33,6 +37,7 @@ class CourseTimeline extends StatelessWidget {
             stop: stops[i],
             leg: i < legs.length ? legs[i] : null, // i 번째 장소에서 떠나는 구간 (마지막 장소는 없음)
             road: road,
+            mode: mode,
             selected: active == i,
             onTap: () => onSelect(i),
           ),
@@ -47,6 +52,7 @@ class _StopRow extends StatelessWidget {
     required this.stop,
     required this.leg,
     required this.road,
+    required this.mode,
     required this.selected,
     required this.onTap,
   });
@@ -55,6 +61,7 @@ class _StopRow extends StatelessWidget {
   final CourseStop stop;
   final CourseLeg? leg;
   final bool road;
+  final String mode;
   final bool selected;
   final VoidCallback onTap;
 
@@ -137,7 +144,7 @@ class _StopRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   PlaceGuideNotes(place: stop.place),
-                  if (leg != null) _LegRow(leg: leg!, road: road),
+                  if (leg != null) _LegRow(leg: leg!, road: road, mode: mode),
                 ],
               ),
             ),
@@ -149,9 +156,10 @@ class _StopRow extends StatelessWidget {
 }
 
 class _LegRow extends StatelessWidget {
-  const _LegRow({required this.leg, required this.road});
+  const _LegRow({required this.leg, required this.road, required this.mode});
   final CourseLeg leg;
   final bool road;
+  final String mode;
 
   @override
   Widget build(BuildContext context) {
@@ -168,10 +176,10 @@ class _LegRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.directions_car_outlined, size: 15),
+              Icon(modeIcon(mode), size: 15),
               const SizedBox(width: 4),
               Text(
-                '${leg.fromNo} → ${leg.toNo} · 차로 약 ${leg.minutes}분',
+                '${leg.fromNo} → ${leg.toNo} · ${TravelText.move[mode]} 약 ${leg.minutes}분',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
             ],
