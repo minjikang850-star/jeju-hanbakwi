@@ -67,6 +67,18 @@ body {
   background: var(--color-ink);
   transform: scale(1.25);
 }
+/* 나만의 바당길 지도 — 아직 고르지 않은 장소의 작은 점. 누르면 코스에 넣을 수 있습니다. */
+.pick-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 3px solid var(--color-primary);
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+.pick-dot.is-meal {
+  border-color: var(--color-secondary);
+}
 .course-line {
   stroke: var(--color-primary);
 }

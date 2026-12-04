@@ -1,0 +1,81 @@
+// "나만의 바당길 만들기" 계산. 화면 없이 테스트할 수 있게 순수 함수만 둡니다.
+// 사용자가 고른 장소 번호(ids)를 들르는 순서대로 들고 있고, 거리·시간은 lib/course.ts 의 계산을 그대로 씁니다.
+import { matchesQuery, type CoastKind, type CoastPlace } from "./coast";
+import { applyRoadLegs, distanceKm, formatTime, moveMinutes, START_MINUTES, type Course, type CourseStop, type RoadLeg } from "./course";
+
+/** 서버에 저장한 바당길 (docs/api.md 의 GET /me/courses) */
+export type MyCourse = { id: number; title: string; place_ids: number[]; created_at: string };
+
+/** 한 코스에 넣을 수 있는 곳 수. 서버의 도로 경로(GET /coast/route)가 10곳까지라 맞춥니다. */
+export const MY_COURSE_MAX = 10;
+export const MY_TITLE_MAX = 40;
+
+/** 머무는 시간 어림(분). 예상 소요시간 = 이동 + 머무는 시간 */
+export const STAY_MINUTES: Record<CoastKind, number> = { 해변: 60, "해안 명소": 60, 포구: 40, 맛집: 60 };
+
+/** 끝에 더합니다. 이미 있거나 꽉 찼으면 그대로. */
+export function addStop(ids: number[], id: number): number[] {
+  if (ids.includes(id) || ids.length >= MY_COURSE_MAX) return ids;
+  return [...ids, id];
+}
+
+export function removeStop(ids: number[], id: number): number[] {
+  return ids.filter((x) => x !== id);
+}
+
+/** index 번째를 앞(-1)이나 뒤(+1)로 한 칸 옮깁니다. 끝이면 그대로. */
+export function moveStop(ids: number[], index: number, dir: -1 | 1): number[] {
+  const to = index + dir;
+  if (index < 0 || index >= ids.length || to < 0 || to >= ids.length) return ids;
+  const next = [...ids];
+  [next[index], next[to]] = [next[to], next[index]];
+  return next;
+}
+
+/**
+ * 고른 순서대로 일정을 만듭니다. 오전 9시 출발, 장소마다 STAY_MINUTES 머묾.
+ * 이동은 직선 어림(moveMinutes)이고, 도로 구간(legs)이 순서와 맞으면 실제 도로 값으로 바꿉니다.
+ */
+export function buildMyCourse(places: CoastPlace[], ids: number[], legs: RoadLeg[] | null = null): Course {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const picked = ids.map((id) => byId.get(id)).filter((p): p is CoastPlace => Boolean(p));
+  let clock = START_MINUTES;
+  const stops: CourseStop[] = picked.map((place, i) => {
+    const after = picked[i + 1];
+    const km = after ? distanceKm(place, after) : 0;
+    const next = after ? { km, minutes: moveMinutes(km) } : null;
+    const stay = STAY_MINUTES[place.kind];
+    const stop: CourseStop = { time: formatTime(clock), label: place.kind, minutes: stay, place, next };
+    clock += stay + (next?.minutes ?? 0);
+    return stop;
+  });
+  const course: Course = { stops, endTime: formatTime(clock), basis: "straight" };
+  return legs ? applyRoadLegs(course, legs) : course;
+}
+
+/** 공유 링크의 ?ids=1,7,78&title=… 를 읽습니다. 없는 번호·겹친 번호는 빼고 MY_COURSE_MAX 곳까지. */
+export function parseShared(search: string, places: CoastPlace[]): { ids: number[]; title: string } {
+  const params = new URLSearchParams(search);
+  const known = new Set(places.map((p) => p.id));
+  let ids: number[] = [];
+  for (const part of (params.get("ids") ?? "").split(",")) {
+    const id = Number(part);
+    if (part.trim() !== "" && Number.isInteger(id) && known.has(id)) ids = addStop(ids, id);
+  }
+  return { ids, title: (params.get("title") ?? "").trim().slice(0, MY_TITLE_MAX) };
+}
+
+/** 공유 링크의 뒷부분 "/coast/my?ids=1,7,78&title=…" (앞에 사이트 주소를 붙여 씀) */
+export function sharePath(ids: number[], title: string): string {
+  const params = new URLSearchParams();
+  if (ids.length > 0) params.set("ids", ids.join(","));
+  if (title.trim()) params.set("title", title.trim());
+  const query = params.toString().replace(/%2C/g, ","); // 쉼표는 그대로 두어 링크를 읽기 쉽게
+  return query ? `/coast/my?${query}` : "/coast/my";
+}
+
+/** 장소 찾기 칸: 이름·동네·종류·태그로 찾아 limit 곳까지. 빈 칸이면 아무것도 보여 주지 않습니다. */
+export function searchPlaces(places: CoastPlace[], query: string, limit = 8): CoastPlace[] {
+  if (!query.trim()) return [];
+  return places.filter((p) => matchesQuery(p, query)).slice(0, limit);
+}

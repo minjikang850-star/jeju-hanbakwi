@@ -4,6 +4,7 @@ import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
 import type { RoadLeg } from "./course";
 import type { ChatQuota, ChatReply, ChatTurn, KeyCheck } from "./chat";
 import type { SunTimes, TravelInfo } from "./place";
+import type { MyCourse } from "./myCourse";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -86,6 +87,7 @@ async function sendWithAuth<T>(path: string, auth: Auth, init: { method?: string
     const message = typeof detail === "object" && detail ? detail.message : typeof detail === "string" ? detail : null;
     throw new ApiError(message || `서버가 오류를 돌려줬어요. (${res.status})`, res.status, res.status === 401 ? "login" : code);
   }
+  if (res.status === 204) return undefined as T; // 지우기처럼 본문 없는 대답
   return (await res.json()) as T;
 }
 
@@ -102,4 +104,21 @@ export async function fetchChatQuota(token: string): Promise<ChatQuota> {
 /** 내 키를 쓸 수 있는지 (POST /coast/chat/key-check). 키는 저장되지 않습니다. */
 export async function checkAiKey(token: string, aiKey: string): Promise<KeyCheck> {
   return sendWithAuth<KeyCheck>("/coast/chat/key-check", { token, aiKey }, { method: "POST" });
+}
+
+// ---------- 나만의 바당길 (로그인 필요, docs/api.md 의 /me/courses) ----------
+
+/** 내가 저장한 바당길. 새로 저장한 것이 먼저 */
+export async function fetchMyCourses(token: string): Promise<MyCourse[]> {
+  const data = await sendWithAuth<{ items: MyCourse[] }>("/me/courses", { token });
+  return data.items;
+}
+
+/** 저장. 없는 장소면 404, 너무 많이 저장했으면 code "too_many" 인 ApiError */
+export async function saveMyCourse(token: string, title: string, placeIds: number[]): Promise<MyCourse> {
+  return sendWithAuth<MyCourse>("/me/courses", { token }, { method: "POST", body: { title, place_ids: placeIds } });
+}
+
+export async function deleteMyCourse(token: string, id: number): Promise<void> {
+  await sendWithAuth<void>(`/me/courses/${id}`, { token }, { method: "DELETE" });
 }

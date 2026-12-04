@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { loadCoastPlaces } from "./coast";
+import { distanceKm, summarizeCourse, toMinutes } from "./course";
+import { addStop, buildMyCourse, moveStop, MY_COURSE_MAX, parseShared, removeStop, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
+
+const places = loadCoastPlaces();
+const [a, b, c] = [places[0], places[6], places[77]];
+
+describe("고르기 · 빼기 · 순서 바꾸기", () => {
+  it("끝에 더하고, 같은 곳은 두 번 넣지 않고, 10곳에서 멈춘다", () => {
+    expect(addStop([1, 2], 3)).toEqual([1, 2, 3]);
+    expect(addStop([1, 2], 2)).toEqual([1, 2]);
+    const full = Array.from({ length: MY_COURSE_MAX }, (_, i) => i + 1);
+    expect(addStop(full, 99)).toBe(full);
+  });
+  it("빼기", () => {
+    expect(removeStop([1, 2, 3], 2)).toEqual([1, 3]);
+  });
+  it("한 칸 앞·뒤로 옮기고, 끝이면 그대로", () => {
+    expect(moveStop([1, 2, 3], 2, -1)).toEqual([1, 3, 2]);
+    expect(moveStop([1, 2, 3], 0, 1)).toEqual([2, 1, 3]);
+    expect(moveStop([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
+    expect(moveStop([1, 2, 3], 2, 1)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("buildMyCourse (이동거리 · 예상 소요시간)", () => {
+  it("고른 순서 그대로, 9시 출발 · 종류별 머무는 시간 · 직선 어림 이동", () => {
+    const course = buildMyCourse(places, [a.id, b.id, c.id]);
+    expect(course.stops.map((s) => s.place.id)).toEqual([a.id, b.id, c.id]);
+    expect(course.basis).toBe("straight");
+    expect(course.stops[0].time).toBe("09:00");
+    expect(course.stops[0].next?.km).toBe(distanceKm(a, b));
+    expect(course.stops[2].next).toBeNull();
+    const sum = summarizeCourse(course);
+    const stay = [a, b, c].reduce((t, p) => t + STAY_MINUTES[p.kind], 0);
+    expect(sum.stayMinutes).toBe(stay);
+    expect(toMinutes(course.endTime) - toMinutes("09:00")).toBe(stay + sum.driveMinutes);
+  });
+  it("도로 구간이 순서와 맞으면 도로 값으로 바꾼다", () => {
+    const legs = [
+      { from_id: a.id, to_id: b.id, km: 12.3, minutes: 21 },
+      { from_id: b.id, to_id: c.id, km: 40, minutes: 52 },
+    ];
+    const course = buildMyCourse(places, [a.id, b.id, c.id], legs);
+    expect(course.basis).toBe("road");
+    expect(summarizeCourse(course).driveKm).toBe(52.3);
+    // 순서가 다르면 도로 값을 버리고 직선 어림 그대로
+    expect(buildMyCourse(places, [b.id, a.id, c.id], legs).basis).toBe("straight");
+  });
+  it("없는 번호는 건너뛰고, 빈 코스는 정류장이 없다", () => {
+    expect(buildMyCourse(places, [a.id, 99999]).stops).toHaveLength(1);
+    expect(buildMyCourse(places, []).stops).toEqual([]);
+  });
+});
+
+describe("공유 링크", () => {
+  it("만든 링크를 다시 읽으면 같은 코스와 제목", () => {
+    const path = sharePath([a.id, c.id], " 동쪽 바다 하루 ");
+    expect(path).toBe(`/coast/my?ids=${a.id},${c.id}&title=%EB%8F%99%EC%AA%BD+%EB%B0%94%EB%8B%A4+%ED%95%98%EB%A3%A8`);
+    expect(parseShared(path.split("?")[1], places)).toEqual({ ids: [a.id, c.id], title: "동쪽 바다 하루" });
+  });
+  it("없는 번호 · 겹친 번호 · 글자는 빼고 읽는다", () => {
+    expect(parseShared(`ids=${a.id},x,99999,${a.id},${b.id}`, places)).toEqual({ ids: [a.id, b.id], title: "" });
+    expect(parseShared("", places)).toEqual({ ids: [], title: "" });
+    expect(sharePath([], "")).toBe("/coast/my");
+  });
+});
+
+describe("searchPlaces (장소 찾기)", () => {
+  it("빈 칸이면 없음, 이름으로 찾고, limit 곳까지", () => {
+    expect(searchPlaces(places, "  ")).toEqual([]);
+    expect(searchPlaces(places, a.title).map((p) => p.id)).toContain(a.id);
+    expect(searchPlaces(places, "제주", 3).length).toBeLessThanOrEqual(3);
+  });
+});

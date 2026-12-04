@@ -162,11 +162,12 @@ export const PLACE_TEXT = {
   sunLink: "한국천문연구원에서 장소별 시각 확인",
 } as const;
 
-// 코스 짜기 화면(/coast/course) 문구
+// 추천 코스 화면(/coast/course) 문구
 export const COURSE_TEXT = {
-  menu: "나만의 코스 만들기",
+  menu: "바당올레 추천코스",
+  short: "추천코스", // 좁은 화면 하단 탭
   eyebrow: "바당길 따라 걷는 제주",
-  title: "나만의 해안 코스 만들기",
+  title: "바당올레 추천코스",
   subtitle: "시간과 권역, 함께 가는 사람을 고르면 해안 명소, 포구, 맛집을 섬을 도는 순서로 이어 드려요.",
   companionLabel: "누구와 가요? (골라도 되고 안 골라도 돼요)",
   // 동행을 골랐을 때 코스 위에 보여 주는 안내. lib/course.ts 의 COMPANION_PREFS 와 뜻이 맞아야 합니다.
@@ -188,6 +189,49 @@ export const COURSE_TEXT = {
   },
   empty: "이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.",
   notice: "학습용 임시 데이터로 만든 예시 일정입니다. 영업시간·물때는 방문 전에 꼭 확인하세요.",
+} as const;
+
+// 나만의 바당길 만들기 화면(/coast/my) 문구. 저장·공유는 docs/api.md 의 /me/courses
+export const MY_COURSE_TEXT = {
+  menu: "나만의 바당길 만들기",
+  short: "나만의 바당길",
+  eyebrow: "내가 고른 바다로 잇는 하루",
+  title: "나만의 바당길 만들기",
+  subtitle: "지도나 검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꿔 보세요. 이동거리와 예상 소요시간을 바로 계산해 드려요.",
+  mapLabel: "장소 고르는 지도",
+  mapHint: "지도의 점을 누르면 코스에 넣거나 뺄 수 있어요.",
+  searchLabel: "장소 찾기",
+  searchPlaceholder: "이름이나 동네로 찾기 (예: 함덕, 포구, 횟집)",
+  add: "코스에 넣기",
+  remove: "코스에서 빼기",
+  added: "코스에 있음",
+  full: "코스는 10곳까지 넣을 수 있어요.",
+  noResult: "찾는 장소가 없어요. 다른 말로 찾아 보세요.",
+  listTitle: "내 코스",
+  emptyCourse: "아직 고른 곳이 없어요. 지도나 검색에서 가고 싶은 곳을 넣어 보세요.",
+  up: "앞으로",
+  down: "뒤로",
+  summary: { distance: "총 이동거리", drive: "이동 시간", stay: "머무는 시간", total: "예상 소요시간" },
+  stayNote: "오전 9시에 출발해 해변·명소·맛집은 1시간, 포구는 40분 머문다고 어림했어요.",
+  titleLabel: "코스 이름",
+  titlePlaceholder: "예: 동쪽 바다 하루",
+  defaultTitle: "나만의 바당길",
+  save: "저장하기",
+  saving: "저장하는 중...",
+  saved: "저장했어요. 아래 '저장한 바당길'에서 다시 열 수 있어요.",
+  loginToSave: "구글로 로그인하고 저장하기",
+  share: "공유하기",
+  copied: "공유 링크를 복사했어요. 받은 사람은 로그인 없이 볼 수 있어요.",
+  copyFail: "링크를 복사하지 못했어요. 주소창의 주소를 복사해 보내 주세요.",
+  clear: "모두 비우기",
+  savedTitle: "저장한 바당길",
+  savedEmpty: "아직 저장한 바당길이 없어요.",
+  savedLoading: "저장한 바당길을 불러오는 중이에요...",
+  savedError: "저장한 바당길을 불러오지 못했어요.",
+  open: "열기",
+  delete: "지우기",
+  places: (n: number) => `${n}곳`,
+  sharedNote: "공유받은 바당길이에요. 고쳐서 내 코스로 저장할 수 있어요.",
 } as const;
 
 // 바당 도우미 챗봇 화면(/chat) 문구. 챗봇이 하는 일은 docs/api.md 의 POST /coast/chat 표와 같습니다.
@@ -259,7 +303,8 @@ export const CHAT_TEXT = {
 
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록. 메인(/)이 해안·포구 화면입니다.
 export const NAV_ITEMS = [
-  { href: "/", label: COAST_TEXT.menu, icon: "waves" },
-  { href: "/coast/course", label: COURSE_TEXT.menu, icon: "route" },
-  { href: "/chat", label: CHAT_TEXT.menu, icon: "chat" },
+  { href: "/", label: COAST_TEXT.menu, short: COAST_TEXT.menu, icon: "waves" },
+  { href: "/coast/course", label: COURSE_TEXT.menu, short: COURSE_TEXT.short, icon: "route" },
+  { href: "/coast/my", label: MY_COURSE_TEXT.menu, short: MY_COURSE_TEXT.short, icon: "pin" },
+  { href: "/chat", label: CHAT_TEXT.menu, short: CHAT_TEXT.menu, icon: "chat" },
 ] as const;
