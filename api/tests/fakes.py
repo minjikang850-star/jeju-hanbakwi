@@ -75,6 +75,7 @@ class FakeRepo:
         self.coast = [dict(place) for place in COAST]
         self.chat_usage: list[dict] = []  # {user_id, key_source, created_at(datetime)}
         self.my_courses: list[dict] = []  # {id, user_id, title, place_ids, created_at}
+        self.saved_places: list[dict] = []  # {user_id, place_id, title, created_at}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -122,3 +123,15 @@ class FakeRepo:
         before = len(self.my_courses)
         self.my_courses = [c for c in self.my_courses if not (c["id"] == course_id and c["user_id"] == user_id)]
         return len(self.my_courses) < before
+
+    def list_saved_places(self, user_id):
+        mine = [s for s in self.saved_places if s["user_id"] == user_id]
+        return [{"place_id": s["place_id"], "created_at": s["created_at"]} for s in reversed(mine)]
+
+    def add_saved_place(self, user_id, place_id, title):
+        item = {"user_id": user_id, "place_id": place_id, "title": title, "created_at": datetime.now(timezone.utc).isoformat()}
+        self.saved_places.append(item)
+        return {"place_id": place_id, "created_at": item["created_at"]}
+
+    def delete_saved_place(self, user_id, place_id):
+        self.saved_places = [s for s in self.saved_places if not (s["user_id"] == user_id and s["place_id"] == place_id)]

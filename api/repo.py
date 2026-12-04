@@ -14,6 +14,9 @@
   list_my_courses(user_id) → 그 사람의 바당길 [{id, title, place_ids, created_at}] (최근 순)
   add_my_course(user_id, title, place_ids) → 저장한 바당길 하나
   delete_my_course(user_id, course_id) → 지웠으면 True, 내 것이 아니거나 없으면 False
+  list_saved_places(user_id) → 그 사람이 찜한 곳 [{place_id, created_at}] (최근 순)
+  add_saved_place(user_id, place_id, title) → 찜한 곳 {place_id, created_at}
+  delete_saved_place(user_id, place_id) → 찜 풀기 (없어도 그대로)
 """
 
 from functools import lru_cache
@@ -109,6 +112,29 @@ class SupabaseRepo:
             .eq("id", course_id).eq("user_id", user_id).eq("itinerary->>kind", self.MY_COURSE_KIND).execute()
         )
         return bool(result.data)
+
+    # ---------- 찜한 곳 (trips 표, itinerary = {"kind": "saved_place", "place_id": 7}) ----------
+    SAVED_PLACE_KIND = "saved_place"
+
+    def list_saved_places(self, user_id: str):
+        rows = (
+            self.db.table("trips").select("itinerary,created_at")
+            .eq("user_id", user_id).eq("itinerary->>kind", self.SAVED_PLACE_KIND)
+            .order("created_at", desc=True).execute().data
+        )
+        return [{"place_id": r["itinerary"]["place_id"], "created_at": r["created_at"]} for r in rows]
+
+    def add_saved_place(self, user_id: str, place_id: int, title: str):
+        row = {"user_id": user_id, "title": title, "itinerary": {"kind": self.SAVED_PLACE_KIND, "place_id": place_id}}
+        saved = self.db.table("trips").insert(row).execute().data[0]
+        return {"place_id": place_id, "created_at": saved["created_at"]}
+
+    def delete_saved_place(self, user_id: str, place_id: int) -> None:
+        (
+            self.db.table("trips").delete()
+            .eq("user_id", user_id).eq("itinerary->>kind", self.SAVED_PLACE_KIND)
+            .eq("itinerary->>place_id", str(place_id)).execute()
+        )
 
 
 def get_repo() -> SupabaseRepo:

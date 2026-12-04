@@ -71,6 +71,9 @@
 | GET | `/me/courses` | 필요 | 내가 만든 바당길(코스) 목록 |
 | POST | `/me/courses` | 필요 | 바당길 저장 (장소 번호 순서대로 1~10곳) |
 | DELETE | `/me/courses/{id}` | 필요 | 바당길 삭제 |
+| GET | `/me/saved-places` | 필요 | 찜한 해안·포구·맛집 목록 |
+| PUT | `/me/saved-places/{place_id}` | 필요 | 찜하기 (이미 찜했으면 그대로) |
+| DELETE | `/me/saved-places/{place_id}` | 필요 | 찜 풀기 |
 | POST | `/coast/chat` | 필요 | 바당 도우미 챗봇: 바다 추천·공식 정보·일출·일몰·짧은 코스 (Gemini). 무료 3번, 그 뒤엔 내 키 |
 | GET | `/coast/chat/quota` | 필요 | 바당 도우미 무료 남은 횟수 · 속도 제한 |
 | POST | `/coast/chat/key-check` | 필요 | 내 Gemini 키를 쓸 수 있는지 확인 (저장하지 않음) |
@@ -204,6 +207,19 @@
 
 이동 거리·시간은 저장하지 않습니다. 화면이 `GET /coast/route?ids=…` 로 그때그때 묻습니다(못 받으면 직선 어림).
 **공유**는 서버를 거치지 않고 링크로 합니다: 웹 `/coast/my?ids=1,7,78&title=동쪽%20바다%20하루` — 누구나 열면 같은 코스가 보입니다(로그인 없이).
+
+### 찜한 곳 (GET /me/saved-places, PUT · DELETE /me/saved-places/{place_id})
+
+장소 기본 정보의 하트(♥)로 마음에 드는 곳을 찜합니다. 찜한 곳은 "나만의 바당길 만들기" 지도에 하트로 보입니다. **로그인 필요** (없거나 틀리면 `401`).
+저장은 나만의 바당길처럼 기존 `trips` 표에 `itinerary = {"kind": "saved_place", "place_id": 7}` 로 합니다. (예전 `favorites` 표는 관광지(spots) 용이라 해안·포구 번호를 넣을 수 없음)
+
+- `GET /me/saved-places` → 최근에 찜한 순
+  ```json
+  { "items": [ { "place_id": 7, "created_at": "2026-12-04T03:00:00+00:00" } ] }
+  ```
+- `PUT /me/saved-places/7` → `200` 찜한 곳 하나 (모양은 위 items 하나). 이미 찜했으면 그 값을 그대로 돌려줌.
+  - 없는 장소면 `404`. 한 사람이 200곳까지 — 넘으면 `400` + `detail.code = "too_many"`.
+- `DELETE /me/saved-places/7` → `204` (찜하지 않은 곳이어도 `204`)
 
 ### POST /coast/chat
 

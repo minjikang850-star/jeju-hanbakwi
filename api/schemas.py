@@ -120,6 +120,16 @@ class MyCourseList(BaseModel):
     items: list[MyCourse]
 
 
+class SavedPlace(BaseModel):
+    """docs/api.md 의 /me/saved-places 한 곳 (찜한 장소)"""
+    place_id: int
+    created_at: str
+
+
+class SavedPlaceList(BaseModel):
+    items: list[SavedPlace]
+
+
 class ChatQuota(BaseModel):
     """docs/api.md 의 GET /coast/chat/quota"""
     free_limit: int
