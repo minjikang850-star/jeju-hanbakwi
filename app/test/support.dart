@@ -214,6 +214,16 @@ mixin FakeMyCourses on ApiClient {
     savedPlaceIds.remove(placeId);
   }
 
+  // 계정 삭제 (DELETE /me)
+  final List<String> accountDeletes = [];
+  bool failAccountDelete = false;
+
+  @override
+  Future<void> deleteAccount(String token) async {
+    if (failAccountDelete) throw const ApiException('계정을 지우지 못했어요.', statusCode: 502, code: 'delete_failed');
+    accountDeletes.add(token);
+  }
+
   // 개인정보 동의 (GET · PUT /me/consent). 기본은 이미 지금 버전에 동의한 사람이라 창이 뜨지 않습니다.
   String consentCurrent = '2026-12-04';
   String? consentVersion = '2026-12-04';

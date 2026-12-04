@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/chat_key_panel.dart';
 import '../widgets/state_views.dart';
+import 'account_screen.dart';
 import 'place_detail_screen.dart';
 
 /// 바당 도우미 챗봇 (웹의 /chat). 서버 POST /coast/chat(Gemini)에 묻고, 답에 나온 장소는 상세 화면으로 이어 줍니다.
@@ -265,6 +266,10 @@ class _Account extends StatelessWidget {
             onPressed: onSignOut,
             icon: const Icon(Icons.logout, size: 14),
             label: const Text(ChatText.signOut, style: TextStyle(fontSize: 12)),
+          ),
+          TextButton(
+            onPressed: () => AccountScreen.open(context),
+            child: const Text(AccountText.link, style: TextStyle(fontSize: 12)),
           ),
         ],
       ),

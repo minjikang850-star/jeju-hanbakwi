@@ -78,7 +78,13 @@ class AuthService extends ChangeNotifier {
 
   Future<void> signOut() async {
     if (!configured) return;
-    await Supabase.instance.client.auth.signOut();
+    final auth = Supabase.instance.client.auth;
+    try {
+      await auth.signOut();
+    } catch (_) {
+      // Supabase 에 닿지 못하거나 계정이 이미 지워졌으면 이 기기에 저장된 로그인 정보만이라도 지웁니다.
+      await auth.signOut(scope: SignOutScope.local);
+    }
   }
 
   @override

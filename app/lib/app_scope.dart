@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api/api_client.dart';
 import 'auth/ai_key_store.dart';
 import 'auth/auth_service.dart';
+import 'controllers/consent_controller.dart';
 import 'controllers/saved_places_controller.dart';
 
 /// 하단 탭 이동을 맡는 작은 컨트롤러. (0 = 바다 둘러보기, 1 = 바당올레 추천코스, 2 = 나만의 바당길 만들기, 3 = 바당 도우미)
@@ -46,6 +47,7 @@ class AppScope extends InheritedWidget {
     required this.auth,
     required this.aiKey,
     required this.saved,
+    required this.consent,
     required super.child,
   });
 
@@ -54,6 +56,7 @@ class AppScope extends InheritedWidget {
   final AuthService auth; // 로그인 (바당 도우미)
   final AiKeyStore aiKey; // 이 기기에 보관한 내 Gemini 키 (바당 도우미)
   final SavedPlacesController saved; // 찜한 곳(♥) — 장소 상세와 나만의 바당길이 함께 씀
+  final ConsentController consent; // 개인정보 동의 — 계정 삭제 화면이 이 기기의 동의 기록을 지울 때 씀
 
   /// 안의 객체가 바뀌지 않으므로 "다시 그려 달라" 는 등록 없이 꺼내기만 합니다. (그래서 initState 에서도 쓸 수 있음)
   static AppScope of(BuildContext context) {

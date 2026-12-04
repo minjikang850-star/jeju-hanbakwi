@@ -134,6 +134,14 @@ class ApiClient {
     return ServerConsent.fromJson(json as Map<String, dynamic>);
   }
 
+  // ---- 계정 삭제 · 탈퇴 (로그인 필요, docs/api.md 의 DELETE /me) ----
+
+  /// 내 기록과 로그인 계정을 모두 지웁니다. 실패하면 code "delete_failed" 인 ApiException
+  Future<void> deleteAccount(String token) async {
+    final uri = Uri.parse('$baseUrl/me');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 30));
+  }
+
   Map<String, String> _auth(String token, String? aiKey) => {
         'Authorization': 'Bearer $token',
         if (aiKey != null) 'X-Gemini-Key': aiKey,

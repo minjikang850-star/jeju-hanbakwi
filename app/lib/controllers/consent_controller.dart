@@ -98,6 +98,17 @@ class ConsentController {
     }
   }
 
+  /// 탈퇴한 뒤: 이 기기의 동의 기록을 지워, 다시 가입할 때 동의부터 다시 받습니다.
+  Future<void> forget() async {
+    _localVersion = null;
+    _checkedUser = null;
+    try {
+      await _vault.delete();
+    } catch (_) {
+      // 저장소를 쓸 수 없으면 지울 것도 없습니다.
+    }
+  }
+
   Future<void> _saveLocal() async {
     _localVersion = PrivacyText.version;
     try {

@@ -331,6 +331,35 @@ class HeroImage {
   static const license = 'Unsplash';
 }
 
+/// 계정 삭제 · 탈퇴 (웹 brand.ts 의 ACCOUNT_TEXT 와 같은 글, docs/api.md 의 DELETE /me).
+/// 스토어 정책상 앱 안에서 직접 탈퇴할 수 있어야 합니다.
+class AccountText {
+  static const link = '계정 삭제';
+  static const pageTitle = '계정 삭제 (탈퇴)';
+  static const intro = '바당올레 계정을 지우면 아래 기록이 모두 바로 지워지고 되돌릴 수 없어요.';
+  static const deletes = [
+    '구글 로그인으로 만든 바당올레 계정 (이메일 · 이름 · 프로필 사진 주소 · 구글 계정 식별자)',
+    '저장한 바당길과 찜한 장소',
+    '바당 도우미 사용 기록과 개인정보 동의 기록',
+    '이 기기에 둔 동의 여부와 내 Gemini 키',
+  ];
+  static const keeps = '구글 계정 자체는 지워지지 않아요. 같은 구글 계정으로 다시 로그인하면 새로 가입돼요 (동의부터 다시).';
+  static String signedInAs(String email) => '$email 계정을 지워요';
+  // 실수로 누르지 않게 이 낱말을 직접 써야 버튼이 눌립니다.
+  static const confirmWord = '탈퇴';
+  static const confirmLabel = "확인을 위해 아래 칸에 '탈퇴' 라고 써 주세요.";
+  static const button = '계정 지우기';
+  static const busy = '지우는 중이에요...';
+  static const error = '계정을 지우지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  static const doneTitle = '계정을 지웠어요';
+  static const doneBody = '그동안 바당올레를 써 주셔서 고마워요. 둘러보기와 코스 짜기는 로그인 없이 계속 쓸 수 있어요.';
+  static const back = '돌아가기';
+  static const loginTitle = '로그인하면 여기서 바로 지울 수 있어요';
+  static const loginBody = '지울 계정을 확인하려고 구글로 로그인해요.';
+  static const loginButton = '구글로 로그인';
+  static const notConfigured = '로그인 설정이 없어 이 화면에서는 지울 수 없어요.';
+}
+
 /// 개인정보 처리방침 · 수집·이용 동의 (원문 docs/privacy.md, 웹 brand.ts 의 PRIVACY_TEXT 와 같은 글).
 /// 글을 바꾸면 그 문서와 version 을 함께 고칩니다. version 은 서버 api/services/consent.py 의 CONSENT_VERSION 과 같아야 합니다.
 typedef PrivacyTable = ({List<String> head, List<List<String>> rows});

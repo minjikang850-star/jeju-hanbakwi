@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../theme.dart';
+import '../screens/account_screen.dart';
 import '../screens/privacy_screen.dart';
 import 'story_widgets.dart';
 
@@ -33,18 +34,30 @@ class FooterNote extends StatelessWidget {
   }
 }
 
-/// 모든 화면 아래의 "개인정보 처리방침" 링크 (웹 layout.tsx 의 footer 링크와 같음)
+/// 모든 화면 아래의 "개인정보 처리방침 · 계정 삭제" 링크 (웹 layout.tsx 의 footer 링크와 같음)
 class _PrivacyLink extends StatelessWidget {
   const _PrivacyLink();
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => PrivacyScreen.open(context),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(vertical: 4),
-        child: Text(PrivacyText.link, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
-      ),
+    return Row(
+      children: [
+        InkWell(
+          onTap: () => PrivacyScreen.open(context),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Text(PrivacyText.link, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          ),
+        ),
+        const Text(' · ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        InkWell(
+          onTap: () => AccountScreen.open(context),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Text(AccountText.link, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -62,6 +62,7 @@ class _BadangAppState extends State<BadangApp> {
       auth: _auth,
       aiKey: _aiKey,
       saved: _saved,
+      consent: _consent,
       child: MaterialApp(
         navigatorKey: _navigatorKey,
         title: Brand.name,
