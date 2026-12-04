@@ -46,12 +46,17 @@ void main() {
     });
   });
 
-  testWidgets('메인에 해녀 이야기, 이어진 장소를 누르면 상세에 해녀 한 줄 + 안전 문구', (tester) async {
+  testWidgets('메인 테마 #해녀: 누르면 해녀 4곳 + 짧은 해녀 안내, 카드 → 상세에 해녀 한 줄 · 안전 문구', (tester) async {
     await pumpApp(tester, FakeApi(places: placesWithoutPhotos()), size: const Size(420, 2400));
-    await tester.scrollUntilVisible(find.text(StoryText.title), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text(StoryText.title), findsOneWidget);
-    await tester.scrollUntilVisible(find.text(haenyeoPlaces.first.line), 200, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text(haenyeoPlaces.first.line));
+    expect(find.text(StoryText.title), findsNothing, reason: '메인에 큰 해녀 섹션 없음');
+    await tester.ensureVisible(find.text('해녀가 일구는 바다'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('해녀가 일구는 바다'));
+    await tester.pumpAndSettle();
+    expect(find.text(StoryText.title), findsOneWidget, reason: '해녀 테마일 때만 짧은 안내');
+    expect(find.textContaining('#해녀'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('법환포구').last, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('법환포구').last);
     await tester.pumpAndSettle();
     expect(find.text(StoryText.placeNoteTitle), findsOneWidget);
     expect(find.text(SafetyText.waterside.body), findsOneWidget);

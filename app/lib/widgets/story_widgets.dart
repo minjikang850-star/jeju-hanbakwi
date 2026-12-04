@@ -6,86 +6,34 @@ import '../models/coast_place.dart';
 import '../theme.dart';
 import 'external_link.dart';
 
-/// 메인의 "이야기 한 꼭지 · 제주 해녀" (웹의 components/HaenyeoStory.tsx).
-/// 해녀 문화 한 단락 + 지켜 줄 것 + 이어지는 장소(누르면 상세) + 출처.
-class HaenyeoStory extends StatelessWidget {
-  const HaenyeoStory({super.key, required this.places, required this.onOpen});
-
-  final List<CoastPlace> places;
-  final void Function(CoastPlace place) onOpen;
+/// 해녀 테마(#해녀)를 골랐을 때 결과 위에 붙는 짧은 안내 (웹의 components/HaenyeoStory.tsx 의 HaenyeoNote).
+/// 해녀 문화 한 줄 + 지켜 줄 것 + 출처. 해녀와 이어지는 곳은 아래 결과 카드로 보여 줍니다.
+class HaenyeoNote extends StatelessWidget {
+  const HaenyeoNote({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final byTitle = {for (final p in places) p.title: p};
-    final linked = [
-      for (final s in haenyeoPlaces)
-        if (byTitle[s.title] != null) (place: byTitle[s.title]!, line: s.line),
-    ];
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.seaglass.withValues(alpha: 0.2),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(StoryText.eyebrow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          const Text(StoryText.title, style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text(StoryText.title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          for (final line in StoryText.body)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(line, style: const TextStyle(height: 1.5)),
-            ),
-          const SizedBox(height: 4),
+          Text(StoryText.body.first, style: const TextStyle(fontSize: 13, height: 1.5)),
+          const SizedBox(height: 6),
           for (final rule in StoryText.rules) _Note(icon: Icons.visibility_outlined, text: rule, warm: true),
-          if (linked.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Text(StoryText.placesHeading, style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            for (final item in linked)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Material(
-                  color: AppColors.surface,
-                  shape: RoundedRectangleBorder(
-                    side: const BorderSide(color: AppColors.line),
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => onOpen(item.place),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(item.place.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                const SizedBox(height: 2),
-                                Text(item.line, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right, color: AppColors.muted),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-          const SizedBox(height: 4),
           Wrap(
             spacing: 10,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text(StoryText.sourceLabel, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-              for (final s in StoryText.sources) LinkText(label: s.label, url: s.url),
+              for (final src in StoryText.sources) LinkText(label: src.label, url: src.url),
             ],
           ),
         ],

@@ -111,9 +111,6 @@ class _CoastScreenState extends State<CoastScreen> {
                     },
                   ),
                   const SizedBox(height: 32),
-                  // 이야기 한 꼭지: 제주 해녀
-                  HaenyeoStory(places: c.places, onOpen: _openPlace),
-                  const SizedBox(height: 32),
                   const SectionTitle(CoastText.areasHeading),
                   AreaCards(
                     covers: c.covers,
@@ -135,6 +132,8 @@ class _CoastScreenState extends State<CoastScreen> {
                       c.reset();
                     },
                   ),
+                  // 해녀 테마: 해녀 이야기 짧은 안내 (참고자료 "이야기 한 꼭지")
+                  if (c.tag == '해녀') ...[const SizedBox(height: 12), const HaenyeoNote()],
                   const SizedBox(height: 16),
                   ..._results(c),
                   const FooterNote(),
@@ -267,6 +266,7 @@ class _ThemeBanners extends StatelessWidget {
     (AppColors.jejustone.withValues(alpha: 0.15), AppColors.secondary), // 노을: 따뜻한 jeju stone
     (AppColors.seaglass.withValues(alpha: 0.25), AppColors.primaryDark), // 해수욕: sea glass
     (AppColors.ink.withValues(alpha: 0.05), AppColors.ink), // 일출: forest green
+    (AppColors.primary.withValues(alpha: 0.1), AppColors.primary), // 해녀: deep ocean
   ];
 
   @override
