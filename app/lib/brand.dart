@@ -81,7 +81,7 @@ class CoastText {
   static const titleMeaning = '제주어로 “오늘은 어느 바다로 갈까요?”';
   static const subtitle = '제주의 바다를 발견하고, 나만의 바당길을 만들어 보세요';
   static const searchLabel = '해안·포구 검색';
-  static const searchPlaceholder = '함덕, 노을, 포구처럼 검색해 보세요';
+  static const searchPlaceholder = '어디로 떠나고 싶으세요? 🔍';
   static const searchButton = '검색하기';
   static const themesHeading = '테마로 떠나는 바다';
   // 테마 배너. tag 는 데이터에 있는 해시태그여야 합니다.
