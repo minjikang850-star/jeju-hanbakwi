@@ -3,6 +3,7 @@
 // "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
 import { Car, Clock, MapPin, RefreshCw } from "lucide-react";
 import { CourseMapView } from "@/components/CourseMapView";
+import { ChipRow } from "@/components/ChipRow";
 import { CourseTimeline } from "@/components/CourseTimeline";
 import { ErrorBox, Loading } from "@/components/States";
 import { chip } from "@/components/ui";
@@ -61,13 +62,17 @@ export default function CoursePage() {
               </button>
             ))}
           </Choice>
-          <Choice label="이런 바다면 좋겠어요 (골라도 되고 안 골라도 돼요)">
-            {c.tags.map((t) => (
-              <button key={t} type="button" onClick={() => c.toggleTag(t)} aria-pressed={c.tag === t} className={chip(c.tag === t)}>
-                #{t}
-              </button>
-            ))}
-          </Choice>
+          {/* 해시태그: 메인 화면과 같은 목록 · 같은 가로 줄(◀ ▶) */}
+          <div className="space-y-2">
+            <h2 className="text-sm font-bold">{COURSE_TEXT.tagLabel}</h2>
+            <ChipRow label={COURSE_TEXT.tagLabel}>
+              {c.tags.map((t) => (
+                <button key={t} type="button" onClick={() => c.toggleTag(t)} aria-pressed={c.tag === t} className={chip(c.tag === t)}>
+                  #{t}
+                </button>
+              ))}
+            </ChipRow>
+          </div>
         </section>
 
         {/* 결과 */}

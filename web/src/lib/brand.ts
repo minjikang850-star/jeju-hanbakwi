@@ -162,6 +162,20 @@ export const PLACE_TEXT = {
   sunLink: "한국천문연구원에서 장소별 시각 확인",
 } as const;
 
+// 찜한 곳(♥) 문구. 장소 상세 기본 정보의 하트, 나만의 바당길 지도. 저장은 docs/api.md 의 /me/saved-places
+export const SAVED_TEXT = {
+  save: "찜하기",
+  saved: "찜했어요",
+  loginToSave: "로그인하고 찜하기",
+  error: "찜을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  heading: "찜한 곳",
+  mapLegend: "♥ 찜한 곳은 지도에 하트로 보여요.",
+  empty: "아직 찜한 곳이 없어요. 장소 기본 정보의 ♥ 로 찜해 보세요.",
+  loginHint: "로그인하면 장소 기본 정보에서 찜한 곳(♥)이 이 지도에 보여요.",
+  loading: "찜한 곳을 불러오는 중이에요...",
+  loadError: "찜한 곳을 불러오지 못했어요.",
+} as const;
+
 // 추천 코스 화면(/coast/course) 문구
 export const COURSE_TEXT = {
   menu: "바당올레 추천코스",
@@ -170,6 +184,7 @@ export const COURSE_TEXT = {
   title: "바당올레 추천코스",
   subtitle: "시간과 권역, 함께 가는 사람을 고르면 해안 명소, 포구, 맛집을 섬을 도는 순서로 이어 드려요.",
   companionLabel: "누구와 가요? (골라도 되고 안 골라도 돼요)",
+  tagLabel: "이런 바다면 좋겠어요 (골라도 되고 안 골라도 돼요)",
   // 동행을 골랐을 때 코스 위에 보여 주는 안내. lib/course.ts 의 COMPANION_PREFS 와 뜻이 맞아야 합니다.
   companionHints: {
     혼자: "혼자 걷기 좋은 산책길·일출·바위 해안을 먼저 골랐어요.",

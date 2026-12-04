@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCoastPlaces } from "./coast";
 import { distanceKm, summarizeCourse, toMinutes } from "./course";
-import { addStop, buildMyCourse, moveStop, MY_COURSE_MAX, parseShared, removeStop, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
+import { addStop, buildMyCourse, moveStop, MY_COURSE_MAX, parseAdd, parseShared, removeStop, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
 
 const places = loadCoastPlaces();
 const [a, b, c] = [places[0], places[6], places[77]];
@@ -72,5 +72,14 @@ describe("searchPlaces (장소 찾기)", () => {
     expect(searchPlaces(places, "  ")).toEqual([]);
     expect(searchPlaces(places, a.title).map((p) => p.id)).toContain(a.id);
     expect(searchPlaces(places, "제주", 3).length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("parseAdd (장소 상세에서 코스 짜기)", () => {
+  it("있는 번호면 그 번호, 없거나 글자면 null", () => {
+    expect(parseAdd(`add=${b.id}`, places)).toBe(b.id);
+    expect(parseAdd("add=99999", places)).toBeNull();
+    expect(parseAdd("add=x", places)).toBeNull();
+    expect(parseAdd("", places)).toBeNull();
   });
 });

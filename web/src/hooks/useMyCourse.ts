@@ -7,16 +7,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError, deleteMyCourse, fetchMyCourses, saveMyCourse } from "@/lib/api";
 import { summarizeCourse } from "@/lib/course";
-import { addStop, buildMyCourse, moveStop, parseShared, removeStop, sharePath, type MyCourse } from "@/lib/myCourse";
+import { addStop, buildMyCourse, moveStop, parseAdd, parseShared, removeStop, sharePath, type MyCourse } from "@/lib/myCourse";
 import { MY_COURSE_TEXT } from "@/lib/brand";
 import { useCoastPlaces } from "./useCoastPlaces";
 import { useRoadRoute } from "./useRoadRoute";
+import { useSavedPlaces } from "./useSavedPlaces";
 
 export type SavedStatus = "idle" | "loading" | "ready" | "error";
 
 export function useMyCourse() {
   const { places, status, retry } = useCoastPlaces();
   const auth = useAuth();
+  const savedPlaces = useSavedPlaces(); // 찜한 곳(♥) — 지도에 하트로
   const [ids, setIds] = useState<number[]>([]);
   const [title, setTitle] = useState("");
   const [shared, setShared] = useState(false); // 공유 링크로 들어왔는지 (안내 한 줄)
@@ -32,9 +34,12 @@ export function useMyCourse() {
   useEffect(() => {
     if (status !== "ready" || loaded) return;
     const fromUrl = parseShared(window.location.search, places);
+    // 장소 상세의 "코스 짜기로 가기"(?add=7): 그 곳 하나로 시작하고 지도에서 그곳을 보여 줍니다.
+    const added = fromUrl.ids.length === 0 ? parseAdd(window.location.search, places) : null;
     // 외부(주소)에서 한 번 읽어 오는 일이라 effect 안에서 상태를 정합니다.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setIds(fromUrl.ids);
+    setIds(added ? [added] : fromUrl.ids);
+    if (added) setActive(added);
     setTitle(fromUrl.title);
     setShared(fromUrl.ids.length > 0);
     if (fromUrl.ids.length > 0) setFitKey((n) => n + 1);
@@ -176,5 +181,6 @@ export function useMyCourse() {
     loadSaved,
     open,
     removeSaved,
+    savedPlaces,
   };
 }

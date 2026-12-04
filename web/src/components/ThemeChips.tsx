@@ -1,11 +1,13 @@
-// 테마 칩 가로 스크롤. selected 가 있으면 그 칩이 주황색으로 표시됩니다.
+
+// 테마 칩 가로 스크롤(◀ ▶ 버튼은 ChipRow). selected 가 있으면 그 칩이 주황색으로 표시됩니다.
+import { ChipRow } from "./ChipRow";
 import { chip } from "./ui";
 
 type Props = { themes: string[]; selected?: string; onSelect: (theme: string) => void };
 
 export function ThemeChips({ themes, selected, onSelect }: Props) {
   return (
-    <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="테마">
+    <ChipRow label="테마">
       {themes.map((theme) => (
         <button
           key={theme}
@@ -18,6 +20,6 @@ export function ThemeChips({ themes, selected, onSelect }: Props) {
           {theme}
         </button>
       ))}
-    </div>
+    </ChipRow>
   );
 }

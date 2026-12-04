@@ -6,18 +6,21 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink, MapPin, Navigation, Route, Sunrise, Sunset } from "lucide-react";
 import { PlaceGuideNotes } from "@/components/PlaceGuideNotes";
+import { SaveHeart } from "@/components/SaveHeart";
 import { PlaceSafetyNotes } from "@/components/PlaceSafetyNotes";
 import { PlaceMapView } from "@/components/PlaceMapView";
 import { PlaceSunInfo } from "@/components/PlaceSunInfo";
 import { PlaceTravelInfo } from "@/components/PlaceTravelInfo";
 import { Empty, ErrorBox, Loading } from "@/components/States";
 import { usePlaceDetail } from "@/hooks/usePlaceDetail";
+import { useSavedPlaces } from "@/hooks/useSavedPlaces";
 import { kakaoDirectionsUrl, kakaoMapUrl } from "@/lib/place";
 import { COAST_TEXT, PLACE_TEXT } from "@/lib/brand";
 
 export default function PlaceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const d = usePlaceDetail(Number(id));
+  const saved = useSavedPlaces(); // 기본 정보 옆 하트(찜)
 
   const back = (
     <Link href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:underline">
@@ -74,9 +77,17 @@ export default function PlaceDetailPage() {
         <div className="space-y-8">
           {/* 기본 정보 */}
           <section aria-labelledby="basic" className="space-y-3">
-            <h2 id="basic" className="text-xl font-extrabold">
-              {PLACE_TEXT.basicHeading}
-            </h2>
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="basic" className="text-xl font-extrabold">
+                {PLACE_TEXT.basicHeading}
+              </h2>
+              <SaveHeart
+                saved={saved.ids.includes(p.id)}
+                loggedIn={saved.loggedIn}
+                error={saved.error}
+                onToggle={() => saved.toggle(p.id, `/coast/${p.id}`)}
+              />
+            </div>
             <PlaceTravelInfo place={p} info={d.info.info} status={d.info.status} />
           </section>
 
@@ -91,7 +102,7 @@ export default function PlaceDetailPage() {
             <div className="flex flex-wrap gap-2">
               <ActionLink href={kakaoDirectionsUrl(p)} icon={<Navigation size={15} aria-hidden="true" />} label={PLACE_TEXT.directions} external primary />
               <ActionLink href={kakaoMapUrl(p)} icon={<MapPin size={15} aria-hidden="true" />} label={PLACE_TEXT.openMap} external />
-              <ActionLink href="/coast/course" icon={<Route size={15} aria-hidden="true" />} label={PLACE_TEXT.course} />
+              <ActionLink href={`/coast/my?add=${p.id}`} icon={<Route size={15} aria-hidden="true" />} label={PLACE_TEXT.course} />
             </div>
           </section>
         </div>

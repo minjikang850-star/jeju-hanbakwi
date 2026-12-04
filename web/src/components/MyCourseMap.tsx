@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import type { CoastPlace } from "@/lib/coast";
 import type { CourseStop } from "@/lib/course";
-import { MY_COURSE_TEXT } from "@/lib/brand";
+import { MY_COURSE_TEXT, SAVED_TEXT } from "@/lib/brand";
 
 type Props = {
   places: CoastPlace[];
@@ -17,6 +17,7 @@ type Props = {
   roadPath: [number, number][] | null; // 실제 도로 선. 없으면 점선으로 잇습니다.
   active: number | null; // 목록에서 고른 장소 번호(id) — 지도가 그곳으로 옮겨 갑니다
   full: boolean; // 코스가 꽉 찼는지
+  savedIds: number[]; // 찜한 곳(♥) — 아직 코스에 없으면 점 대신 하트로
   fitKey: number; // 공유 링크·저장한 코스를 열 때마다 1씩 늘어, 그 코스에 맞춰 보여 줍니다 (0 이면 섬 전체)
   onToggle: (id: number) => void;
 };
@@ -55,6 +56,8 @@ function FitStart({ places, stops, fitKey }: { places: CoastPlace[]; stops: Cour
   return null;
 }
 
+const heartIcon = L.divIcon({ className: "", html: '<div class="pick-heart">♥</div>', iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -13] });
+
 // 목록에서 장소를 누르면 지도를 그곳으로 옮깁니다.
 function FlyTo({ places, active }: { places: CoastPlace[]; active: number | null }) {
   const map = useMap();
@@ -65,7 +68,7 @@ function FlyTo({ places, active }: { places: CoastPlace[]; active: number | null
   return null;
 }
 
-function PlacePopup({ place, no, full, onToggle }: { place: CoastPlace; no: number | null; full: boolean; onToggle: (id: number) => void }) {
+function PlacePopup({ place, no, full, saved, onToggle }: { place: CoastPlace; no: number | null; full: boolean; saved: boolean; onToggle: (id: number) => void }) {
   const map = useMap();
   const picked = no !== null;
   return (
@@ -77,6 +80,7 @@ function PlacePopup({ place, no, full, onToggle }: { place: CoastPlace; no: numb
       <br />
       <span className="text-xs">
         {place.kind} · {place.area}
+        {saved && ` · ♥ ${SAVED_TEXT.heading}`}
       </span>
       <br />
       {!picked && full ? (
@@ -97,8 +101,9 @@ function PlacePopup({ place, no, full, onToggle }: { place: CoastPlace; no: numb
   );
 }
 
-export default function MyCourseMap({ places, stops, roadPath, active, full, fitKey, onToggle }: Props) {
+export default function MyCourseMap({ places, stops, roadPath, active, full, savedIds, fitKey, onToggle }: Props) {
   const order = new Map(stops.map((s, i) => [s.place.id, i + 1]));
+  const saved = new Set(savedIds);
   const line = roadPath ?? stops.map((s) => [s.place.lat, s.place.lng] as [number, number]);
 
   return (
@@ -118,12 +123,18 @@ export default function MyCourseMap({ places, stops, roadPath, active, full, fit
           <Polyline key="straight" className="course-line" positions={line} pathOptions={{ weight: 4, dashArray: "8 8" }} />
         ))}
 
-      {/* 아직 고르지 않은 곳: 작은 점 */}
+      {/* 아직 고르지 않은 곳: 작은 점, 찜한 곳은 하트 (하트가 점보다 위에) */}
       {places
         .filter((p) => !order.has(p.id))
         .map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={isMeal(p) ? dotIcons.meal : dotIcons.sight} title={p.title}>
-            <PlacePopup place={p} no={null} full={full} onToggle={onToggle} />
+          <Marker
+            key={p.id}
+            position={[p.lat, p.lng]}
+            icon={saved.has(p.id) ? heartIcon : isMeal(p) ? dotIcons.meal : dotIcons.sight}
+            title={saved.has(p.id) ? `♥ ${p.title}` : p.title}
+            zIndexOffset={saved.has(p.id) ? 500 : 0}
+          >
+            <PlacePopup place={p} no={null} full={full} saved={saved.has(p.id)} onToggle={onToggle} />
           </Marker>
         ))}
 
@@ -136,7 +147,7 @@ export default function MyCourseMap({ places, stops, roadPath, active, full, fit
           title={`${i + 1}. ${s.place.title}`}
           zIndexOffset={1000}
         >
-          <PlacePopup place={s.place} no={i + 1} full={full} onToggle={onToggle} />
+          <PlacePopup place={s.place} no={i + 1} full={full} saved={saved.has(s.place.id)} onToggle={onToggle} />
         </Marker>
       ))}
     </MapContainer>

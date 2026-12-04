@@ -3,15 +3,16 @@
 // "나만의 바당길 만들기". 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
 // 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 링크로 공유합니다.
 import { useMemo, useState } from "react";
-import { Car, Clock, Hourglass, MapPin, Plus, Route, Share2, Trash2 } from "lucide-react";
+import { Car, Check, Clock, Hourglass, MapPin, Plus, Route, Share2, Trash2 } from "lucide-react";
+import { ChipRow } from "@/components/ChipRow";
 import { MyCourseMapView } from "@/components/MyCourseMapView";
 import { MyCourseStops } from "@/components/MyCourseStops";
 import { ErrorBox, Loading } from "@/components/States";
-import { btnOutline, btnPrimary, card, inputClass } from "@/components/ui";
+import { btnOutline, btnPrimary, card, chip, inputClass } from "@/components/ui";
 import { useMyCourse } from "@/hooks/useMyCourse";
 import { formatDuration } from "@/lib/course";
 import { MY_COURSE_MAX, MY_TITLE_MAX, searchPlaces } from "@/lib/myCourse";
-import { COAST_TEXT, COURSE_TEXT, MY_COURSE_TEXT as T } from "@/lib/brand";
+import { COAST_TEXT, COURSE_TEXT, MY_COURSE_TEXT as T, SAVED_TEXT } from "@/lib/brand";
 
 export default function MyCoursePage() {
   const c = useMyCourse();
@@ -44,9 +45,10 @@ export default function MyCoursePage() {
           {/* 고르는 곳: 지도 + 찾기 */}
           <section aria-label={T.mapLabel} className="space-y-4">
             <div id="my-course-map" className="h-80 scroll-mt-20 overflow-hidden rounded-card border border-line md:h-[28rem]">
-              <MyCourseMapView places={c.places} stops={stops} roadPath={c.roadPath} active={c.active} full={full} fitKey={c.fitKey} onToggle={c.toggle} />
+              <MyCourseMapView places={c.places} stops={stops} roadPath={c.roadPath} active={c.active} full={full} savedIds={c.savedPlaces.ids} fitKey={c.fitKey} onToggle={c.toggle} />
             </div>
             <p className="text-xs text-muted">{T.mapHint}</p>
+            <SavedPlaces c={c} full={full} />
 
             <div className="space-y-2">
               <label htmlFor="my-search" className="text-sm font-bold">
@@ -169,6 +171,52 @@ export default function MyCoursePage() {
           </section>
         </div>
       )}
+    </div>
+  );
+}
+
+// 찜한 곳(♥): 지도에 하트로 보이고, 여기서 바로 코스에 넣을 수 있습니다.
+function SavedPlaces({ c, full }: { c: ReturnType<typeof useMyCourse>; full: boolean }) {
+  const s = c.savedPlaces;
+  if (!s.loggedIn) return <p className="text-xs text-muted">{SAVED_TEXT.loginHint}</p>;
+  const byId = new Map(c.places.map((p) => [p.id, p]));
+  const list = s.ids.map((id) => byId.get(id)).filter((p) => p !== undefined);
+  return (
+    <div className="space-y-2">
+      <h2 className="text-sm font-bold">
+        ♥ {SAVED_TEXT.heading} {list.length > 0 && <span className="font-normal text-muted">{list.length}곳</span>}
+      </h2>
+      {s.status === "loading" ? (
+        <p role="status" className="text-xs text-muted">
+          {SAVED_TEXT.loading}
+        </p>
+      ) : s.status === "error" ? (
+        <p role="alert" className="text-xs font-semibold text-secondary">
+          {SAVED_TEXT.loadError}
+        </p>
+      ) : list.length === 0 ? (
+        <p className="text-xs text-muted">{SAVED_TEXT.empty}</p>
+      ) : (
+        <ChipRow label={SAVED_TEXT.heading}>
+          {list.map((p) => {
+            const picked = c.ids.includes(p.id);
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => (picked ? c.setActive(p.id) : c.add(p.id))}
+                disabled={!picked && full}
+                aria-label={picked ? `${p.title} ${T.added}` : `${p.title} ${T.add}`}
+                className={`${chip(picked)} gap-1 disabled:opacity-50`}
+              >
+                {picked ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
+                {p.title}
+              </button>
+            );
+          })}
+        </ChipRow>
+      )}
+      {list.length > 0 && <p className="text-xs text-muted">{SAVED_TEXT.mapLegend}</p>}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { CoastHero } from "@/components/CoastHero";
 import { HaenyeoNote } from "@/components/HaenyeoStory";
 import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
+import { ChipRow } from "@/components/ChipRow";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
 import { COAST_SECTIONS, tagLabel, type CoastPlace, type CoastSection } from "@/lib/coast";
@@ -111,13 +112,13 @@ export function CoastMain() {
         <h2 id="results-heading" className="text-xl font-extrabold md:text-2xl">
           {COAST_TEXT.resultsHeading}
         </h2>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label={COAST_TEXT.tagsHeading}>
+        <ChipRow label={COAST_TEXT.tagsHeading}>
           {f.tags.map((t) => (
             <button key={t} type="button" onClick={() => f.toggleTag(t)} aria-pressed={f.tag === t} className={chip(f.tag === t)}>
               #{t}
             </button>
           ))}
-        </div>
+        </ChipRow>
         <p className="text-sm text-muted" aria-live="polite">
           {f.query && `"${f.query}" · `}
           {f.area ?? "전체 권역"}

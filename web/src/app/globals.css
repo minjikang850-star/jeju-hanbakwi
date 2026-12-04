@@ -79,6 +79,20 @@ body {
 .pick-dot.is-meal {
   border-color: var(--color-secondary);
 }
+/* 찜한 곳(♥): 점보다 크게, 하트 모양으로 */
+.pick-heart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-secondary);
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.35);
+}
 .course-line {
   stroke: var(--color-primary);
 }

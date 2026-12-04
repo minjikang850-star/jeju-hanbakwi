@@ -26,8 +26,8 @@ export function useCourse() {
   const road = useRoadRoute(useMemo(() => draft.stops.map((s) => s.place.id), [draft]));
   const course = useMemo(() => (road.route ? applyRoadLegs(draft, road.route.legs) : draft), [draft, road.route]);
   const summary = useMemo(() => summarizeCourse(course), [course]);
-  // 테마 칩은 구경할 곳의 태그만 씁니다. (맛집 태그 "카페"·"시장"은 코스의 테마가 아니라서)
-  const tags = useMemo(() => popularTags(places.filter((p) => p.kind !== "맛집")), [places]);
+  // 해시태그는 메인 화면(useCoastFilter)과 같은 목록·순서. 맛집 태그를 고르면 식사 칸을 그 맛집으로 채웁니다.
+  const tags = useMemo(() => popularTags(places), [places]);
 
   // 조건을 바꾸면 첫 번째 코스부터 다시 보여 줍니다.
   const change = <T,>(set: (v: T) => void) => (v: T) => {

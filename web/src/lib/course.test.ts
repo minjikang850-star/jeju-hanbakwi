@@ -137,6 +137,15 @@ describe("누구와 가는지(동행)", () => {
     const seongsan = byId(21);
     expect(pickMeal(meals, seongsan, "혼자")!.id).toBe(pickMeal(meals, seongsan, null)!.id);
   });
+
+  it("맛집 해시태그(#카페)를 고르면 식사 칸을 그 맛집으로 채우고, 구경할 곳은 그대로 코스가 된다", () => {
+    const area = COAST_AREAS.find((a) => places.some((p) => p.area === a && p.kind === "맛집" && p.tags.includes("카페")))!;
+    const course = buildCourse(places, opts({ duration: "하루", area, tag: "카페" }));
+    const meals = course.stops.filter((s) => s.label === "점심" || s.label === "저녁");
+    expect(meals.length).toBeGreaterThan(0);
+    expect(meals[0].place.tags).toContain("카페");
+    expect(course.stops.length).toBeGreaterThanOrEqual(5);
+  });
 });
 
 describe("summarizeCourse (지도·구간 안내)", () => {

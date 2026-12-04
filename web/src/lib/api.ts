@@ -122,3 +122,20 @@ export async function saveMyCourse(token: string, title: string, placeIds: numbe
 export async function deleteMyCourse(token: string, id: number): Promise<void> {
   await sendWithAuth<void>(`/me/courses/${id}`, { token }, { method: "DELETE" });
 }
+
+// ---------- 찜한 곳 (로그인 필요, docs/api.md 의 /me/saved-places) ----------
+
+/** 내가 찜한 장소 번호. 최근에 찜한 것이 먼저 */
+export async function fetchSavedPlaces(token: string): Promise<number[]> {
+  const data = await sendWithAuth<{ items: { place_id: number }[] }>("/me/saved-places", { token });
+  return data.items.map((i) => i.place_id);
+}
+
+/** 찜하기 (이미 찜했으면 그대로). 너무 많으면 code "too_many" 인 ApiError */
+export async function savePlace(token: string, placeId: number): Promise<void> {
+  await sendWithAuth<unknown>(`/me/saved-places/${placeId}`, { token }, { method: "PUT" });
+}
+
+export async function unsavePlace(token: string, placeId: number): Promise<void> {
+  await sendWithAuth<void>(`/me/saved-places/${placeId}`, { token }, { method: "DELETE" });
+}

@@ -65,6 +65,12 @@ export function parseShared(search: string, places: CoastPlace[]): { ids: number
   return { ids, title: (params.get("title") ?? "").trim().slice(0, MY_TITLE_MAX) };
 }
 
+/** 장소 상세의 "코스 짜기로 가기" 가 붙이는 ?add=7 — 그 곳 하나로 코스를 시작합니다. 없는 번호면 null */
+export function parseAdd(search: string, places: CoastPlace[]): number | null {
+  const id = Number(new URLSearchParams(search).get("add"));
+  return Number.isInteger(id) && places.some((p) => p.id === id) ? id : null;
+}
+
 /** 공유 링크의 뒷부분 "/coast/my?ids=1,7,78&title=…" (앞에 사이트 주소를 붙여 씀) */
 export function sharePath(ids: number[], title: string): string {
   const params = new URLSearchParams();

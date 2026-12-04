@@ -157,7 +157,9 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
       }
       continue;
     }
-    const meals = inArea.filter((p) => p.kind === "맛집" && !used.has(p.id));
+    // 고른 해시태그가 맛집 태그(#카페 · #회 …)면 그 맛집 중에서 고릅니다. 맞는 곳이 없으면 모든 맛집에서.
+    const allMeals = inArea.filter((p) => p.kind === "맛집" && !used.has(p.id));
+    const meals = opts.tag ? narrow(allMeals, [opts.tag]) : allMeals;
     const meal = pickMeal(meals, chosen.at(-1)?.place, opts.companion);
     if (meal) {
       used.add(meal.id);
