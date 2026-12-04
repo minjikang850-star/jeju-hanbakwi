@@ -76,7 +76,6 @@ export const COAST_TEXT = {
   searchLabel: "해안·포구 검색",
   searchPlaceholder: "함덕, 노을, 포구처럼 검색해 보세요",
   searchButton: "검색하기",
-  courseMenu: "코스 짜기",
   themesHeading: "테마로 떠나는 바다",
   // 테마 배너. tag 는 데이터에 있는 해시태그여야 합니다 (coast.test.ts 가 검사).
   themes: [

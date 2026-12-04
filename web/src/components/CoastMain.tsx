@@ -1,9 +1,8 @@
 "use client";
 
 // 메인(/) = 해안·포구 화면. 여행 예약 사이트 첫 화면의 흐름을 따릅니다.
-// 사진 배너 + 검색 → 종류 아이콘 줄 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
-import Link from "next/link";
-import { Anchor, ChevronRight, Mountain, Route, Utensils, Waves, type LucideIcon } from "lucide-react";
+// 사진 배너 + 검색 → 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
+import { ChevronRight } from "lucide-react";
 import { AreaCards } from "@/components/AreaCards";
 import { CardRow } from "@/components/CardRow";
 import { CoastCard } from "@/components/CoastCard";
@@ -16,23 +15,19 @@ import { useCoastFilter } from "@/hooks/useCoastFilter";
 import { COAST_KINDS, type CoastKind, type CoastPlace } from "@/lib/coast";
 import { COAST_TEXT } from "@/lib/brand";
 
-// 색은 globals.css 토큰만 씁니다. (옅은 바탕 = 토큰 색에 투명도)
-const KIND_ICON: Record<CoastKind, { Icon: LucideIcon; tone: string }> = {
-  해변: { Icon: Waves, tone: "bg-seaglass/30 text-primary" },
-  "해안 명소": { Icon: Mountain, tone: "bg-jejustone/15 text-secondary" },
-  포구: { Icon: Anchor, tone: "bg-primary/10 text-primary-dark" },
-  맛집: { Icon: Utensils, tone: "bg-ink/10 text-ink" },
-};
-
+// 테마 배너 색. 색은 globals.css 토큰만 씁니다.
+// 모든 칸이 같은 모양(토큰 색 → 흰색으로 옅어지는 그라데이션 + 같은 색 테두리)이고 제목은 같은 ink 라서,
+// 색이 달라도 한 묶음으로 보입니다. 윗줄은 바다(청록 → 깊은 바다 → 숲), 아랫줄은 땅(노을 → 돌 → 바다 유리 → 모래).
+// card = 바탕·테두리, accent = #태그 · 바로가기 글자
 const THEME_TONE = {
-  primary: "bg-jejustone/15 text-secondary", // 노을: 따뜻한 jeju stone
-  secondary: "bg-seaglass/25 text-primary-dark", // 해수욕: sea glass
-  ink: "bg-ink/5 text-ink", // 일출: forest green
-  haenyeo: "bg-primary/10 text-primary", // 해녀: deep ocean
-  stone: "bg-jejustone/25 text-ink", // 이야기: jeju stone
-  sea: "bg-seaglass/40 text-ink", // 생태: sea glass
-  sand: "border border-line bg-surface text-ink", // 먹거리·포구
-  sunset: "bg-secondary/10 text-secondary", // 일출·일몰
+  primary: { card: "from-primary/25 to-surface border-primary/20", accent: "text-primary" }, // 배·물 체험
+  secondary: { card: "from-seaglass/60 to-surface border-seaglass/50", accent: "text-primary-dark" }, // 물가 체험
+  haenyeo: { card: "from-primary/40 to-surface border-primary/30", accent: "text-primary-dark" }, // 해녀
+  ink: { card: "from-ink/30 to-surface border-ink/20", accent: "text-ink" }, // 지질·풍경
+  sunset: { card: "from-jejustone/45 to-surface border-jejustone/35", accent: "text-secondary" }, // 일출·일몰
+  stone: { card: "from-secondary/30 to-surface border-secondary/25", accent: "text-secondary" }, // 이야기
+  sea: { card: "from-seaglass/40 to-surface border-seaglass/40", accent: "text-ink" }, // 생태
+  sand: { card: "from-jejustone/25 to-surface border-jejustone/25", accent: "text-secondary" }, // 먹거리·포구
 } as const;
 
 const kindId = (kind: CoastKind) => `kind-${COAST_KINDS.indexOf(kind)}`;
@@ -57,27 +52,6 @@ export function CoastMain() {
         }}
       />
 
-      {/* 종류 아이콘 줄 — 누르면 그 종류 섹션으로 내려갑니다. 마지막 칸은 코스 짜기 */}
-      <nav aria-label="종류" className="grid grid-cols-5 gap-2">
-        {COAST_KINDS.map((kind) => {
-          const { Icon, tone } = KIND_ICON[kind];
-          return (
-            <a key={kind} href={`#${kindId(kind)}`} className="flex flex-col items-center gap-2 rounded-card py-2 text-center hover:bg-surface">
-              <span className={`flex size-12 items-center justify-center rounded-2xl md:size-14 ${tone}`}>
-                <Icon size={24} aria-hidden="true" />
-              </span>
-              <span className="text-xs font-semibold md:text-sm">{kind}</span>
-            </a>
-          );
-        })}
-        <Link href="/coast/course" className="flex flex-col items-center gap-2 rounded-card py-2 text-center hover:bg-surface">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-white md:size-14">
-            <Route size={24} aria-hidden="true" />
-          </span>
-          <span className="text-xs font-semibold md:text-sm">{COAST_TEXT.courseMenu}</span>
-        </Link>
-      </nav>
-
       {/* 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다. */}
       <SunToday
         onPick={(tag) => {
@@ -101,12 +75,12 @@ export function CoastMain() {
                   f.pickTag(t.tag);
                   scrollToId("results");
                 }}
-                className={`flex h-full w-full flex-col items-start gap-1 rounded-card p-5 text-left transition hover:brightness-95 ${THEME_TONE[t.tone]}`}
+                className={`flex h-full w-full flex-col items-start gap-1 rounded-card border bg-linear-to-br p-5 text-left text-ink transition hover:-translate-y-0.5 hover:shadow-md ${THEME_TONE[t.tone].card}`}
               >
-                <span className="text-xs font-bold opacity-80">#{t.tag}</span>
+                <span className={`text-xs font-bold ${THEME_TONE[t.tone].accent}`}>#{t.tag}</span>
                 <span className="text-lg font-extrabold">{t.title}</span>
-                <span className="text-sm opacity-80">{t.body}</span>
-                <span className="mt-3 inline-flex items-center gap-0.5 rounded-pill bg-surface px-3 py-1 text-xs font-bold">
+                <span className="text-sm text-muted">{t.body}</span>
+                <span className={`mt-3 inline-flex items-center gap-0.5 rounded-pill bg-surface px-3 py-1 text-xs font-bold shadow-sm ${THEME_TONE[t.tone].accent}`}>
                   {COAST_TEXT.themeCta}
                   <ChevronRight size={14} aria-hidden="true" />
                 </span>
