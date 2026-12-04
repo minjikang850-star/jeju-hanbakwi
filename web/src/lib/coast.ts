@@ -66,6 +66,12 @@ export function fromApiCoast(p: ApiCoastPlace): CoastPlace {
   };
 }
 
+/** 테마 배너 하나가 해시태그 여러 개를 묶을 때 (포구와 바다 밥상 = #포구 #맛집 #카페). 데이터에는 낱개 태그만 붙입니다. */
+export const TAG_GROUPS: Record<string, string[]> = { "포구·맛집": ["포구", "맛집", "카페"] };
+export const tagsOf = (tag: string): string[] => TAG_GROUPS[tag] ?? [tag];
+/** 화면에 보일 해시태그 글자 (#포구 #맛집 #카페) */
+export const tagLabel = (tag: string): string => tagsOf(tag).map((t) => `#${t}`).join(" ");
+
 /** 권역·해시태그·검색어 조건을 모두 만족하는 곳만 남깁니다. */
 export function filterCoast(places: CoastPlace[], filter: CoastFilter): CoastPlace[] {
   // 띄어쓰기는 matchesQuery 가 낱말을 나누는 데 쓰므로 여기서 지우지 않습니다.
@@ -73,7 +79,7 @@ export function filterCoast(places: CoastPlace[], filter: CoastFilter): CoastPla
   return places.filter(
     (p) =>
       (filter.area === null || p.area === filter.area) &&
-      (filter.tag === null || p.tags.includes(filter.tag)) &&
+      (filter.tag === null || tagsOf(filter.tag).some((t) => p.tags.includes(t))) &&
       (q === "" || matchesQuery(p, q)),
   );
 }
@@ -110,7 +116,7 @@ export function areaCovers(places: CoastPlace[]): Record<CoastArea, CoastPlace |
 export function sectionOf(place: Pick<CoastPlace, "kind" | "tags">): CoastSection {
   if (place.kind === "맛집") return "맛집";
   if (place.tags.includes("물가 체험")) return "물놀이";
-  if (place.kind === "포구" && place.tags.includes("배·물 체험") && !place.tags.includes("먹거리·포구")) return "배 타기";
+  if (place.kind === "포구" && place.tags.includes("배·물 체험") && !place.tags.includes("포구")) return "배 타기";
   if (place.kind === "해안 명소" && place.tags.includes("지질·풍경")) return "해안 절경";
   return "포구·이야기";
 }

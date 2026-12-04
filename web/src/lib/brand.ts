@@ -88,7 +88,7 @@ export const COAST_TEXT = {
     { tag: "일출·일몰", title: "일출·일몰 예쁜 바다", body: "해 뜨는 동쪽, 노을 지는 서쪽", tone: "sunset" },
     { tag: "이야기", title: "바다에 깃든 이야기", body: "신화·테우·도대불·원담", tone: "stone" },
     { tag: "생태", title: "바다 생명 만나기", body: "철새·문주란·돌고래·산호", tone: "sea" },
-    { tag: "먹거리·포구", title: "포구와 바다 밥상", body: "한식·회·중식·일식·카페", tone: "sand" },
+    { tag: "포구·맛집", title: "포구와 바다 밥상", body: "한식·회·중식·일식·카페", tone: "sand" },
   ],
   themeCta: "보러 가기",
   areasHeading: "권역별로 둘러보기",
@@ -151,7 +151,7 @@ export const PLACE_TEXT = {
   infoNone: "한국관광공사 공식 관광정보에 등록되지 않은 곳이라 주차·운영시간 등은 아직 없어요.",
   infoLoading: "공식 여행 정보를 불러오는 중이에요...",
   infoError: "공식 여행 정보를 지금 불러오지 못했어요.",
-  infoSource: "출처: 한국관광공사 관광정보(TourAPI)",
+  infoSource: "출처: ", // 뒤에 서버가 준 source (한국관광공사 TourAPI 또는 카카오맵) 를 붙입니다
   // 일출·일몰 (서버 GET /coast/sun → 한국천문연구원)
   sunHeading: { 일출: "일출 명소", 일몰: "일몰 명소" },
   sunTimeLabel: { 일출: "오늘 일출", 일몰: "오늘 일몰" },

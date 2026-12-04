@@ -67,7 +67,7 @@ export function PlaceTravelInfo({ place, info, status }: Props) {
         {status === "error" && PLACE_TEXT.infoError}
         {status === "ready" && info?.status === "shops" && PLACE_TEXT.infoShops}
         {status === "ready" && info?.status === "none" && PLACE_TEXT.infoNone}
-        {official && `${PLACE_TEXT.infoSource}${info.updated ? ` · ${info.updated} 수정` : ""}`}
+        {official && `${PLACE_TEXT.infoSource}${info.source}${info.updated ? ` · ${info.updated} 수정` : ""}`}
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupBySection, loadCoastPlaces, sectionOf, badgeOf, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
+import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupBySection, loadCoastPlaces, sectionOf, badgeOf, tagsOf, tagLabel, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
 import { COAST_TEXT, HERO_IMAGE } from "./brand";
 
 const place = (id: number, kind: CoastPlace["kind"], area: CoastPlace["area"], tags: string[]): CoastPlace => ({
@@ -64,7 +64,14 @@ describe("areaCovers", () => {
 describe("테마 배너 (brand.ts)", () => {
   it("배너의 해시태그가 데이터에 있다", () => {
     const tags = popularTags(loadCoastPlaces());
-    for (const t of COAST_TEXT.themes) expect(tags).toContain(t.tag);
+    for (const t of COAST_TEXT.themes) for (const x of tagsOf(t.tag)) expect(tags).toContain(x);
+  });
+  it("포구·맛집 배너는 #포구 #맛집 #카페 로 나눠 보이고, 셋 중 하나만 있어도 걸린다", () => {
+    expect(tagLabel("포구·맛집")).toBe("#포구 #맛집 #카페");
+    expect(tagLabel("노을")).toBe("#노을");
+    const hits = filterCoast(loadCoastPlaces(), { area: null, tag: "포구·맛집" });
+    expect(hits.some((p) => p.kind === "포구")).toBe(true);
+    expect(hits.some((p) => p.tags.includes("카페"))).toBe(true);
   });
 });
 
@@ -73,13 +80,13 @@ describe("sectionOf · groupBySection · countByArea · popularTags", () => {
     expect(sectionOf({ kind: "해변", tags: ["해수욕", "물가 체험"] })).toBe("물놀이");
     expect(sectionOf({ kind: "포구", tags: ["스노클링", "물가 체험"] })).toBe("물놀이");
     expect(sectionOf({ kind: "포구", tags: ["배 타기", "배·물 체험"] })).toBe("배 타기");
-    expect(sectionOf({ kind: "포구", tags: ["배 타기", "배·물 체험", "먹거리·포구"] })).toBe("포구·이야기"); // 배가 뜨는 항구
+    expect(sectionOf({ kind: "포구", tags: ["배 타기", "배·물 체험", "포구"] })).toBe("포구·이야기"); // 배가 뜨는 항구
     expect(sectionOf({ kind: "해안 명소", tags: ["산책", "지질·풍경"] })).toBe("해안 절경");
     expect(sectionOf({ kind: "해안 명소", tags: ["해녀"] })).toBe("포구·이야기");
     expect(sectionOf({ kind: "맛집", tags: ["물가 체험"] })).toBe("맛집");
     // 카드 이름표: 맛집 섹션은 식당이면 맛집, #카페면 카페. 다른 섹션은 섹션 이름 그대로
-    expect(badgeOf({ kind: "맛집", tags: ["회", "먹거리·포구"] })).toBe("맛집");
-    expect(badgeOf({ kind: "맛집", tags: ["카페", "먹거리·포구"] })).toBe("카페");
+    expect(badgeOf({ kind: "맛집", tags: ["회", "맛집"] })).toBe("맛집");
+    expect(badgeOf({ kind: "맛집", tags: ["카페"] })).toBe("카페");
     expect(badgeOf({ kind: "해변", tags: ["물가 체험", "카페"] })).toBe("물놀이");
   });
   it("실제 135곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 76", () => {
@@ -130,6 +137,10 @@ describe("임시 데이터", () => {
       expect(COAST_AREAS).toContain(p.area);
     }
     expect(new Set(data.map((p) => p.id)).size).toBe(data.length);
+  });
+  it("맛집 76곳은 모두 사진과 출처가 있다", () => {
+    const food = loadCoastPlaces().filter((p) => p.kind === "맛집");
+    expect(food.filter((p) => !p.image?.author || !p.image.license).map((p) => p.title)).toEqual([]);
   });
 
   it("id 가 겹치지 않고 작은 번호부터 차례로 있다 (DB 시드 supabase/seed_coast.sql 이 같은 번호를 씀, 지운 맛집 번호는 비어 있음)", () => {

@@ -12,7 +12,7 @@ import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
-import { COAST_SECTIONS, type CoastPlace, type CoastSection } from "@/lib/coast";
+import { COAST_SECTIONS, tagLabel, type CoastPlace, type CoastSection } from "@/lib/coast";
 import { COAST_TEXT } from "@/lib/brand";
 
 // 테마 배너 색. 색은 globals.css 토큰만 씁니다.
@@ -27,7 +27,7 @@ const THEME_TONE = {
   sunset: { card: "from-jejustone/45 to-surface border-jejustone/35", accent: "text-secondary" }, // 일출·일몰
   stone: { card: "from-secondary/30 to-surface border-secondary/25", accent: "text-secondary" }, // 이야기
   sea: { card: "from-seaglass/40 to-surface border-seaglass/40", accent: "text-ink" }, // 생태
-  sand: { card: "from-jejustone/25 to-surface border-jejustone/25", accent: "text-secondary" }, // 먹거리·포구
+  sand: { card: "from-jejustone/25 to-surface border-jejustone/25", accent: "text-secondary" }, // 포구·맛집
 } as const;
 
 const sectionId = (section: CoastSection) => `section-${COAST_SECTIONS.indexOf(section)}`;
@@ -77,7 +77,7 @@ export function CoastMain() {
                 }}
                 className={`flex h-full w-full flex-col items-start gap-1 rounded-card border bg-linear-to-br p-5 text-left text-ink transition hover:-translate-y-0.5 hover:shadow-md ${THEME_TONE[t.tone].card}`}
               >
-                <span className={`text-xs font-bold ${THEME_TONE[t.tone].accent}`}>#{t.tag}</span>
+                <span className={`text-xs font-bold ${THEME_TONE[t.tone].accent}`}>{tagLabel(t.tag)}</span>
                 <span className="text-lg font-extrabold">{t.title}</span>
                 <span className="text-sm text-muted">{t.body}</span>
                 <span className={`mt-3 inline-flex items-center gap-0.5 rounded-pill bg-surface px-3 py-1 text-xs font-bold shadow-sm ${THEME_TONE[t.tone].accent}`}>
@@ -120,7 +120,7 @@ export function CoastMain() {
         <p className="text-sm text-muted" aria-live="polite">
           {f.query && `"${f.query}" · `}
           {f.area ?? "전체 권역"}
-          {f.tag && ` · #${f.tag}`} — {f.total}곳
+          {f.tag && ` · ${tagLabel(f.tag)}`} — {f.total}곳
           {filtered && (
             <button type="button" onClick={f.reset} className="ml-2 font-semibold text-secondary underline">
               모두 보기
