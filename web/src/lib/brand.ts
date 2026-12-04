@@ -80,11 +80,13 @@ export const COAST_TEXT = {
   themesHeading: "테마로 떠나는 바다",
   // 테마 배너. tag 는 데이터에 있는 해시태그여야 합니다 (coast.test.ts 가 검사).
   themes: [
-    // 트윈쉽스 참고자료 3절의 분류 7가지. tag 는 모든 장소에 붙인 테마 태그와 같아야 합니다 (coast.test.ts 가 검사).
+    // 트윈쉽스 참고자료 3절의 분류 7가지 + 일출·일몰 = 8개(4개씩 2줄). tag 는 모든 장소에 붙인 테마 태그와 같아야 합니다 (coast.test.ts 가 검사).
     { tag: "배·물 체험", title: "배 타고 보는 바다", body: "도항선·유람선·잠수함·요트", tone: "primary" },
     { tag: "물가 체험", title: "바다에 발 담그기", body: "해수욕·카약·스노클링", tone: "secondary" },
     { tag: "해녀", title: "해녀가 일구는 바다", body: "물질하는 포구와 해녀 밥상", tone: "haenyeo" },
     { tag: "지질·풍경", title: "화산이 빚은 해안", body: "절벽·주상절리·해안길 풍경", tone: "ink" },
+    // 일출·일몰: 참고자료 분류 밖이지만 바당올레가 원래 보여 주던 테마 (태그 "일출"·"노을" 이 있는 곳)
+    { tag: "일출·일몰", title: "일출·일몰 예쁜 바다", body: "해 뜨는 동쪽, 노을 지는 서쪽", tone: "sunset" },
     { tag: "이야기", title: "바다에 깃든 이야기", body: "신화·테우·도대불·원담", tone: "stone" },
     { tag: "생태", title: "바다 생명 만나기", body: "철새·문주란·돌고래·산호", tone: "sea" },
     { tag: "먹거리·포구", title: "포구와 바다 밥상", body: "회·해산물·시장·카페", tone: "sand" },

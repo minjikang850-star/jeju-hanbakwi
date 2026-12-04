@@ -32,6 +32,7 @@ const THEME_TONE = {
   stone: "bg-jejustone/25 text-ink", // 이야기: jeju stone
   sea: "bg-seaglass/40 text-ink", // 생태: sea glass
   sand: "border border-line bg-surface text-ink", // 먹거리·포구
+  sunset: "bg-secondary/10 text-secondary", // 일출·일몰
 } as const;
 
 const kindId = (kind: CoastKind) => `kind-${COAST_KINDS.indexOf(kind)}`;
@@ -90,9 +91,10 @@ export function CoastMain() {
         <h2 id="themes-heading" className="text-xl font-extrabold md:text-2xl">
           {COAST_TEXT.themesHeading}
         </h2>
-        <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:px-0">
+        {/* 8개를 넓은 화면은 4개씩 2줄, 휴대폰은 2개씩 4줄 */}
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {COAST_TEXT.themes.map((t) => (
-            <li key={t.tag} className="w-72 shrink-0 snap-start md:w-auto">
+            <li key={t.tag}>
               <button
                 type="button"
                 onClick={() => {
