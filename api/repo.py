@@ -17,6 +17,9 @@
   list_saved_places(user_id) → 그 사람이 찜한 곳 [{place_id, created_at}] (최근 순)
   add_saved_place(user_id, place_id, title) → 찜한 곳 {place_id, created_at}
   delete_saved_place(user_id, place_id) → 찜 풀기 (없어도 그대로)
+  get_consent(user_id) / add_consent(user_id, version) → 개인정보 동의 기록
+  delete_user_records(user_id) → 그 사람의 trips · chat_usage 기록을 모두 지움
+  delete_auth_user(user_id) → Supabase 로그인 계정을 지움 (탈퇴)
 """
 
 from functools import lru_cache
@@ -155,6 +158,15 @@ class SupabaseRepo:
         row = {"user_id": user_id, "title": "개인정보 수집·이용 동의", "itinerary": {"kind": self.CONSENT_KIND, "version": version}}
         saved = self.db.table("trips").insert(row).execute().data[0]
         return {"version": version, "agreed_at": saved["created_at"]}
+
+    # ---------- 계정 삭제 (탈퇴) ----------
+    def delete_user_records(self, user_id: str) -> None:
+        """표마다 on delete cascade 가 있지만, 로그인 계정을 지우기 전에 user_id 로 직접 지워 둡니다."""
+        self.db.table("trips").delete().eq("user_id", user_id).execute()
+        self.db.table("chat_usage").delete().eq("user_id", user_id).execute()
+
+    def delete_auth_user(self, user_id: str) -> None:
+        self.db.auth.admin.delete_user(user_id)
 
 
 def get_repo() -> SupabaseRepo:

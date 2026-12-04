@@ -77,6 +77,8 @@ class FakeRepo:
         self.my_courses: list[dict] = []  # {id, user_id, title, place_ids, created_at}
         self.saved_places: list[dict] = []  # {user_id, place_id, title, created_at}
         self.consents: list[dict] = []  # {user_id, version, agreed_at}
+        self.deleted_users: list[str] = []  # 지운 로그인 계정
+        self.fail_auth_delete = False  # True 면 로그인 계정 지우기가 실패하는 척
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -145,3 +147,14 @@ class FakeRepo:
         item = {"user_id": user_id, "version": version, "agreed_at": datetime.now(timezone.utc).isoformat()}
         self.consents.append(item)
         return {"version": version, "agreed_at": item["agreed_at"]}
+
+    def delete_user_records(self, user_id):
+        self.chat_usage = [r for r in self.chat_usage if r["user_id"] != user_id]
+        self.my_courses = [c for c in self.my_courses if c["user_id"] != user_id]
+        self.saved_places = [s for s in self.saved_places if s["user_id"] != user_id]
+        self.consents = [c for c in self.consents if c["user_id"] != user_id]
+
+    def delete_auth_user(self, user_id):
+        if self.fail_auth_delete:
+            raise RuntimeError("가짜 로그인 서버 오류")
+        self.deleted_users.append(user_id)
