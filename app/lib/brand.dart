@@ -223,3 +223,12 @@ class ChatText {
   static const keyClear = '키 지우기';
   static const keyCheckFailed = '키를 확인하지 못했어요.';
 }
+
+/// 메인 배너 사진 (웹 brand.ts 의 HERO_IMAGE 와 같은 사진). 바꾸려면 웹과 함께 여기만 고치세요.
+/// Unsplash 라이선스: 허락·출처 표시 없이 무료로 쓸 수 있지만, 그래도 출처를 배너에 적습니다.
+class HeroImage {
+  static const src = 'https://images.unsplash.com/photo-1654784229968-b57e492882b4?w=2000&q=80';
+  static const caption = '에메랄드빛 제주 바다';
+  static const author = 'Jieun Lim';
+  static const license = 'Unsplash';
+}

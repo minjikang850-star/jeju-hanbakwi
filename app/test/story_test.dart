@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
@@ -68,5 +70,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(StoryText.placeNoteTitle), findsOneWidget);
     expect(find.text(SafetyText.waterside.body), findsOneWidget);
+  });
+
+  test('메인 배너 사진·검색 문구는 웹 brand.ts 와 같다', () {
+    final web = File('../web/src/lib/brand.ts').readAsStringSync();
+    expect(web, contains(HeroImage.src));
+    expect(web, contains(HeroImage.author));
+    expect(web, contains('searchPlaceholder: "${CoastText.searchPlaceholder}"'));
   });
 }

@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
-import '../models/coast_place.dart';
 import '../theme.dart';
-import 'coast_photo.dart';
 
 /// 메인 맨 위의 큰 사진 배너 + 검색칸. (웹의 CoastHero)
-/// 사진은 데이터에서 사진이 있는 첫 곳을 쓰고, 없거나 못 불러오면 바다색 배경이 보입니다.
+/// 사진은 웹과 같은 brand.dart 의 HeroImage 이고, 불러오는 중이거나 못 불러오면 바다색 배경이 보입니다.
 class CoastHero extends StatelessWidget {
-  const CoastHero({super.key, required this.hero, required this.search, required this.onSearch});
-  final CoastPlace? hero;
+  const CoastHero({super.key, required this.search, required this.onSearch});
   final TextEditingController search;
   final ValueChanged<String> onSearch;
 
   @override
   Widget build(BuildContext context) {
-    final hero = this.hero;
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.card),
       child: Container(
@@ -25,7 +21,14 @@ class CoastHero extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            if (hero != null) Positioned.fill(child: CoastPhoto(place: hero)),
+            Positioned.fill(
+              child: Image.network(
+                HeroImage.src,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) => progress == null ? child : const SizedBox.shrink(),
+                errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+              ),
+            ),
             // 사진 위 글자가 잘 읽히도록 아래쪽을 어둡게 덮습니다.
             Positioned.fill(
               child: DecoratedBox(
@@ -62,8 +65,18 @@ class CoastHero extends StatelessWidget {
                 ],
               ),
             ),
-            if (hero != null)
-              Positioned(right: 10, bottom: 8, child: PhotoCredit(place: hero, prefix: '사진: ${hero.title} · ')),
+            Positioned(
+              right: 10,
+              bottom: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(4)),
+                child: const Text(
+                  '사진: ${HeroImage.caption} · ${HeroImage.author} · ${HeroImage.license}',
+                  style: TextStyle(fontSize: 10, color: Colors.white),
+                ),
+              ),
+            ),
           ],
         ),
       ),

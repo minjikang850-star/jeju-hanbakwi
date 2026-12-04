@@ -79,7 +79,6 @@ class _CoastScreenState extends State<CoastScreen> {
                 children: [
                   const Padding(padding: EdgeInsets.only(bottom: 12), child: BrandLogo()),
                   CoastHero(
-                    hero: c.hero,
                     search: _search,
                     onSearch: (text) {
                       c.search(text);
