@@ -58,7 +58,7 @@ def test_recommend_returns_db_places_in_order(client, use_ai):
     assert [p["id"] for p in body["places"]] == [1, 2]
     assert body["places"][0] == {"id": 1, "title": "함덕해수욕장", "kind": "해변", "area": "동부"}
     assert body["is_course"] is False
-    assert body["sources"] == ["해안·포구 47곳 (바당올레)"]
+    assert body["sources"] == ["바당올레 해안·포구 장소 목록"]
 
 
 def test_made_up_place_ids_are_dropped(client, use_ai):
@@ -108,7 +108,7 @@ def test_place_info_tool_gives_only_official_fields(client, use_ai, monkeypatch)
     result = fake.seen["results"][0]["result"]
     assert result["status"] == "official"
     assert result["fields"] == {"hours": "06:00~18:00", "parking": "가능"}  # 없는 칸은 넘기지 않음
-    assert body["sources"] == ["해안·포구 47곳 (바당올레)", "한국관광공사 관광정보(TourAPI)"]
+    assert body["sources"] == ["바당올레 해안·포구 장소 목록", "한국관광공사 관광정보(TourAPI)"]
 
 
 def test_place_info_tool_unknown_place_and_down(client, use_ai, monkeypatch):
