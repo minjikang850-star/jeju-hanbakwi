@@ -29,6 +29,9 @@ const THEME_TONE = {
   secondary: "bg-seaglass/25 text-primary-dark", // 해수욕: sea glass
   ink: "bg-ink/5 text-ink", // 일출: forest green
   haenyeo: "bg-primary/10 text-primary", // 해녀: deep ocean
+  stone: "bg-jejustone/25 text-ink", // 이야기: jeju stone
+  sea: "bg-seaglass/40 text-ink", // 생태: sea glass
+  sand: "border border-line bg-surface text-ink", // 먹거리·포구
 } as const;
 
 const kindId = (kind: CoastKind) => `kind-${COAST_KINDS.indexOf(kind)}`;

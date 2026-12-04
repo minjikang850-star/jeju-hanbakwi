@@ -30,7 +30,7 @@ async function getJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** 해안·포구 전체. 47곳 정도라 한 번에 받아 화면에서 거릅니다. (docs/api.md 의 GET /coast) */
+/** 해안·포구 전체. 100곳이 안 되어 한 번에 받아 화면에서 거릅니다. (docs/api.md 의 GET /coast) */
 export async function fetchCoastPlaces(): Promise<CoastPlace[]> {
   const data = await getJson<{ items: ApiCoastPlace[]; total: number }>("/coast");
   return data.items.map(fromApiCoast);

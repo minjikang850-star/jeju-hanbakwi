@@ -9,7 +9,7 @@ const titles = new Set((sample as { title: string }[]).map((p) => p.title));
 const byTitle = (t: string) => (sample as { title: string; tags: string[]; kind: string }[]).find((p) => p.title === t)!;
 
 describe("이야기 한 꼭지: 제주 해녀 (트윈쉽스 참고자료 3.6)", () => {
-  it("이어지는 장소는 모두 바당올레 47곳 안에 있다 (지어낸 장소 없음)", () => {
+  it("이어지는 장소는 모두 바당올레 장소 목록 안에 있다 (지어낸 장소 없음)", () => {
     for (const p of HAENYEO_PLACES) expect(titles.has(p.title), p.title).toBe(true);
   });
   it("참고자료의 사실(2016 유네스코 · 불턱)과 지킬 것(촬영 동의 · 보기만)이 들어 있다", () => {

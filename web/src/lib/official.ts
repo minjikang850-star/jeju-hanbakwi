@@ -19,6 +19,8 @@ const visitJeju = (label: string, contentsId: string): OfficialLink => ({
   url: `https://www.visitjeju.net/kr/detail/view?contentsid=${contentsId}`,
 });
 const FERRY: OfficialLink = { label: "여객선 운항·예매 (한국해운조합)", url: "https://island.theksa.co.kr/" };
+// 운영처 등 비짓제주 밖의 공식 링크
+const op = (label: string, url: string): OfficialLink => ({ label, url });
 
 // 장소 이름 → 안내. 이름은 coast-sample.json 의 title 과 같아야 합니다(테스트가 검사).
 const GUIDES: Record<string, Partial<PlaceGuide>> = {
@@ -45,7 +47,26 @@ const GUIDES: Record<string, Partial<PlaceGuide>> = {
   사계해안: { cautions: ["보호구역"] }, // 사람·동물 발자국 화석 지대
   수월봉: { cautions: ["보호구역"] }, // 지질명소
   광치기해변: { cautions: ["해녀"] }, // 썰물 때 드러나는 바위 해안이 마을어장
+  // ---- 트윈쉽스 참고자료의 해안 장소 (48~73). 링크는 참고자료의 "공식 링크" 칸 ----
+  "우도 잠수함": { needs: ["운항 시간", "요금"], links: [visitJeju("비짓제주 · 우도 잠수함", "CONT_000000000500476"), op("운영처 (제주씨월드)", "https://jejuseaworld.co.kr/")] },
+  "성산포 유람선": { needs: ["운항 시간", "요금"], links: [op("운영처 (성산포유람선)", "http://www.seongsanpocruise.co.kr/")] },
+  "김녕 요트투어": { needs: ["운항 시간", "요금"], links: [op("운영처 (김녕요트투어)", "http://www.gimnyeongyacht.co.kr/")] },
+  "월정리 투명카약·SUP": { needs: ["운영 시간", "요금"], links: [visitJeju("비짓제주 · 월정리 투명카약", "CNTS_000000000018444")] },
+  "판포포구 스노클링": { needs: ["물때", "이용 구역"], links: [visitJeju("비짓제주 · 판포포구", "CNTS_000000000022542")] },
+  "산방산 유람선 (화순항)": { needs: ["운항 시간", "요금"], links: [op("운영처 (산방산 유람선)", "https://www.jejuyr.co.kr/bbs/page.php?hid=page1")] },
+  "서귀포 잠수함 (문섬)": { needs: ["운항 시간", "요금"], links: [op("운영처 (서귀포 잠수함)", "https://www.submarine.co.kr/submarine/egovSubmarineList.do")] },
+  "서귀포 유람선": { needs: ["운항 시간", "요금"], links: [op("운영처 (서귀포 유람선)", "https://seogwipocruise.com/22")] },
+  "중문 요트투어": { needs: ["운항 시간", "요금"], links: [op("운영처 (퍼시픽리솜)", "https://www.resom.co.kr/pacific/")] },
+  "중문 제트보트": { needs: ["운항 시간", "탑승 제한", "요금"], links: [op("운영처 (퍼시픽리솜 제트보트)", "http://www.resom.co.kr/pacific/jetboat/divingzet.asp")] },
+  "추자도 여객선 (제주항)": { needs: ["운항 시간", "결항 여부"], links: [op("운항현황 (한국해양교통안전공단)", "https://komsa.or.kr/prog/pssgCurState/kor/sub03_0202/list.do?jbcd=G")] },
+  제주해녀박물관: { needs: ["관람 시간"], links: [op("제주특별자치도 해녀", "https://www.jeju.go.kr/haenyeo/index.htm")] },
+  "토끼섬 문주란 자생지": { cautions: ["보호구역"] }, // 천연기념물, 섬 진입·채취 금지
+  "문섬 연산호 군락": { cautions: ["보호구역"] }, // 천연기념물, 산호 접촉·채취 금지
+  산방산: { cautions: ["보호구역"] }, // 정상부 출입 제한
 };
+
+/** 해녀 태그가 있어도 작업장·마을어장이 아니라 "보기만" 주의를 붙이지 않는 곳 (전시관) */
+const NOT_WORKPLACE = new Set(["제주해녀박물관"]);
 
 /** 안내 표에 있는 장소 이름 목록 (테스트용) */
 export const GUIDED_TITLES = Object.keys(GUIDES);
@@ -58,7 +79,7 @@ export function guideFor(place: { title: string; tags: string[]; kind: string })
   const row = GUIDES[place.title] ?? {};
   const cautions = new Set<Caution>(row.cautions ?? []);
   // 해녀 식당가(맛집)는 작업장이 아니므로 뺍니다.
-  if (place.tags.includes("해녀") && place.kind !== "맛집") cautions.add("해녀");
+  if (place.tags.includes("해녀") && place.kind !== "맛집" && !NOT_WORKPLACE.has(place.title)) cautions.add("해녀");
   const guide: PlaceGuide = { needs: row.needs ?? [], links: row.links ?? [], cautions: [...cautions] };
   return guide.needs.length || guide.links.length || guide.cautions.length ? guide : null;
 }

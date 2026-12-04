@@ -44,7 +44,7 @@ describe("답 → 말풍선", () => {
       { id: 2, title: "협재해수욕장", kind: "해변", area: "서부" },
     ],
     is_course: true,
-    sources: ["해안·포구 47곳 (바당올레)"],
+    sources: ["바당올레 해안·포구 장소 목록"],
   };
   it("서버 답을 그대로 옮긴다", () => {
     const m = fromReply(7, reply);
