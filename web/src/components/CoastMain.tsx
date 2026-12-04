@@ -8,7 +8,7 @@ import { AreaCards } from "@/components/AreaCards";
 import { CardRow } from "@/components/CardRow";
 import { CoastCard } from "@/components/CoastCard";
 import { CoastHero } from "@/components/CoastHero";
-import { HaenyeoStory } from "@/components/HaenyeoStory";
+import { HaenyeoNote } from "@/components/HaenyeoStory";
 import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
 import { chip } from "@/components/ui";
@@ -28,6 +28,7 @@ const THEME_TONE = {
   primary: "bg-jejustone/15 text-secondary", // 노을: 따뜻한 jeju stone
   secondary: "bg-seaglass/25 text-primary-dark", // 해수욕: sea glass
   ink: "bg-ink/5 text-ink", // 일출: forest green
+  haenyeo: "bg-primary/10 text-primary", // 해녀: deep ocean
 } as const;
 
 const kindId = (kind: CoastKind) => `kind-${COAST_KINDS.indexOf(kind)}`;
@@ -86,7 +87,7 @@ export function CoastMain() {
         <h2 id="themes-heading" className="text-xl font-extrabold md:text-2xl">
           {COAST_TEXT.themesHeading}
         </h2>
-        <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:px-0">
+        <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:px-0">
           {COAST_TEXT.themes.map((t) => (
             <li key={t.tag} className="w-72 shrink-0 snap-start md:w-auto">
               <button
@@ -109,9 +110,6 @@ export function CoastMain() {
           ))}
         </ul>
       </section>
-
-      {/* 이야기 한 꼭지: 제주 해녀 */}
-      <HaenyeoStory places={f.all} />
 
       <section aria-labelledby="areas-heading" className="space-y-4">
         <h2 id="areas-heading" className="text-xl font-extrabold md:text-2xl">
@@ -150,6 +148,8 @@ export function CoastMain() {
             </button>
           )}
         </p>
+        {/* 해녀 테마: 해녀 이야기 짧은 안내 (참고자료 "이야기 한 꼭지") */}
+        {f.tag === "해녀" && <HaenyeoNote />}
       </section>
 
       {f.status === "loading" ? (

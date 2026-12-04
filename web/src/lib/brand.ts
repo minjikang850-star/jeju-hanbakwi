@@ -57,7 +57,6 @@ export const STORY_TEXT = {
     "해녀의 일은 생업이에요. 작업을 찍을 때는 먼저 동의를 받아 주세요.",
     "해녀 작업장·마을어장·불턱은 보기만 하고 들어가거나 채취하지 않아요.",
   ],
-  placesHeading: "해녀와 이어지는 바다",
   placeNoteTitle: "해녀 이야기",
   sourceLabel: "출처:",
   sources: [
@@ -84,6 +83,8 @@ export const COAST_TEXT = {
     { tag: "노을", title: "노을 지는 서쪽 바다", body: "해 질 녘에 걷기 좋은 해안", tone: "primary" },
     { tag: "해수욕", title: "물놀이하기 좋은 해변", body: "얕고 맑은 바다에서 첨벙", tone: "secondary" },
     { tag: "일출", title: "해 뜨는 동쪽 바다", body: "부지런한 아침의 선물", tone: "ink" },
+    // 이야기 한 꼭지 "제주 해녀" (트윈쉽스 참고자료 3.6). 고르면 결과 위에 짧은 해녀 안내(STORY_TEXT)가 붙음
+    { tag: "해녀", title: "해녀가 일구는 바다", body: "물질하는 포구와 해녀 밥상", tone: "haenyeo" },
   ],
   themeCta: "보러 가기",
   areasHeading: "권역별로 둘러보기",

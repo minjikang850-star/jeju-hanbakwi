@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import sample from "./coast-sample.json";
 import { HAENYEO_PLACES, storyLineFor } from "./story";
 import { safetyFor } from "./official";
-import { OFFICIAL_LINKS, SAFETY_TEXT, STORY_TEXT } from "./brand";
+import { filterCoast, fromApiCoast, type ApiCoastPlace } from "./coast";
+import { COAST_TEXT, OFFICIAL_LINKS, SAFETY_TEXT, STORY_TEXT } from "./brand";
 
 const titles = new Set((sample as { title: string }[]).map((p) => p.title));
 const byTitle = (t: string) => (sample as { title: string; tags: string[]; kind: string }[]).find((p) => p.title === t)!;
@@ -17,6 +18,12 @@ describe("이야기 한 꼭지: 제주 해녀 (트윈쉽스 참고자료 3.6)", 
     expect(text).toContain("불턱");
     expect(text).toContain("동의");
     expect(text).toContain("보기만");
+  });
+  it("메인 테마 #해녀 를 고르면 해녀와 이어진 4곳이 모두 나온다", () => {
+    expect(COAST_TEXT.themes.map((t) => t.tag)).toContain("해녀");
+    const places = (sample as unknown as ApiCoastPlace[]).map(fromApiCoast);
+    const shown = filterCoast(places, { area: null, tag: "해녀", query: "" }).map((p) => p.title);
+    expect(new Set(shown)).toEqual(new Set(HAENYEO_PLACES.map((p) => p.title)));
   });
   it("장소 한 줄: 해녀와 이어진 곳만", () => {
     expect(storyLineFor("법환포구")).toContain("해녀");

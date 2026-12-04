@@ -35,7 +35,6 @@ export function useCoastFilter() {
       setDraft("");
       setQuery("");
     },
-    all,
     total: filtered.length,
     groups: groupByKind(filtered),
     areaCounts: countByArea(all),
