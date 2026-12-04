@@ -190,11 +190,12 @@ class RouteLeg(BaseModel):
     from_id: int
     to_id: int
     km: float          # 도로 거리 (소수 첫째 자리)
-    minutes: int       # 차로 가는 시간 (올림한 분, 막힘·신호·주차 제외)
+    minutes: int       # 고른 이동수단으로 가는 시간 (올림한 분)
 
 
 class CoastRoute(BaseModel):
     source: str                 # 어디서 계산했나 ("osrm")
+    mode: str                   # 이동수단 car · transit · walk
     legs: list[RouteLeg]
     path: list[list[float]]     # 지도에 그릴 도로 선 [[위도, 경도], ...]
     total_km: float

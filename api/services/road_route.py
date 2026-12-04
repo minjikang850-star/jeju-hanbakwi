@@ -6,6 +6,7 @@ OSRM(OpenStreetMap 도로 자료로 길을 찾는 서버)에 실제 도로 경�
 - 좌표는 화면에서 받지 않고 DB 에서 꺼냅니다. (아무 좌표나 넣어 이 서버를 남의 길찾기 중계에 쓰지 못하게)
 - 같은 순서는 기억해 두었다가 다시 묻지 않습니다. 공개 시험 서버는 "초당 1번 정도" 만 쓰라는 규칙이 있어서입니다.
 - 시간은 도로 길이·제한 속도로 어림한 값이라 막히는 길·신호·주차는 들어 있지 않습니다.
+- 이동수단(자차·대중교통·도보)은 같은 도로 경로를 쓰고 시간만 다르게 셉니다. (OSRM 공개 서버는 차 길만 알려 줘서)
 """
 
 import math
@@ -25,6 +26,22 @@ class RouteUnavailable(Exception):
 
 
 Point = tuple[float, float]  # (위도, 경도)
+
+MODES = ("car", "transit", "walk")
+WALK_KMH = 4  # 걷는 빠르기
+BUS_KMH = 20  # 제주 버스 평균 빠르기 (정류장에 서는 시간 포함 어림)
+BUS_WAIT_MINUTES = 10  # 구간마다 정류장까지 걷기 + 버스 기다리기
+WALK_ONLY_KM = 1.0  # 이보다 가까우면 버스 대신 걸어서
+
+
+def leg_minutes(mode: str, km: float, car_minutes: int) -> int:
+    """한 구간의 시간. 대중교통·도보는 도로 길이로 어림합니다. (버스 시간표 API 는 무료로 쓸 수 없어서)"""
+    walk = math.ceil(km / WALK_KMH * 60)
+    if mode == "walk" or (mode == "transit" and km <= WALK_ONLY_KM):
+        return walk
+    if mode == "transit":
+        return math.ceil(km / BUS_KMH * 60) + BUS_WAIT_MINUTES
+    return car_minutes
 
 
 def fetch_osrm(points: tuple[Point, ...]) -> dict:
@@ -58,7 +75,7 @@ def road_route(points: tuple[Point, ...]) -> dict:
     return {"legs": legs, "path": path}
 
 
-def coast_route(repo, ids: list[int]) -> dict:
+def coast_route(repo, ids: list[int], mode: str = "car") -> dict:
     """장소 번호 순서 → 응답 모양(CoastRoute). 같은 번호가 두 번 나와도 순서대로 따릅니다."""
     places = {p["id"]: p for p in repo.get_coast_places(sorted(set(ids)))}
     missing = [i for i in ids if i not in places]
@@ -66,12 +83,14 @@ def coast_route(repo, ids: list[int]) -> dict:
         raise PlaceNotFound(f"없는 장소 번호: {missing}")
 
     result = road_route(tuple((places[i]["lat"], places[i]["lng"]) for i in ids))
+    # 기억해 둔 도로 경로(차 기준)는 그대로 두고, 이동수단에 맞춘 시간만 새로 셉니다.
     legs = [
-        {"from_id": a, "to_id": b, **leg}
+        {"from_id": a, "to_id": b, "km": leg["km"], "minutes": leg_minutes(mode, leg["km"], leg["minutes"])}
         for (a, b), leg in zip(zip(ids, ids[1:]), result["legs"], strict=True)
     ]
     return {
         "source": "osrm",
+        "mode": mode,
         "legs": legs,
         "path": result["path"],
         "total_km": round(sum(leg["km"] for leg in legs), 1),

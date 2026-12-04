@@ -50,10 +50,11 @@ def get_sun_times(day: date | None = Query(default=None, alias="date")):
 def get_coast_route(
     # 숫자 2~10개를 쉼표로. 모양이 틀리면 FastAPI 가 422 로 돌려보냅니다.
     ids: str = Query(pattern=r"^\d+(,\d+){1,9}$", examples=["12,9,41"]),
+    mode: str = Query("car", pattern=r"^(car|transit|walk)$"),
     repo=Depends(get_repo),
 ):
     try:
-        return coast_route(repo, [int(i) for i in ids.split(",")])
+        return coast_route(repo, [int(i) for i in ids.split(",")], mode)
     except PlaceNotFound as error:
         raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.") from error
     except RouteUnavailable as error:
