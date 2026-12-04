@@ -6,6 +6,7 @@ import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
+import 'package:jeju_hanbakwi/models/consent.dart';
 import 'package:jeju_hanbakwi/models/my_course.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 import 'package:jeju_hanbakwi/models/travel_info.dart';
@@ -212,6 +213,26 @@ mixin FakeMyCourses on ApiClient {
     if (failSavedPlaces) throw const ApiException('찜을 풀지 못했어요.', statusCode: 503);
     savedPlaceIds.remove(placeId);
   }
+
+  // 개인정보 동의 (GET · PUT /me/consent). 기본은 이미 지금 버전에 동의한 사람이라 창이 뜨지 않습니다.
+  String consentCurrent = '2026-12-04';
+  String? consentVersion = '2026-12-04';
+  bool failConsent = false;
+  final List<String> consentPuts = [];
+
+  @override
+  Future<ServerConsent> getConsent(String token) async {
+    if (failConsent) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return ServerConsent(current: consentCurrent, version: consentVersion);
+  }
+
+  @override
+  Future<ServerConsent> putConsent(String token, String version) async {
+    if (failConsent) throw const ApiException('동의를 저장하지 못했어요.', statusCode: 503);
+    consentPuts.add(version);
+    consentVersion = version;
+    return ServerConsent(current: consentCurrent, version: version, agreedAt: '2026-12-04T09:00:00+00:00');
+  }
 }
 
 /// 로그인한 척하는 가짜 AuthService (Supabase 를 부르지 않음). loggedIn: false 면 로그인 전.
@@ -231,10 +252,14 @@ class FakeAuth extends AuthService {
   String? get email => _loggedIn ? 'tester@example.com' : null;
 
   @override
-  void start() {}
+  String? get userId => _loggedIn ? 'test-user' : null;
 
   @override
-  Future<void> signInWithGoogle() async {
+  void start() {}
+
+  /// 진짜 구글 대신. 동의 창(beforeSignIn)은 그대로 거칩니다.
+  @override
+  Future<void> startGoogle() async {
     signInCalls++;
     _loggedIn = true;
     notifyListeners();

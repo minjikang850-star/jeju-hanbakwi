@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../theme.dart';
+import '../screens/privacy_screen.dart';
 import 'story_widgets.dart';
 
 /// 화면 맨 아래의 "학습용 결과물(공식 안내 아님)" 안내. 웹의 layout.tsx footer 와 같은 문구입니다.
@@ -14,9 +15,9 @@ class FooterNote extends StatelessWidget {
       margin: const EdgeInsets.only(top: 24),
       padding: const EdgeInsets.only(top: 16, bottom: 8),
       decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: const [
           Text(Brand.disclaimer, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           SizedBox(height: 4),
           Text(Brand.disclaimerDetail, style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -24,7 +25,25 @@ class FooterNote extends StatelessWidget {
           OfficialLinksRow(),
           SizedBox(height: 4),
           Text(Brand.reference, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          SizedBox(height: 8),
+          _PrivacyLink(),
         ],
+      ),
+    );
+  }
+}
+
+/// 모든 화면 아래의 "개인정보 처리방침" 링크 (웹 layout.tsx 의 footer 링크와 같음)
+class _PrivacyLink extends StatelessWidget {
+  const _PrivacyLink();
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => PrivacyScreen.open(context),
+      child: const Padding(
+        padding: EdgeInsets.symmetric(vertical: 4),
+        child: Text(PrivacyText.link, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
       ),
     );
   }

@@ -214,7 +214,7 @@ $env:VERCEL_PROJECT_ID = (Get-Content web\.vercel\project.json | ConvertFrom-Jso
 
 ## 9. 개인정보 처리방침 · 동의
 
-구글로 처음 로그인(가입)하기 전에 **개인정보 수집·이용 동의**를 받습니다. 문서와 절차는 [docs/privacy.md](docs/privacy.md), 화면은 웹 `/privacy` · 앱 설정의 "개인정보 처리방침".
+구글로 처음 로그인(가입)하기 전에 **개인정보 수집·이용 동의**를 받습니다. 문서와 절차는 [docs/privacy.md](docs/privacy.md), 화면은 웹 `/privacy` · 앱의 모든 화면 아래 "개인정보 처리방침" 링크 (로그인 동의 창의 "처리방침 전문 보기" 도 같은 화면).
 
 ## 10. 앱 스토어 출시
 

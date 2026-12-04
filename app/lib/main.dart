@@ -18,7 +18,8 @@ Future<void> main() async {
   final aiKey = AiKeyStore(SecureKeyVault());
   await aiKey.load();
 
-  runApp(BadangApp(api: ApiClient(), auth: auth, aiKey: aiKey));
+  // 개인정보 동의 버전도 같은 보안 저장소에 둡니다 (docs/privacy.md)
+  runApp(BadangApp(api: ApiClient(), auth: auth, aiKey: aiKey, consentVault: SecureKeyVault(name: 'badang-consent')));
 }
 
 Future<void> _loadFonts() async {

@@ -330,3 +330,122 @@ class HeroImage {
   static const author = 'Jieun Lim';
   static const license = 'Unsplash';
 }
+
+/// 개인정보 처리방침 · 수집·이용 동의 (원문 docs/privacy.md, 웹 brand.ts 의 PRIVACY_TEXT 와 같은 글).
+/// 글을 바꾸면 그 문서와 version 을 함께 고칩니다. version 은 서버 api/services/consent.py 의 CONSENT_VERSION 과 같아야 합니다.
+typedef PrivacyTable = ({List<String> head, List<List<String>> rows});
+typedef PrivacySection = ({String heading, List<String> paragraphs, PrivacyTable? table});
+
+class PrivacyText {
+  static const version = '2026-12-04';
+  static const link = '개인정보 처리방침';
+  static const dialogTitle = '가입 · 로그인 전에 확인해 주세요';
+  static const dialogIntro = '바당올레는 구글 로그인으로 가입할 때 아래와 같이 개인정보를 수집·이용합니다.';
+  static const afterIntro = '개인정보 수집·이용 동의 기록이 아직 없어요. 계속 쓰려면 아래 내용을 확인하고 동의해 주세요.';
+  static const refuse = '동의를 거부할 수 있어요. 거부하면 가입(로그인)할 수 없고 저장 · 찜 · 바당 도우미를 쓸 수 없지만, 둘러보기와 코스 짜기는 그대로 쓸 수 있어요.';
+  static const overseas = '데이터는 Supabase · Vercel · Google(미국 회사)에 맡겨 처리하며, 바당 도우미 질문은 Google Gemini 로 보내져요.';
+  static const full = '처리방침 전문 보기';
+  static const agreeLogin = '동의하고 구글로 계속';
+  static const agreeAfter = '동의하고 계속';
+  static const cancel = '취소';
+  static const declineAfter = '동의하지 않고 로그아웃';
+  static const saveError = '동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  static const pageTitle = '개인정보 처리방침';
+  static const effective = '시행일 2026년 12월 4일 · 동의서 버전 2026-12-04';
+  static const notice = '학습 프로젝트용으로 간단히 만든 문서이며 법률 검토를 받지 않았습니다.';
+  static const checkCollect = '[필수] 개인정보 수집·이용에 동의합니다.';
+  static const checkAge14 = '[필수] 만 14세 이상입니다.';
+  static const PrivacyTable consentTable = (
+    head: ['항목', '목적', '보유 기간'],
+    rows: [
+      ['이메일, 이름, 프로필 사진 주소, 구글 계정 식별자', '본인 확인, 로그인 유지', '탈퇴(삭제 요청) 때까지'],
+      ['저장한 바당길, 찜한 장소, 바당 도우미 사용 시각·횟수, 동의 기록', '저장·찜·챗봇 기능 제공, 사용 횟수 제한', '탈퇴(삭제 요청) 때까지'],
+    ],
+  );
+  static const List<PrivacySection> sections = [
+    (
+      heading: '1. 처리하는 개인정보와 목적',
+      paragraphs: [
+        '로그인 없이 둘러보기 · 추천코스 · 나만의 바당길 만들기(저장 제외)는 개인정보를 받지 않습니다.',
+      ],
+      table: (
+        head: ['구분', '항목', '목적', '보유 기간'],
+        rows: [
+          ['회원 가입·로그인 (필수)', '구글 계정의 이메일, 이름(닉네임), 프로필 사진 주소, 구글 계정 식별자', '본인 확인, 로그인 유지, 내 기록 구분', '회원 탈퇴(삭제 요청) 때까지'],
+          ['서비스 이용 기록 (필수)', '저장한 바당길(이름 · 장소 순서), 찜한 장소, 바당 도우미 사용 시각·횟수, 동의 기록(버전 · 시각)', '저장·찜 기능 제공, 무료 사용 횟수와 과다 호출 제한, 동의 사실 확인', '회원 탈퇴(삭제 요청) 때까지'],
+          ['바당 도우미 대화 (쓸 때만)', '입력한 질문과 앞 대화', '답 만들기 (Google Gemini 에 보냄)', '서비스 서버에는 저장하지 않음'],
+          ['기기에만 저장', '동의 여부, 이용자가 넣은 자기 Gemini 키', '다시 묻지 않기, 내 키로 챗봇 쓰기', '이용자가 지울 때까지'],
+        ],
+      ),
+    ),
+    (
+      heading: '2. 만 14세 미만',
+      paragraphs: [
+        '만 14세 미만은 가입할 수 없습니다. (법정대리인 동의 절차를 두지 않았기 때문)',
+      ],
+      table: null,
+    ),
+    (
+      heading: '3. 제3자 제공',
+      paragraphs: [
+        '이용자의 개인정보를 제3자에게 제공하지 않습니다. 법령에 따른 요구가 있을 때는 예외로 합니다.',
+      ],
+      table: null,
+    ),
+    (
+      heading: '4. 처리 위탁과 국외 이전',
+      paragraphs: [
+        '서비스를 운영하려고 아래 회사의 서비스를 씁니다. 모두 국외(미국) 회사이며, 서비스 이용 중 네트워크로 그때그때 전송됩니다.',
+        '국외 이전을 원하지 않으면 가입하지 않거나 탈퇴할 수 있습니다. 이 경우 저장 · 찜 · 바당 도우미를 쓸 수 없습니다.',
+        '지도 그림은 OpenStreetMap 서버에서 받아 오므로, 그 과정에서 그 서버가 접속 IP 를 볼 수 있습니다.',
+      ],
+      table: (
+        head: ['받는 자', '나라', '이전 항목', '목적'],
+        rows: [
+          ['Supabase Inc.', '미국 (데이터는 서울 지역 서버에 저장)', '1.의 회원 정보와 이용 기록', '데이터베이스 · 로그인'],
+          ['Vercel Inc.', '미국 (서버는 서울 지역에서 실행)', '접속 기록(IP, 요청 시각), 요청 내용', '웹·서버 호스팅'],
+          ['Google LLC', '미국', '구글 로그인 정보 / 바당 도우미 질문과 앞 대화', '로그인 인증 / AI 답 만들기'],
+        ],
+      ),
+    ),
+    (
+      heading: '5. 파기',
+      paragraphs: [
+        '보유 기간이 끝나거나 탈퇴(삭제 요청)하면 지체 없이 데이터베이스에서 지웁니다. 학습 프로젝트가 끝나면 모든 개인정보를 지웁니다.',
+      ],
+      table: null,
+    ),
+    (
+      heading: '6. 이용자의 권리',
+      paragraphs: [
+        '언제든지 자기 개인정보의 열람 · 정정 · 삭제 · 처리 정지와 동의 철회를 요청할 수 있습니다.',
+        '저장한 바당길과 찜은 화면에서 바로 지울 수 있고, 계정 전체 삭제는 아래 문의처로 요청합니다.',
+      ],
+      table: null,
+    ),
+    (
+      heading: '7. 안전성 확보 조치',
+      paragraphs: [
+        '비밀 키는 서버에만 두고, 화면은 서버를 거쳐서만 데이터를 읽고 씁니다.',
+        '서버는 로그인 토큰으로 확인한 본인 기록만 읽고 씁니다. 통신은 HTTPS 로 암호화합니다.',
+      ],
+      table: null,
+    ),
+    (
+      heading: '8. 개인정보 보호책임자 · 문의',
+      paragraphs: [
+        '책임자: 바당올레 운영자 (학습 프로젝트)',
+        '문의: https://github.com/minjikang850-star/jeju-hanbakwi/issues',
+        '개인정보 침해 신고: 개인정보침해신고센터 (국번 없이 118, https://privacy.kisa.or.kr)',
+      ],
+      table: null,
+    ),
+    (
+      heading: '9. 바뀌는 경우',
+      paragraphs: [
+        '이 방침이 바뀌면 화면에 알리고, 수집 항목이나 목적이 바뀌면 다시 동의를 받습니다.',
+      ],
+      table: null,
+    ),
+  ];
+}

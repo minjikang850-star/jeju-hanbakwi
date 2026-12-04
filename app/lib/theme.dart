@@ -60,9 +60,14 @@ ThemeData buildTheme() {
       style: ButtonStyle(
         shape: const WidgetStatePropertyAll(pill),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.pressed) ? AppColors.primaryDark : AppColors.primary,
+          // 눌 수 없는 버튼은 웹(disabled:opacity-50)처럼 흐리게 — 동의 창처럼 "아직 못 누름" 이 보여야 해서
+          (s) => s.contains(WidgetState.disabled)
+              ? AppColors.primary.withValues(alpha: 0.5)
+              : s.contains(WidgetState.pressed)
+                  ? AppColors.primaryDark
+                  : AppColors.primary,
         ),
-        foregroundColor: const WidgetStatePropertyAll(Colors.white),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? Colors.white70 : Colors.white),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
       ),
     ),

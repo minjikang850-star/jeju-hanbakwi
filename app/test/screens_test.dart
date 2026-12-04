@@ -302,12 +302,57 @@ void main() {
     expect(find.text(ChatText.loginTitle), findsOneWidget);
     expect(find.widgetWithText(TextField, ChatText.placeholder), findsNothing, reason: '로그인 전엔 입력칸 없음');
 
+    // 처음 로그인하면 개인정보 수집·이용 동의 창이 먼저 뜹니다. 필수 두 개를 체크해야 동의 버튼이 켜짐
     await tester.tap(find.text(ChatText.loginButton));
+    await tester.pumpAndSettle();
+    expect(find.text(PrivacyText.dialogTitle), findsOneWidget);
+    expect(auth.signInCalls, 0, reason: '동의 전에는 로그인하지 않음');
+    final agree = find.widgetWithText(FilledButton, PrivacyText.agreeLogin);
+    expect(tester.widget<FilledButton>(agree).onPressed, isNull);
+    await tester.tap(find.text(PrivacyText.checkCollect));
+    await tester.pump();
+    expect(tester.widget<FilledButton>(agree).onPressed, isNull, reason: '하나만 체크하면 아직 꺼짐');
+    await tester.tap(find.text(PrivacyText.checkAge14));
+    await tester.pump();
+    await tester.tap(agree);
     await tester.pumpAndSettle();
     expect(auth.signInCalls, 1);
     expect(find.text(ChatText.signedInAs('tester@example.com')), findsOneWidget);
     expect(find.text(ChatText.examplesLabel), findsOneWidget);
     expect(find.text('무료 3번 남았어요 (전체 3번) · 오늘 0/30번'), findsOneWidget);
+  });
+
+  testWidgets('동의 창에서 취소하면 로그인하지 않고, 전문 보기는 처리방침 화면을 엶', (tester) async {
+    final auth = FakeAuth(loggedIn: false);
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()), auth: auth);
+    await tester.tap(find.text(ChatText.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ChatText.loginButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(PrivacyText.full));
+    await tester.pumpAndSettle();
+    expect(find.text(PrivacyText.notice), findsOneWidget);
+    expect(find.text(PrivacyText.sections.first.heading), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(PrivacyText.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text(PrivacyText.dialogTitle), findsNothing);
+    expect(auth.signInCalls, 0);
+    expect(find.text(ChatText.loginTitle), findsOneWidget);
+  });
+
+  testWidgets('로그인했는데 서버에 동의 기록이 없으면 다시 묻고, 거부하면 로그아웃', (tester) async {
+    final auth = FakeAuth();
+    final api = FakeApi(places: placesWithoutPhotos())..consentVersion = null;
+    await pumpApp(tester, api, auth: auth);
+    expect(find.text(PrivacyText.afterIntro), findsOneWidget);
+    await tester.tap(find.text(PrivacyText.declineAfter));
+    await tester.pumpAndSettle();
+    expect(auth.loggedIn, isFalse);
+    expect(api.consentPuts, isEmpty);
   });
 
   testWidgets('바당 도우미 탭: 무료를 다 쓰면 실패 말풍선 + 내 키 칸, 키를 저장하고 다시 보내면 내 키로 답', (tester) async {

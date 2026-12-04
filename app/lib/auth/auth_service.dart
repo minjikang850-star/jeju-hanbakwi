@@ -36,6 +36,12 @@ class AuthService extends ChangeNotifier {
 
   String? get email => _session?.user.email;
 
+  /// 로그인한 사람의 번호. 동의 기록은 사람이 바뀔 때만 확인합니다(ConsentController).
+  String? get userId => _session?.user.id;
+
+  /// 로그인 전에 할 일 (개인정보 동의 창). false 를 돌려주면 로그인하지 않습니다. ConsentController 가 넣습니다.
+  Future<bool> Function()? beforeSignIn;
+
   /// Supabase.initialize 가 끝난 뒤에 불러 주세요.
   void start() {
     if (!configured) return;
@@ -53,9 +59,17 @@ class AuthService extends ChangeNotifier {
     );
   }
 
-  /// 구글 로그인. 웹은 지금 열려 있는 주소로, 앱은 딥링크로 돌아옵니다([loginRedirectUrl]).
+  /// 구글 로그인 버튼들이 부르는 함수. 동의가 필요하면 [beforeSignIn] 이 창을 먼저 띄웁니다.
   Future<void> signInWithGoogle() async {
     if (!configured) return;
+    final before = beforeSignIn;
+    if (before != null && !await before()) return;
+    await startGoogle();
+  }
+
+  /// 실제 구글 로그인. 웹은 지금 열려 있는 주소로, 앱은 딥링크로 돌아옵니다([loginRedirectUrl]).
+  @protected
+  Future<void> startGoogle() async {
     await Supabase.instance.client.auth.signInWithOAuth(
       OAuthProvider.google,
       redirectTo: loginRedirectUrl(isWeb: kIsWeb, base: Uri.base),

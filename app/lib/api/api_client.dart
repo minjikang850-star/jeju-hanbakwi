@@ -10,6 +10,7 @@ import '../config.dart';
 import '../models/chat.dart';
 import '../models/coast_place.dart';
 import '../models/coast_route.dart';
+import '../models/consent.dart';
 import '../models/my_course.dart';
 import '../models/sun_times.dart';
 import '../models/travel_info.dart';
@@ -117,6 +118,20 @@ class ApiClient {
   Future<void> unsavePlace(String token, int placeId) async {
     final uri = Uri.parse('$baseUrl/me/saved-places/$placeId');
     await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
+  }
+
+  // ---- 개인정보 수집·이용 동의 (로그인 필요, docs/api.md 의 /me/consent) ----
+
+  /// 지금 동의서 버전과 내가 마지막으로 동의한 버전
+  Future<ServerConsent> getConsent(String token) async =>
+      ServerConsent.fromJson(await _get('/me/consent', headers: _auth(token, null)) as Map<String, dynamic>);
+
+  /// 동의 기록 남기기 (같은 버전을 다시 보내도 한 번만 남음). 옛 버전이면 code "old_version" 인 ApiException
+  Future<ServerConsent> putConsent(String token, String version) async {
+    final uri = Uri.parse('$baseUrl/me/consent');
+    final headers = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ..._auth(token, null)};
+    final json = await _send(() => _client.put(uri, headers: headers, body: utf8.encode(jsonEncode({'version': version}))), const Duration(seconds: 20));
+    return ServerConsent.fromJson(json as Map<String, dynamic>);
   }
 
   Map<String, String> _auth(String token, String? aiKey) => {
