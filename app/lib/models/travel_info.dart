@@ -20,7 +20,7 @@ class TravelInfo {
       );
 }
 
-/// 보여 주는 순서 (웹의 web/src/lib/place.ts 의 TRAVEL_FIELD_KEYS 와 같음). 이름표는 brand.dart 의 PlaceText.infoLabels
+/// 기본 정보 표에 보여 주는 칸과 순서. 서버가 주는 access(길·출입구) · transit(대중교통)은 글이 길어 뺐습니다. (웹의 web/src/lib/place.ts 의 TRAVEL_FIELD_KEYS 와 같음). 이름표는 brand.dart 의 PlaceText.infoLabels
 const travelFieldKeys = [
-  'hours', 'closed', 'fee', 'parking', 'restroom', 'pet', 'stroller', 'wheelchair', 'access', 'family', 'transit', 'contact', //
+  'hours', 'closed', 'fee', 'parking', 'restroom', 'pet', 'stroller', 'wheelchair', 'family', 'contact', //
 ];

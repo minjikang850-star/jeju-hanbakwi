@@ -103,6 +103,8 @@ void main() {
     expect(find.text('07:00~19:00'), findsOneWidget);
     expect(find.text('매월 첫째 주 월요일'), findsOneWidget);
     expect(find.text('입장료'), findsNothing); // 없는 칸은 줄째 뺀다
+    expect(find.text('길·출입구'), findsNothing); // 서버가 줘도 기본 정보 표에는 넣지 않는 칸
+    expect(find.text('성산일출봉입구 정류장'), findsNothing);
     expect(find.textContaining('출처: 한국관광공사 관광정보(TourAPI)'), findsOneWidget);
     expect(find.text(GuideText.cautions['보호구역']!), findsOneWidget);
     expect(find.text('일출 명소'), findsWidgets);

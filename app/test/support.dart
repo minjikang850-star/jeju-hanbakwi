@@ -53,6 +53,9 @@ Map<String, dynamic> infoJson(int id) => {
         'hours': '07:00~19:00',
         'closed': '매월 첫째 주 월요일',
         'parking': '가능',
+        'access': '경사로 있음', // 기본 정보 표에서는 보여 주지 않는 칸
+        'transit': '성산일출봉입구 정류장',
+        'contact': '064-783-0959',
       },
       'source': '한국관광공사 관광정보(TourAPI)',
       'updated': '2026-11-24',

@@ -37,10 +37,14 @@ void main() {
       final hyeopjae = placeByTitle(places, '협재해수욕장');
       expect(hyeopjae.image?.author, '한국관광공사');
       expect(hyeopjae.image?.license, '공공누리 제1유형');
-      // 공공데이터 사진이 없는 맛집은 저작권 없는(CC0) 음식 사진을 "예시 사진" 이라고 밝혀 씀
+      // 비짓제주 오픈 API(공공데이터포털, 이용허락범위 제한 없음) 사진
       final soonok = placeByTitle(places, '순옥이네명가');
-      expect(soonok.image?.author, endsWith('(음식 예시 사진)'));
-      expect(soonok.image?.license, 'CC0');
+      expect(soonok.image?.author, '제주관광공사(비짓제주)');
+      expect(soonok.image?.license, '공공데이터 이용허락 제한 없음');
+      // 공공데이터 어디에도 사진이 없는 맛집은 저작권 없는(CC0) 음식 사진을 "예시 사진" 이라고 밝혀 씀
+      final haebyeon = placeByTitle(places, '해변횟집 (애월)');
+      expect(haebyeon.image?.author, endsWith('(음식 예시 사진)'));
+      expect(haebyeon.image?.license, 'CC0');
     });
 
     test('좌표가 없는 곳은 뺀다 (지도·거리 계산을 못 해서)', () async {
