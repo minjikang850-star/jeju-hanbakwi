@@ -115,3 +115,28 @@ def test_every_food_place_has_info():
     assert food - set(REAL_TABLE) - set(kakao) == set()
     for shop in kakao.values():
         assert set(shop) <= {"official_title", *tour.EMPTY_FIELDS} and shop["official_title"]
+
+
+def test_food_hours_override_tourapi(client, monkeypatch):
+    """맛집은 TourAPI 운영시간 대신 한 모양으로 맞춘 표의 값을 쓰고, 출처에 그 사실을 붙입니다."""
+    monkeypatch.setattr(tour, "FOOD_HOURS", {3: ("09:30~20:30 (마지막 주문 20:00)", "화요일")})
+    body = client.get("/coast/3/info").json()
+    assert body["fields"]["hours"] == "09:30~20:30 (마지막 주문 20:00)"
+    assert body["fields"]["closed"] == "화요일"
+    assert body["fields"]["parking"] == "가능 · 장애인 주차: 장애인 전용 주차구역 8대"  # 다른 칸은 TourAPI 그대로
+    assert body["source"] == f"한국관광공사 관광정보(TourAPI) · {tour.FOOD_HOURS_SOURCE}"
+
+
+def test_food_hours_table_is_one_shape():
+    """맛집 76곳 모두 운영시간·쉬는 날이 있고, 시간은 "00:00~00:00 (마지막 주문 00:00)" 모양입니다."""
+    import re
+
+    from services.food_hours import FOOD_HOURS
+
+    assert set(FOOD_HOURS) == set(range(74, 150))
+    t = r"\d{2}:\d{2}"
+    span = rf"(?:[월화수목금토일·~]+ )?{t}~{t}"
+    shape = re.compile(rf"^{span}(?: · {span})*(?: \(마지막 주문 {t}(?: · {t})?\))?$")
+    for pid, (hours, closed) in FOOD_HOURS.items():
+        assert closed, pid
+        assert hours == "임시 휴업 중" or shape.match(hours), (pid, hours)

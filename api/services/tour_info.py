@@ -15,6 +15,7 @@ from functools import lru_cache
 import httpx
 
 from config import settings
+from services.food_hours import FOOD_HOURS, FOOD_HOURS_SOURCE
 
 BASE = "https://apis.data.go.kr/B551011"
 SOURCE = "한국관광공사 관광정보(TourAPI)"
@@ -151,23 +152,20 @@ TOUR_PLACES: dict[int, tuple[str, str, str]] = {
     149: ("2853302", "39", "same"),  # 마노커피하우스
 }
 
-# TourAPI 에 없는 맛집 7곳은 카카오맵 장소 정보에서 사람이 옮겨 적은 값을 씁니다.
+# TourAPI 에 없는 맛집 7곳은 카카오맵 장소 정보에서 사람이 옮겨 적은 값(문의·주차 …)을 씁니다.
+# 운영시간·쉬는 날은 맛집 76곳 모두 services/food_hours.py 한 곳에서 같은 모양으로 덮어씁니다.
 # (가게가 바꾸면 달라질 수 있어 확인한 날을 출처에 함께 적습니다. 없는 칸은 None — 지어내지 않습니다)
 KAKAO_SOURCE = "카카오맵 장소 정보 (2026-12-04 확인)"
 KAKAO_PLACES: dict[int, dict] = {
-    85: {"official_title": "미영이네 본점", "contact": "064-792-0077",
-         "hours": "11:30~22:00 (주문 마감 20:30)", "closed": "수요일"},
-    86: {"official_title": "해변횟집", "contact": "064-799-7710", "hours": "매일 11:00~21:30",
-         "closed": "카카오맵·전화 연결음으로 알림", "parking": "무료 주차", "pet": "반려동물 동반 가능"},
-    87: {"official_title": "화순한가네식당", "contact": "070-4119-5912",
-         "hours": "10:00~17:00 (재료가 떨어지면 일찍 마감)", "closed": "목요일", "parking": "무료 주차"},
-    89: {"official_title": "허그인 제주", "contact": "0503-7152-9117", "hours": "매일 09:00~19:00", "parking": "무료 주차"},
-    113: {"official_title": "산지해장국 성산점", "contact": "064-782-4978", "hours": "07:00~15:00", "closed": "수요일",
+    85: {"official_title": "미영이네 본점", "contact": "064-792-0077"},
+    86: {"official_title": "해변횟집", "contact": "064-799-7710", "parking": "무료 주차", "pet": "반려동물 동반 가능"},
+    87: {"official_title": "화순한가네식당", "contact": "070-4119-5912", "parking": "무료 주차"},
+    89: {"official_title": "허그인 제주", "contact": "0503-7152-9117", "parking": "무료 주차"},
+    113: {"official_title": "산지해장국 성산점", "contact": "064-782-4978",
           "parking": "매장 앞 5대, 근처 무료 공용 주차장"},
-    114: {"official_title": "금능해장국", "contact": "064-743-7755", "hours": "07:00~15:00", "closed": "월요일",
+    114: {"official_title": "금능해장국", "contact": "064-743-7755",
           "parking": "가게 앞 주차 공간, 근처 마을 공용 주차장", "pet": "반려동물 동반 가능"},
-    115: {"official_title": "맨도롱 해장국", "contact": "064-733-2402",
-          "closed": "임시 휴업 중 (방문 전 전화로 확인하세요)", "parking": "주차 불가, 근처 공영 주차장 이용"},
+    115: {"official_title": "맨도롱 해장국", "contact": "064-733-2402", "parking": "주차 불가, 근처 공영 주차장 이용"},
 }
 
 
@@ -262,6 +260,16 @@ def official_info(content_id: str, content_type: str) -> dict:
 
 def place_info(place_id: int) -> dict:
     """응답 모양(TravelInfo). 장소가 DB 에 있는지는 주소(router)가 먼저 확인합니다."""
+    info = _base_info(place_id)
+    if place_id in FOOD_HOURS:
+        # 맛집은 운영시간·쉬는 날을 한 모양으로 맞춘 표의 값을 씁니다 (TourAPI 글은 모양이 제각각)
+        hours, closed = FOOD_HOURS[place_id]
+        source = info["source"] if info["source"] == KAKAO_SOURCE else f"{info['source']} · {FOOD_HOURS_SOURCE}"
+        info = {**info, "status": "official", "source": source, "fields": {**info["fields"], "hours": hours, "closed": closed}}
+    return info
+
+
+def _base_info(place_id: int) -> dict:
     entry = TOUR_PLACES.get(place_id)
     base = {"place_id": place_id, "source": SOURCE, "updated": None, "official_title": None, "fields": dict(EMPTY_FIELDS)}
     if entry is None and place_id in KAKAO_PLACES:
