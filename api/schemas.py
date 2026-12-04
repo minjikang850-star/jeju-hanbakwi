@@ -130,6 +130,17 @@ class SavedPlaceList(BaseModel):
     items: list[SavedPlace]
 
 
+class ConsentState(BaseModel):
+    """docs/api.md 의 GET · PUT /me/consent"""
+    current: str              # 지금 동의서 버전
+    version: str | None       # 내가 마지막으로 동의한 버전 (없으면 None)
+    agreed_at: str | None
+
+
+class ConsentRequest(BaseModel):
+    version: str = Field(min_length=1, max_length=20)
+
+
 class ChatQuota(BaseModel):
     """docs/api.md 의 GET /coast/chat/quota"""
     free_limit: int

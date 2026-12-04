@@ -76,6 +76,7 @@ class FakeRepo:
         self.chat_usage: list[dict] = []  # {user_id, key_source, created_at(datetime)}
         self.my_courses: list[dict] = []  # {id, user_id, title, place_ids, created_at}
         self.saved_places: list[dict] = []  # {user_id, place_id, title, created_at}
+        self.consents: list[dict] = []  # {user_id, version, agreed_at}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -135,3 +136,12 @@ class FakeRepo:
 
     def delete_saved_place(self, user_id, place_id):
         self.saved_places = [s for s in self.saved_places if not (s["user_id"] == user_id and s["place_id"] == place_id)]
+
+    def get_consent(self, user_id):
+        mine = [c for c in self.consents if c["user_id"] == user_id]
+        return {"version": mine[-1]["version"], "agreed_at": mine[-1]["agreed_at"]} if mine else None
+
+    def add_consent(self, user_id, version):
+        item = {"user_id": user_id, "version": version, "agreed_at": datetime.now(timezone.utc).isoformat()}
+        self.consents.append(item)
+        return {"version": version, "agreed_at": item["agreed_at"]}

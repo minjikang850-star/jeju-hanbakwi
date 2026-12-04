@@ -137,5 +137,25 @@ class SupabaseRepo:
         )
 
 
+    # ---------- 개인정보 동의 기록 (trips 표, itinerary = {"kind": "consent", "version": "2026-12-04"}) ----------
+    CONSENT_KIND = "consent"
+
+    def get_consent(self, user_id: str):
+        """가장 최근 동의 기록 {version, agreed_at} (없으면 None)"""
+        rows = (
+            self.db.table("trips").select("itinerary,created_at")
+            .eq("user_id", user_id).eq("itinerary->>kind", self.CONSENT_KIND)
+            .order("created_at", desc=True).limit(1).execute().data
+        )
+        if not rows:
+            return None
+        return {"version": rows[0]["itinerary"]["version"], "agreed_at": rows[0]["created_at"]}
+
+    def add_consent(self, user_id: str, version: str):
+        row = {"user_id": user_id, "title": "개인정보 수집·이용 동의", "itinerary": {"kind": self.CONSENT_KIND, "version": version}}
+        saved = self.db.table("trips").insert(row).execute().data[0]
+        return {"version": version, "agreed_at": saved["created_at"]}
+
+
 def get_repo() -> SupabaseRepo:
     return SupabaseRepo(get_client())

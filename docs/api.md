@@ -74,6 +74,8 @@
 | GET | `/me/saved-places` | 필요 | 찜한 해안·포구·맛집 목록 |
 | PUT | `/me/saved-places/{place_id}` | 필요 | 찜하기 (이미 찜했으면 그대로) |
 | DELETE | `/me/saved-places/{place_id}` | 필요 | 찜 풀기 |
+| GET | `/me/consent` | 필요 | 내가 동의한 개인정보 수집·이용 동의서 버전 |
+| PUT | `/me/consent` | 필요 | 동의 기록 남기기 (`{"version": "2026-12-04"}`) |
 | POST | `/coast/chat` | 필요 | 바당 도우미 챗봇: 바다 추천·공식 정보·일출·일몰·짧은 코스 (Gemini). 무료 3번, 그 뒤엔 내 키 |
 | GET | `/coast/chat/quota` | 필요 | 바당 도우미 무료 남은 횟수 · 속도 제한 |
 | POST | `/coast/chat/key-check` | 필요 | 내 Gemini 키를 쓸 수 있는지 확인 (저장하지 않음) |
@@ -220,6 +222,22 @@
 - `PUT /me/saved-places/7` → `200` 찜한 곳 하나 (모양은 위 items 하나). 이미 찜했으면 그 값을 그대로 돌려줌.
   - 없는 장소면 `404`. 한 사람이 200곳까지 — 넘으면 `400` + `detail.code = "too_many"`.
 - `DELETE /me/saved-places/7` → `204` (찜하지 않은 곳이어도 `204`)
+
+### 개인정보 수집·이용 동의 (GET · PUT /me/consent)
+
+구글로 처음 로그인(가입)하기 전에 화면이 동의를 받고, 로그인한 뒤 이 주소로 **언제 어느 버전에 동의했는지** 서버에 남깁니다. 내용과 절차는 [privacy.md](privacy.md). **로그인 필요** (없거나 틀리면 `401`).
+저장은 찜처럼 기존 `trips` 표에 `itinerary = {"kind": "consent", "version": "2026-12-04"}` 로 합니다. (새 표를 만들지 않으려고)
+
+- `GET /me/consent` →
+  ```json
+  { "current": "2026-12-04", "version": "2026-12-04", "agreed_at": "2026-12-04T06:00:00+00:00" }
+  ```
+  - `current`: 지금 동의서 버전. `version`·`agreed_at`: 내가 마지막으로 동의한 것 (없으면 `null`).
+  - 화면은 `version != current` 이면 동의 창을 다시 띄웁니다. (예: 동의 절차가 생기기 전에 가입한 사람, 동의서가 바뀐 경우)
+- `PUT /me/consent` 본문 `{ "version": "2026-12-04" }` → `200` 위와 같은 모양.
+  - 지금 버전이 아니면 `400` + `detail.code = "old_version"` (화면이 옛 동의서를 보여 준 것이라 다시 받아야 함).
+  - 같은 버전에 다시 동의해도 새로 쌓지 않고 처음 기록을 돌려줍니다.
+- 동의서 버전은 서버 `services/consent.py` 의 `CONSENT_VERSION` 과 웹 `brand.ts` · 앱 `brand.dart` 의 값이 같아야 합니다. 동의서 글을 바꾸면 세 곳을 함께 올립니다.
 
 ### POST /coast/chat
 
