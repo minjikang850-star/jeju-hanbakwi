@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupBySection, loadCoastPlaces, sectionOf, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
+import { areaCovers, COAST_AREAS, COAST_KINDS, countByArea, filterCoast, fromApiCoast, groupBySection, loadCoastPlaces, sectionOf, badgeOf, matchesQuery, popularTags, type ApiCoastPlace, type CoastPlace } from "./coast";
 import { COAST_TEXT, HERO_IMAGE } from "./brand";
 
 const place = (id: number, kind: CoastPlace["kind"], area: CoastPlace["area"], tags: string[]): CoastPlace => ({
@@ -77,10 +77,18 @@ describe("sectionOf · groupBySection · countByArea · popularTags", () => {
     expect(sectionOf({ kind: "해안 명소", tags: ["산책", "지질·풍경"] })).toBe("해안 절경");
     expect(sectionOf({ kind: "해안 명소", tags: ["해녀"] })).toBe("포구·이야기");
     expect(sectionOf({ kind: "맛집", tags: ["물가 체험"] })).toBe("맛집");
+    // 카드 이름표: 맛집 섹션은 식당이면 맛집, #카페면 카페. 다른 섹션은 섹션 이름 그대로
+    expect(badgeOf({ kind: "맛집", tags: ["회", "먹거리·포구"] })).toBe("맛집");
+    expect(badgeOf({ kind: "맛집", tags: ["카페", "먹거리·포구"] })).toBe("카페");
+    expect(badgeOf({ kind: "해변", tags: ["물가 체험", "카페"] })).toBe("물놀이");
   });
-  it("실제 75곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 16", () => {
+  it("실제 135곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 76", () => {
     const g = groupBySection(loadCoastPlaces());
-    expect(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.length]))).toEqual({ 물놀이: 14, "배 타기": 9, "해안 절경": 17, "포구·이야기": 19, 맛집: 16 });
+    expect(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.length]))).toEqual({ 물놀이: 14, "배 타기": 9, "해안 절경": 17, "포구·이야기": 19, 맛집: 76 });
+    // 맛집은 음식 종류(첫 태그)마다 4곳 이상 있어 고를 수 있습니다.
+    const kinds = ["한식", "해산물", "갈치", "회", "국수", "해장국", "흑돼지·고기", "중식", "일식", "양식", "버거·분식", "카페"];
+    for (const k of kinds) expect(g.맛집.filter((p) => p.tags[0] === k).length, k).toBeGreaterThanOrEqual(4);
+    expect(g.맛집.every((p) => kinds.includes(p.tags[0]))).toBe(true);
     expect(g["배 타기"].map((p) => p.title)).toContain("우도 잠수함");
     expect(g["포구·이야기"].map((p) => p.title)).toEqual(expect.arrayContaining(["제주해녀박물관", "하도리 철새도래지", "한림항"]));
   });

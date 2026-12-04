@@ -5,7 +5,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Anchor, MapPin, Mountain, Sunrise, Sunset, Utensils, Waves } from "lucide-react";
-import { sectionOf, type CoastKind, type CoastPlace } from "@/lib/coast";
+import { badgeOf, type CoastKind, type CoastPlace } from "@/lib/coast";
 import { sunSpots } from "@/lib/place";
 import { PLACE_TEXT } from "@/lib/brand";
 import { PlaceGuideNotes } from "./PlaceGuideNotes";
@@ -38,7 +38,7 @@ export function CoastCard({ place, wide = false }: { place: CoastPlace; wide?: b
           <Icon size={44} className="text-white/80" aria-hidden="true" />
         )}
         {/* 메인 섹션과 같은 이름(물놀이 · 배 타기 · 해안 절경 · 포구·이야기 · 맛집)이라 어느 줄의 카드인지 바로 보입니다. */}
-        <span className="absolute left-3 top-3 rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-white">{sectionOf(place)}</span>
+        <span className="absolute left-3 top-3 rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-white">{badgeOf(place)}</span>
         {/* 일출·일몰 명소 표시 (해시태그 #일출 · #노을) */}
         <span className="absolute right-3 top-3 flex flex-col items-end gap-1">
           {sunSpots(place).map((s) => (
@@ -62,7 +62,7 @@ export function CoastCard({ place, wide = false }: { place: CoastPlace; wide?: b
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="text-xs text-muted">
-          {sectionOf(place)} · {place.area}
+          {badgeOf(place)} · {place.area}
         </p>
         <h3 className="line-clamp-2 font-bold leading-snug">
           <Link href={`/coast/${place.id}`} className="after:absolute after:inset-0 after:content-[''] hover:text-secondary">

@@ -133,9 +133,9 @@ describe("누구와 가는지(동행)", () => {
     const cafe = pickMeal(meals, dodu, "연인과")!;
     expect(cafe.tags).toContain("카페");
     expect(distanceKm(dodu, cafe)).toBeLessThanOrEqual(MEAL_DETOUR_KM);
-    // 성산항 근처에는 8km 안에 카페가 없어서 가장 가까운 식당을 그대로 쓴다
+    // 성산항 근처에는 8km 안에 국숫집이 없어서 (혼자: 국수) 가장 가까운 식당을 그대로 쓴다
     const seongsan = byId(21);
-    expect(pickMeal(meals, seongsan, "연인과")!.id).toBe(pickMeal(meals, seongsan, null)!.id);
+    expect(pickMeal(meals, seongsan, "혼자")!.id).toBe(pickMeal(meals, seongsan, null)!.id);
   });
 });
 

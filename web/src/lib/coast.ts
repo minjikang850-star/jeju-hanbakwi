@@ -115,6 +115,13 @@ export function sectionOf(place: Pick<CoastPlace, "kind" | "tags">): CoastSectio
   return "포구·이야기";
 }
 
+/** 카드 왼쪽 위 이름표. 맛집 섹션은 식당(맛집)과 카페(#카페)를 나눠 보여 줍니다. */
+export function badgeOf(place: Pick<CoastPlace, "kind" | "tags">): string {
+  const section = sectionOf(place);
+  if (section === "맛집" && place.tags.includes("카페")) return "카페";
+  return section;
+}
+
 /** 섹션별로 나눕니다. 화면은 COAST_SECTIONS 순서대로 섹션을 그립니다. */
 export function groupBySection(places: CoastPlace[]): Record<CoastSection, CoastPlace[]> {
   const groups: Record<CoastSection, CoastPlace[]> = { 물놀이: [], "배 타기": [], "해안 절경": [], "포구·이야기": [], 맛집: [] };
