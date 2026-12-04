@@ -2,6 +2,7 @@
 
 // 바당 도우미 챗봇. 서버 POST /coast/chat(Gemini)에 묻고, 답에 나온 장소는 상세 화면으로 이어 줍니다.
 // 로그인해야 물을 수 있고(계정마다 무료 3번), 그 뒤에는 "내 Gemini 키" 를 넣어 계속 씁니다. (docs/api.md)
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Info, LogIn, LogOut, Loader2, RotateCcw, Send } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -13,7 +14,7 @@ import { useAiKey } from "@/hooks/useAiKey";
 import { useChat } from "@/hooks/useChat";
 import { useChatQuota } from "@/hooks/useChatQuota";
 import { MAX_MESSAGE, quotaLine } from "@/lib/chat";
-import { CHAT_TEXT } from "@/lib/brand";
+import { ACCOUNT_TEXT, CHAT_TEXT } from "@/lib/brand";
 
 export default function ChatPage() {
   const auth = useAuth();
@@ -60,6 +61,9 @@ export default function ChatPage() {
               <LogOut size={13} aria-hidden="true" />
               {CHAT_TEXT.signOut}
             </button>
+            <Link href="/account" className="font-semibold hover:text-ink">
+              {ACCOUNT_TEXT.link}
+            </Link>
           </p>
         )}
       </section>

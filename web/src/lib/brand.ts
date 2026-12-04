@@ -12,6 +12,34 @@ export const BRAND = {
   reference: "참고: 트윈쉽스 「제주 해안 관광, 미리 보고 즐기기」 참고자료(학습용)",
 };
 
+// 계정 삭제 · 탈퇴 (/account, docs/api.md 의 DELETE /me). 스토어 정책상 앱 · 웹 안에서 직접 탈퇴할 수 있어야 합니다.
+export const ACCOUNT_TEXT = {
+  link: "계정 삭제",
+  pageTitle: "계정 삭제 (탈퇴)",
+  intro: "바당올레 계정을 지우면 아래 기록이 모두 바로 지워지고 되돌릴 수 없어요.",
+  deletes: [
+    "구글 로그인으로 만든 바당올레 계정 (이메일 · 이름 · 프로필 사진 주소 · 구글 계정 식별자)",
+    "저장한 바당길과 찜한 장소",
+    "바당 도우미 사용 기록과 개인정보 동의 기록",
+    "이 브라우저에 둔 동의 여부와 내 Gemini 키",
+  ],
+  keeps: "구글 계정 자체는 지워지지 않아요. 같은 구글 계정으로 다시 로그인하면 새로 가입돼요 (동의부터 다시).",
+  signedInAs: (email: string) => `${email} 계정을 지워요`,
+  // 실수로 누르지 않게 이 낱말을 직접 써야 버튼이 눌립니다.
+  confirmWord: "탈퇴",
+  confirmLabel: "확인을 위해 아래 칸에 '탈퇴' 라고 써 주세요.",
+  button: "계정 지우기",
+  busy: "지우는 중이에요...",
+  error: "계정을 지우지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  doneTitle: "계정을 지웠어요",
+  doneBody: "그동안 바당올레를 써 주셔서 고마워요. 둘러보기와 코스 짜기는 로그인 없이 계속 쓸 수 있어요.",
+  home: "처음 화면으로",
+  loginTitle: "로그인하면 여기서 바로 지울 수 있어요",
+  loginBody: "지울 계정을 확인하려고 구글로 로그인해요. 로그인한 뒤 이 화면으로 돌아와요.",
+  loginButton: "구글로 로그인",
+  notConfigured: "로그인 설정이 없어 이 화면에서는 지울 수 없어요.",
+};
+
 // 개인정보 처리방침 · 수집·이용 동의 (원문은 docs/privacy.md — 글을 바꾸면 그 문서와 version 을 함께 고칩니다)
 // version 은 서버 api/services/consent.py 의 CONSENT_VERSION, 앱 brand.dart 의 PrivacyText.version 과 같아야 합니다.
 type PrivacyTable = { head: string[]; rows: string[][] };

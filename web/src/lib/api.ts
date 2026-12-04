@@ -151,3 +151,8 @@ export async function fetchConsent(token: string): Promise<ServerConsent> {
 export async function putConsent(token: string, version: string): Promise<ServerConsent> {
   return sendWithAuth<ServerConsent>("/me/consent", { token }, { method: "PUT", body: { version } });
 }
+
+/** 계정 삭제 · 탈퇴 (DELETE /me). 내 기록과 로그인 계정을 모두 지웁니다. 실패하면 code "delete_failed" 인 ApiError */
+export async function deleteAccount(token: string): Promise<void> {
+  await sendWithAuth<void>("/me", { token }, { method: "DELETE" });
+}

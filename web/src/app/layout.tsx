@@ -3,7 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Header } from "@/components/Header";
 import Link from "next/link";
-import { BRAND, OFFICIAL_LINKS, PRIVACY_TEXT } from "@/lib/brand";
+import { ACCOUNT_TEXT, BRAND, OFFICIAL_LINKS, PRIVACY_TEXT } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -44,6 +44,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-2">
             <Link href="/privacy" className="font-semibold text-ink hover:underline">
               {PRIVACY_TEXT.link}
+            </Link>
+            <span aria-hidden="true"> · </span>
+            <Link href="/account" className="hover:underline">
+              {ACCOUNT_TEXT.link}
             </Link>
           </p>
         </footer>

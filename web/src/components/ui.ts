@@ -5,6 +5,8 @@ const base =
 
 export const btnPrimary = `${base} bg-primary text-white hover:bg-primary-dark`;
 export const btnOutline = `${base} border border-line bg-surface text-ink hover:bg-sand`;
+/** 되돌릴 수 없는 일(계정 삭제)에만 씁니다. 바다색 버튼과 헷갈리지 않게 돌색 */
+export const btnDanger = `${base} bg-secondary text-white hover:bg-jejustone`;
 
 /** 칩(테마·필터 선택). selected 면 주황색으로 채워집니다. */
 export function chip(selected: boolean) {
