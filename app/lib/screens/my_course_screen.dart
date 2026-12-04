@@ -1,0 +1,552 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../app_scope.dart';
+import '../brand.dart';
+import '../config.dart';
+import '../controllers/load_status.dart';
+import '../controllers/my_course_controller.dart';
+import '../logic/course.dart';
+import '../logic/my_course.dart';
+import '../models/coast_place.dart';
+import '../theme.dart';
+import '../widgets/external_link.dart';
+import '../widgets/footer_note.dart';
+import '../widgets/map_parts.dart';
+import '../widgets/my_course_map.dart';
+import '../widgets/state_views.dart';
+
+/// "나만의 바당길 만들기" (웹의 /coast/my). 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
+/// 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 공유 링크를 복사합니다.
+class MyCourseScreen extends StatefulWidget {
+  const MyCourseScreen({super.key});
+
+  @override
+  State<MyCourseScreen> createState() => _MyCourseScreenState();
+}
+
+class _MyCourseScreenState extends State<MyCourseScreen> {
+  late final MyCourseController _c = MyCourseController(api: AppScope.of(context).api, auth: AppScope.of(context).auth);
+  final _query = TextEditingController();
+  final _title = TextEditingController();
+  final _mapKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _c.load();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _query.dispose();
+    _title.dispose();
+    super.dispose();
+  }
+
+  // 목록에서 장소를 누르면 지도가 보이게 올린 뒤 그곳으로 옮깁니다.
+  void _selectFromList(int id) {
+    _c.select(id);
+    final target = _mapKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 400), alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+    }
+  }
+
+  Future<void> _share() async {
+    await Clipboard.setData(ClipboardData(text: _c.shareUrl(Config.webUrl)));
+    _c.sayCopied();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ListenableBuilder(
+        listenable: _c,
+        builder: (context, _) {
+          // 저장한 코스를 열거나 비우면 이름 칸도 맞춥니다. (입력 중에는 같은 값이라 그대로)
+          if (_title.text != _c.title) _title.text = _c.title;
+          final wide = MediaQuery.sizeOf(context).width >= 1000;
+          final Widget body;
+          if (_c.status == LoadStatus.loading) {
+            body = const SizedBox(height: 200, child: LoadingView(message: CoastText.loading));
+          } else if (_c.status == LoadStatus.error) {
+            body = ErrorView(message: CoastText.error, onRetry: _c.load);
+          } else {
+            final picker = _Picker(c: _c, query: _query, mapKey: _mapKey, onChanged: () => setState(() {}));
+            final mine = _Mine(c: _c, title: _title, onSelect: _selectFromList, onShare: _share);
+            body = wide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [Expanded(child: picker), const SizedBox(width: 24), SizedBox(width: 400, child: mine)],
+                  )
+                : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [picker, const SizedBox(height: 24), mine]);
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: CenteredBody(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(MyCourseText.eyebrow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                  const SizedBox(height: 4),
+                  const Text(MyCourseText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  const Text(MyCourseText.subtitle, style: TextStyle(color: AppColors.muted)),
+                  const SizedBox(height: 20),
+                  body,
+                  const FooterNote(),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 고르는 곳: 지도 → 지도에서 누른 장소 카드 → 장소 찾기
+class _Picker extends StatelessWidget {
+  const _Picker({required this.c, required this.query, required this.mapKey, required this.onChanged});
+  final MyCourseController c;
+  final TextEditingController query;
+  final GlobalKey mapKey;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 768;
+    final course = c.course;
+    final tapped = c.places.where((p) => p.id == c.active).firstOrNull;
+    final results = searchPlaces(c.places, query.text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          key: mapKey,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: SizedBox(
+            height: wide ? 420 : 300,
+            child: MyCourseMap(
+              places: c.places,
+              stops: course.stops,
+              roadPath: c.roadPath,
+              active: c.active,
+              fitKey: c.fitKey,
+              onTap: c.select,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(MyCourseText.mapHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        if (tapped != null) ...[const SizedBox(height: 8), _TappedCard(c: c, place: tapped)],
+        const SizedBox(height: 16),
+        const Text(MyCourseText.searchLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        TextField(
+          controller: query,
+          onChanged: (_) => onChanged(),
+          decoration: const InputDecoration(hintText: MyCourseText.searchPlaceholder, prefixIcon: Icon(Icons.search)),
+        ),
+        if (query.text.trim().isNotEmpty)
+          if (results.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+              child: Text(MyCourseText.noResult, style: TextStyle(color: AppColors.muted)),
+            )
+          else
+            Card(
+              margin: const EdgeInsets.only(top: 8),
+              child: Column(
+                children: [
+                  for (final p in results) _ResultRow(c: c, place: p),
+                ],
+              ),
+            ),
+        if (c.full)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(MyCourseText.full, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+          ),
+      ],
+    );
+  }
+}
+
+/// 넣기 버튼: 이미 있으면 "코스에 있음"(누를 수 없음), 꽉 찼으면 누를 수 없음.
+Widget _addButton(MyCourseController c, CoastPlace place) {
+  final picked = c.ids.contains(place.id);
+  return FilledButton.icon(
+    onPressed: picked || c.full ? null : () => c.add(place.id),
+    icon: Icon(picked ? Icons.check : Icons.add, size: 16),
+    label: Text(picked ? MyCourseText.added : MyCourseText.add),
+    style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+  );
+}
+
+class _ResultRow extends StatelessWidget {
+  const _ResultRow({required this.c, required this.place});
+  final MyCourseController c;
+  final CoastPlace place;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      onTap: () => c.select(place.id),
+      title: Text(place.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Text('${place.kind} · ${place.address}', maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: _addButton(c, place),
+    );
+  }
+}
+
+/// 지도에서 누른 장소: 이름 · 종류 · 주소와 넣기/빼기
+class _TappedCard extends StatelessWidget {
+  const _TappedCard({required this.c, required this.place});
+  final MyCourseController c;
+  final CoastPlace place;
+
+  @override
+  Widget build(BuildContext context) {
+    final no = c.ids.indexOf(place.id);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(no >= 0 ? '${no + 1}. ${place.title}' : place.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text('${place.kind} · ${place.address}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            if (no >= 0)
+              OutlinedButton(onPressed: () => c.remove(place.id), child: const Text(MyCourseText.remove))
+            else if (c.full)
+              const Text(MyCourseText.full, style: TextStyle(fontSize: 12, color: AppColors.secondary))
+            else
+              _addButton(c, place),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 내 코스: 합계 → 순서 목록(↑↓✕, 구간) → 이름 · 저장 · 공유 → 저장한 바당길
+class _Mine extends StatelessWidget {
+  const _Mine({required this.c, required this.title, required this.onSelect, required this.onShare});
+  final MyCourseController c;
+  final TextEditingController title;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onShare;
+
+  @override
+  Widget build(BuildContext context) {
+    final course = c.course;
+    final stops = course.stops;
+    final summary = c.summary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: Text(MyCourseText.listTitle, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+            Text('${stops.length} / $myCourseMax곳', style: const TextStyle(color: AppColors.muted)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (stops.isEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              border: Border.all(color: AppColors.line),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: const Text(MyCourseText.emptyCourse, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600)),
+          )
+        else ...[
+          Card(
+            child: Column(
+              children: [
+                IntrinsicHeight(
+                  child: Row(children: [
+                    _Stat(icon: Icons.place_outlined, label: MyCourseText.distance, value: '${formatKm(summary.driveKm)}km'),
+                    const VerticalDivider(width: 1, color: AppColors.line),
+                    _Stat(icon: Icons.directions_car_outlined, label: MyCourseText.drive, value: formatDuration(summary.driveMinutes)),
+                  ]),
+                ),
+                const Divider(height: 1, color: AppColors.line),
+                IntrinsicHeight(
+                  child: Row(children: [
+                    _Stat(icon: Icons.hourglass_bottom, label: MyCourseText.stay, value: formatDuration(summary.stayMinutes)),
+                    const VerticalDivider(width: 1, color: AppColors.line),
+                    _Stat(
+                      icon: Icons.schedule,
+                      label: MyCourseText.total,
+                      value: '${formatDuration(summary.driveMinutes + summary.stayMinutes)}\n(${stops.first.time}~${course.endTime})',
+                    ),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${MyCourseText.stayNote} ${_roadNote(c.roadStatus)}',
+            style: TextStyle(
+              fontSize: 12,
+              color: c.roadStatus == LoadStatus.error ? AppColors.secondary : AppColors.muted,
+              fontWeight: c.roadStatus == LoadStatus.error ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < stops.length; i++) ...[
+            _StopRow(c: c, stop: stops[i], index: i, last: i == stops.length - 1, onSelect: onSelect),
+            if (i < summary.legs.length) _LegRow(leg: summary.legs[i], road: course.isRoad),
+          ],
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(MyCourseText.titleLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: title,
+                    maxLength: myTitleMax,
+                    onChanged: c.setTitle,
+                    decoration: const InputDecoration(hintText: MyCourseText.titlePlaceholder, counterText: ''),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: c.saving || !c.auth.configured ? null : c.save,
+                        icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                        label: Text(c.saving ? MyCourseText.saving : (c.loggedIn ? MyCourseText.save : MyCourseText.loginToSave)),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: onShare,
+                        icon: const Icon(Icons.share_outlined, size: 18),
+                        label: const Text(MyCourseText.share),
+                      ),
+                      TextButton(onPressed: c.clear, child: const Text(MyCourseText.clear)),
+                    ],
+                  ),
+                  if (!c.auth.configured)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(MyCourseText.loginOff, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    ),
+                  if (c.message != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        c.message!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: c.messageIsError ? AppColors.secondary : AppColors.primary,
+                          fontWeight: c.messageIsError ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        if (c.loggedIn) ...[const SizedBox(height: 20), _SavedList(c: c)],
+      ],
+    );
+  }
+}
+
+String _roadNote(LoadStatus status) => switch (status) {
+      LoadStatus.idle => '',
+      LoadStatus.loading => CourseText.roadLoading,
+      LoadStatus.ready => CourseText.roadReady,
+      LoadStatus.error => CourseText.roadError,
+    };
+
+class _StopRow extends StatelessWidget {
+  const _StopRow({required this.c, required this.stop, required this.index, required this.last, required this.onSelect});
+  final MyCourseController c;
+  final CourseStop stop;
+  final int index;
+  final bool last;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final place = stop.place;
+    final selected = c.active == place.id;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: selected ? AppColors.ink : AppColors.line, width: selected ? 2 : 1),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Row(
+        children: [
+          NumberPin(label: '${index + 1}', meal: place.kind == '맛집', size: 28),
+          const SizedBox(width: 10),
+          Expanded(
+            child: InkWell(
+              onTap: () => onSelect(place.id),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(place.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text('${stop.time} 도착 · ${place.kind} · ${stop.minutes}분 머무르기', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: '${place.title} ${MyCourseText.up}',
+            onPressed: index == 0 ? null : () => c.move(index, -1),
+            icon: const Icon(Icons.arrow_upward, size: 18),
+            visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
+            tooltip: '${place.title} ${MyCourseText.down}',
+            onPressed: last ? null : () => c.move(index, 1),
+            icon: const Icon(Icons.arrow_downward, size: 18),
+            visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
+            tooltip: '${place.title} ${MyCourseText.remove}',
+            onPressed: () => c.remove(place.id),
+            icon: const Icon(Icons.close, size: 18),
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegRow extends StatelessWidget {
+  const _LegRow({required this.leg, required this.road});
+  final CourseLeg leg;
+  final bool road;
+
+  @override
+  Widget build(BuildContext context) {
+    const small = TextStyle(fontSize: 12, color: AppColors.muted);
+    return Container(
+      margin: const EdgeInsets.only(left: 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 0, 8),
+      decoration: const BoxDecoration(border: Border(left: BorderSide(color: AppColors.line, width: 2))),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.directions_car_outlined, size: 15),
+              const SizedBox(width: 4),
+              Text('약 ${leg.minutes}분', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          Text(road ? '도로 ${formatKm(leg.km)}km' : '직선 ${formatKm(leg.km)}km (어림)', style: small),
+          LinkText(label: '길찾기', url: kakaoRouteUrl(leg.from, leg.to)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SavedList extends StatelessWidget {
+  const _SavedList({required this.c});
+  final MyCourseController c;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget content = switch (c.savedStatus) {
+      LoadStatus.idle || LoadStatus.loading => const Text(MyCourseText.savedLoading, style: TextStyle(color: AppColors.muted)),
+      LoadStatus.error => Row(children: [
+          const Expanded(child: Text(MyCourseText.savedError, style: TextStyle(color: AppColors.secondary))),
+          TextButton(onPressed: c.loadSaved, child: const Text('다시 시도')),
+        ]),
+      LoadStatus.ready when c.saved.isEmpty => const Text(MyCourseText.savedEmpty, style: TextStyle(color: AppColors.muted)),
+      LoadStatus.ready => Card(
+          child: Column(
+            children: [
+              for (final item in c.saved)
+                ListTile(
+                  dense: true,
+                  title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text('${item.placeIds.length}곳 · ${item.createdAt.length >= 10 ? item.createdAt.substring(0, 10) : item.createdAt}'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      OutlinedButton(onPressed: () => c.open(item), child: const Text(MyCourseText.open)),
+                      IconButton(
+                        tooltip: '${item.title} ${MyCourseText.delete}',
+                        onPressed: () => c.deleteSaved(item),
+                        icon: const Icon(Icons.delete_outline, size: 20),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(MyCourseText.savedTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        content,
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 14, color: AppColors.muted),
+                const SizedBox(width: 3),
+                Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.muted))),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(value, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          ],
+        ),
+      ),
+    );
+  }
+}

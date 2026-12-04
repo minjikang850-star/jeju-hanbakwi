@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/logic/course.dart';
+import 'package:jeju_hanbakwi/logic/my_course.dart';
+import 'package:jeju_hanbakwi/models/coast_route.dart';
+
+import 'support.dart';
+
+/// 웹의 web/src/lib/myCourse.test.ts 와 같은 내용
+void main() {
+  final places = samplePlaces();
+  final a = places[0], b = places[6], c = places[77];
+
+  group('고르기 · 빼기 · 순서 바꾸기', () {
+    test('끝에 더하고, 같은 곳은 두 번 넣지 않고, 10곳에서 멈춘다', () {
+      expect(addStop([1, 2], 3), [1, 2, 3]);
+      expect(addStop([1, 2], 2), [1, 2]);
+      final full = [for (var i = 1; i <= myCourseMax; i++) i];
+      expect(addStop(full, 99), same(full));
+    });
+    test('빼기', () => expect(removeStop([1, 2, 3], 2), [1, 3]));
+    test('한 칸 앞·뒤로 옮기고, 끝이면 그대로', () {
+      expect(moveStop([1, 2, 3], 2, -1), [1, 3, 2]);
+      expect(moveStop([1, 2, 3], 0, 1), [2, 1, 3]);
+      expect(moveStop([1, 2, 3], 0, -1), [1, 2, 3]);
+      expect(moveStop([1, 2, 3], 2, 1), [1, 2, 3]);
+    });
+  });
+
+  group('buildMyCourse (이동거리 · 예상 소요시간)', () {
+    test('고른 순서 그대로, 9시 출발 · 종류별 머무는 시간 · 직선 어림 이동', () {
+      final course = buildMyCourse(places, [a.id, b.id, c.id]);
+      expect([for (final s in course.stops) s.place.id], [a.id, b.id, c.id]);
+      expect(course.isRoad, isFalse);
+      expect(course.stops.first.time, '09:00');
+      expect(course.stops.first.next?.km, distanceKm(a, b));
+      expect(course.stops.last.next, isNull);
+      final sum = summarizeCourse(course);
+      final stay = [a, b, c].fold<int>(0, (t, p) => t + stayMinutes[p.kind]!);
+      expect(sum.stayMinutes, stay);
+      expect(toMinutes(course.endTime) - toMinutes('09:00'), stay + sum.driveMinutes);
+    });
+    test('도로 구간이 순서와 맞으면 도로 값으로 바꾼다', () {
+      final legs = [
+        RoadLeg(fromId: a.id, toId: b.id, km: 12.3, minutes: 21),
+        RoadLeg(fromId: b.id, toId: c.id, km: 40, minutes: 52),
+      ];
+      final course = buildMyCourse(places, [a.id, b.id, c.id], legs);
+      expect(course.isRoad, isTrue);
+      expect(summarizeCourse(course).driveKm, 52.3);
+      expect(buildMyCourse(places, [b.id, a.id, c.id], legs).isRoad, isFalse, reason: '순서가 다르면 직선 어림 그대로');
+    });
+    test('없는 번호는 건너뛰고, 빈 코스는 정류장이 없다', () {
+      expect(buildMyCourse(places, [a.id, 99999]).stops, hasLength(1));
+      expect(buildMyCourse(places, []).stops, isEmpty);
+    });
+  });
+
+  group('공유 링크 · 찾기', () {
+    test('웹과 같은 모양의 공유 경로', () {
+      expect(
+        sharePath([a.id, c.id], ' 동쪽 바다 하루 '),
+        '/coast/my?ids=${a.id},${c.id}&title=%EB%8F%99%EC%AA%BD+%EB%B0%94%EB%8B%A4+%ED%95%98%EB%A3%A8',
+      );
+      expect(sharePath([], ''), '/coast/my');
+    });
+    test('저장한 번호 중 없는 것 · 겹친 것은 뺀다', () {
+      expect(knownIds(places, [a.id, 99999, a.id, b.id]), [a.id, b.id]);
+    });
+    test('빈 칸이면 없음, 이름으로 찾고, limit 곳까지', () {
+      expect(searchPlaces(places, '  '), isEmpty);
+      expect(searchPlaces(places, a.title).map((p) => p.id), contains(a.id));
+      expect(searchPlaces(places, '제주', limit: 3).length, lessThanOrEqualTo(3));
+    });
+  });
+}

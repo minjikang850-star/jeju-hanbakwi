@@ -12,7 +12,7 @@ import '../widgets/course_timeline.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
 
-/// "나만의 코스 만들기". 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다. (웹의 /coast/course)
+/// "바당올레 추천코스". 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다. (웹의 /coast/course)
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key});
 

@@ -40,6 +40,7 @@ flutter run -d emulator-5554 --dart-define-from-file=env.json
 ## 설정 값 (`env.json`)
 
 - `API_URL`: 서버(FastAPI) 주소. 안드로이드 에뮬레이터는 `http://10.0.2.2:8000`, 크롬은 `http://localhost:8000`.
+- `WEB_URL`: 웹 사이트 주소. 나만의 바당길 공유 링크(`웹 주소/coast/my?ids=…`)에 씁니다. 비어 있으면 `http://localhost:3000`.
 - 배포한 서버로 붙이려면 `API_URL` 을 Vercel 서버의 고정 주소(예: `https://jeju-hanbakwi-api-nine.vercel.app`)로 바꾸고 `flutter run` 을 다시 합니다.
   (값이 빌드 때 앱에 들어가므로 핫 리로드 `r` 로는 바뀌지 않습니다. 로컬 서버는 켜지 않아도 됩니다)
   (에뮬레이터용 주소로 크롬을 켜도 `config.dart` 가 `localhost` 로 바꿔 줍니다)

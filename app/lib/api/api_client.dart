@@ -10,6 +10,7 @@ import '../config.dart';
 import '../models/chat.dart';
 import '../models/coast_place.dart';
 import '../models/coast_route.dart';
+import '../models/my_course.dart';
 import '../models/sun_times.dart';
 import '../models/travel_info.dart';
 
@@ -79,6 +80,25 @@ class ApiClient {
         await _post('/coast/chat/key-check', null, timeout: const Duration(seconds: 20), headers: _auth(token, aiKey))
             as Map<String, dynamic>,
       );
+
+  // ---- 나만의 바당길 (로그인 필요, docs/api.md 의 /me/courses) ----
+
+  /// 내가 저장한 바당길. 새로 저장한 것이 먼저
+  Future<List<MyCourse>> getMyCourses(String token) async {
+    final json = await _get('/me/courses', headers: _auth(token, null)) as Map<String, dynamic>;
+    return [for (final item in json['items'] as List) MyCourse.fromJson(item as Map<String, dynamic>)];
+  }
+
+  /// 저장. 없는 장소면 404, 너무 많이 저장했으면 code "too_many" 인 ApiException
+  Future<MyCourse> saveMyCourse(String token, String title, List<int> placeIds) async => MyCourse.fromJson(
+        await _post('/me/courses', {'title': title, 'place_ids': placeIds}, timeout: const Duration(seconds: 20), headers: _auth(token, null))
+            as Map<String, dynamic>,
+      );
+
+  Future<void> deleteMyCourse(String token, int id) async {
+    final uri = Uri.parse('$baseUrl/me/courses/$id');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
+  }
 
   Map<String, String> _auth(String token, String? aiKey) => {
         'Authorization': 'Bearer $token',

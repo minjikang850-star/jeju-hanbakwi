@@ -156,7 +156,7 @@ void main() {
   testWidgets('코스 탭: 기본 코스와 도로 기준 안내, 권역을 바꾸면 그 권역 코스', (tester) async {
     final api = FakeApi(places: placesWithoutPhotos());
     await pumpApp(tester, api);
-    await tester.tap(find.text(CourseText.menu));
+    await tester.tap(find.text(CourseText.short));
     await tester.pumpAndSettle();
 
     expect(find.text(CourseText.title), findsOneWidget);
@@ -168,6 +168,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('서부 하루 코스'), findsOneWidget);
     expect(api.routeCalls, hasLength(2));
+  });
+
+  testWidgets('나만의 바당길 탭: 찾아서 넣고, 순서 바꾸고, 합계 · 저장 · 저장한 목록', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos());
+    await pumpApp(tester, api);
+    await tester.tap(find.text(MyCourseText.short));
+    await tester.pumpAndSettle();
+    expect(find.text(MyCourseText.title), findsOneWidget);
+    // 찾기 칸(TextField) 안에도 Scrollable 이 있어서 화면 전체를 굴리는 것을 짚어 줍니다.
+    final page = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text(MyCourseText.emptyCourse), 200, scrollable: page);
+    expect(find.text(MyCourseText.savedEmpty), findsOneWidget, reason: '로그인한 가짜라 저장한 목록(빈) 이 보임');
+
+    // 찾기 칸에서 두 곳 넣기
+    final search = find.widgetWithText(TextField, MyCourseText.searchPlaceholder);
+    await tester.scrollUntilVisible(search, -200, scrollable: page);
+    for (final name in ['함덕해수욕장', '성산일출봉']) {
+      await tester.enterText(search, name);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, MyCourseText.add).first);
+      await tester.pumpAndSettle();
+    }
+    expect(find.widgetWithText(FilledButton, MyCourseText.added), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text(MyCourseText.total), 200, scrollable: page);
+    expect(find.text(MyCourseText.distance), findsOneWidget);
+    expect(api.routeCalls.last, hasLength(2));
+
+    // 두 번째를 앞으로
+    await tester.tap(find.byTooltip('성산일출봉 ${MyCourseText.up}'));
+    await tester.pumpAndSettle();
+    final hamdeok = placeByTitle(api.places, '함덕해수욕장').id;
+    final seongsan = placeByTitle(api.places, '성산일출봉').id;
+    expect(api.routeCalls.last, [seongsan, hamdeok]);
+
+    await tester.scrollUntilVisible(find.text(MyCourseText.save), 200, scrollable: page);
+    await tester.tap(find.text(MyCourseText.save));
+    await tester.pumpAndSettle();
+    expect(api.myCourses.single.placeIds, [seongsan, hamdeok]);
+    expect(api.myCourses.single.title, MyCourseText.defaultTitle);
+    expect(find.text(MyCourseText.saved), findsOneWidget);
   });
 
   testWidgets('넓은 화면(태블릿·웹)은 왼쪽 메뉴로 그린다', (tester) async {

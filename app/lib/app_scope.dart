@@ -4,11 +4,12 @@ import 'api/api_client.dart';
 import 'auth/ai_key_store.dart';
 import 'auth/auth_service.dart';
 
-/// 하단 탭 이동을 맡는 작은 컨트롤러. (0 = 바다 둘러보기, 1 = 나만의 코스 만들기, 2 = 바당 도우미)
+/// 하단 탭 이동을 맡는 작은 컨트롤러. (0 = 바다 둘러보기, 1 = 바당올레 추천코스, 2 = 나만의 바당길 만들기, 3 = 바당 도우미)
 class ShellController extends ChangeNotifier {
   static const coastTab = 0;
   static const courseTab = 1;
-  static const chatTab = 2;
+  static const myCourseTab = 2;
+  static const chatTab = 3;
 
   int tab = coastTab;
 

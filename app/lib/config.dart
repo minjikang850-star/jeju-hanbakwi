@@ -8,6 +8,11 @@ class Config {
   /// API 서버 주소. 고르는 규칙은 아래 [resolveApiUrl] 에 있습니다.
   static String get apiUrl => resolveApiUrl(_apiUrl, isWeb: kIsWeb);
 
+  static const String _webUrl = String.fromEnvironment('WEB_URL');
+
+  /// 웹 사이트 주소. 나만의 바당길 공유 링크(웹의 /coast/my)를 만들 때 앞에 붙입니다. 비밀 값이 아닙니다.
+  static String get webUrl => resolveWebUrl(_webUrl, isWeb: kIsWeb);
+
   /// 구글 로그인용 Supabase 주소와 공개 키(anon). 비밀 값이 아닙니다. 비어 있으면 로그인만 꺼집니다.
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -24,6 +29,9 @@ const String emulatorHost = '10.0.2.2';
 ///   (에뮬레이터용으로 적어 둔 env.json 으로 크롬을 켜도 연결되게 하려는 것)
 /// - 그 밖의 주소(배포 주소, 실제 폰용 PC IP 등)는 적힌 그대로 씁니다.
 String resolveApiUrl(String defined, {required bool isWeb}) => _resolveLocalUrl(defined, isWeb: isWeb, port: 8000);
+
+/// 웹 사이트 주소도 같은 규칙. 비어 있으면 로컬 웹(3000번 포트)
+String resolveWebUrl(String defined, {required bool isWeb}) => _resolveLocalUrl(defined, isWeb: isWeb, port: 3000);
 
 String _resolveLocalUrl(String defined, {required bool isWeb, required int port}) {
   var url = defined.trim();

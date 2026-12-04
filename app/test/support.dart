@@ -6,6 +6,7 @@ import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
+import 'package:jeju_hanbakwi/models/my_course.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 import 'package:jeju_hanbakwi/models/travel_info.dart';
 
@@ -62,7 +63,7 @@ Map<String, dynamic> infoJson(int id) => {
     };
 
 /// 서버 없이 컨트롤러·화면을 시험하는 가짜 ApiClient. 무엇이 불렸는지 기록하고, 실패를 흉내 낼 수 있습니다.
-class FakeApi extends ApiClient {
+class FakeApi extends ApiClient with FakeMyCourses {
   FakeApi({List<CoastPlace>? places, this.failPlaces = false, this.failSun = false, this.failRoute = false, this.failChat = false})
       : places = places ?? samplePlaces(),
         super(baseUrl: 'http://fake');
@@ -155,6 +156,35 @@ class FakeApi extends ApiClient {
   Future<KeyCheck> checkAiKey(String token, String aiKey) async {
     keyChecks.add(aiKey);
     return const KeyCheck(ok: true, message: '쓸 수 있는 키예요.');
+  }
+}
+
+/// 나만의 바당길을 저장해 두는 가짜 서버 (GET · POST /me/courses, DELETE /me/courses/{id}). 새것이 먼저.
+mixin FakeMyCourses on ApiClient {
+  final List<MyCourse> myCourses = [];
+  final List<String> myCourseTokens = [];
+  bool failMyCourses = false;
+
+  @override
+  Future<List<MyCourse>> getMyCourses(String token) async {
+    myCourseTokens.add(token);
+    if (failMyCourses) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return [...myCourses];
+  }
+
+  @override
+  Future<MyCourse> saveMyCourse(String token, String title, List<int> placeIds) async {
+    myCourseTokens.add(token);
+    if (failMyCourses) throw const ApiException('저장하지 못했어요.', statusCode: 503);
+    final item = MyCourse(id: myCourses.length + 1, title: title, placeIds: placeIds, createdAt: '2026-12-04T09:00:00+00:00');
+    myCourses.insert(0, item);
+    return item;
+  }
+
+  @override
+  Future<void> deleteMyCourse(String token, int id) async {
+    myCourseTokens.add(token);
+    myCourses.removeWhere((c) => c.id == id);
   }
 }
 

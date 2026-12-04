@@ -58,7 +58,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   }
 
   void _goCourse() {
-    // 첫 화면(탭 틀)까지 돌아간 뒤 "나만의 코스 만들기" 탭으로 바꿉니다.
+    // 첫 화면(탭 틀)까지 돌아간 뒤 "바당올레 추천코스" 탭으로 바꿉니다.
     Navigator.of(context).popUntil((route) => route.isFirst);
     AppScope.of(context).shell.goTab(ShellController.courseTab);
   }

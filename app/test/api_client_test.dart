@@ -131,4 +131,35 @@ void main() {
       );
     });
   });
+
+  group('나만의 바당길 /me/courses', () {
+    test('목록 · 저장 · 지우기(본문 없는 204)에 토큰을 붙이고, 넘치면 too_many', () async {
+      final seen = <String>[];
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          seen.add('${req.method} ${req.url.path} ${req.headers['Authorization']}');
+          final item = {'id': 3, 'title': '동쪽 바다', 'place_ids': [1, 7], 'created_at': '2026-12-04T09:00:00+00:00'};
+          if (req.method == 'GET') return jsonResponse({'items': [item]});
+          if (req.method == 'DELETE') return http.Response('', 204);
+          final body = jsonDecode(utf8.decode(req.bodyBytes)) as Map;
+          if ((body['place_ids'] as List).length > 2) {
+            return jsonResponse({'detail': {'code': 'too_many', 'message': '바당길은 30개까지 저장할 수 있어요.'}}, 400);
+          }
+          return jsonResponse({...item, 'title': body['title'], 'place_ids': body['place_ids']}, 201);
+        }),
+      );
+      final list = await api.getMyCourses('tok');
+      expect(list.single.placeIds, [1, 7]);
+      final saved = await api.saveMyCourse('tok', '서쪽', [2, 9]);
+      expect(saved.title, '서쪽');
+      expect(saved.placeIds, [2, 9]);
+      await api.deleteMyCourse('tok', 3);
+      expect(seen, ['GET /me/courses Bearer tok', 'POST /me/courses Bearer tok', 'DELETE /me/courses/3 Bearer tok']);
+      await expectLater(
+        api.saveMyCourse('tok', '많이', [1, 2, 3]),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'too_many')),
+      );
+    });
+  });
 }

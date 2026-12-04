@@ -156,11 +156,12 @@ class PlaceText {
   static const infoSource = '출처: '; // 뒤에 서버가 준 source (한국관광공사 TourAPI 또는 카카오맵) 를 붙입니다
 }
 
-/// 코스 짜기 화면 문구
+/// 추천 코스 화면 문구
 class CourseText {
-  static const menu = '나만의 코스 만들기';
+  static const menu = '바당올레 추천코스';
+  static const short = '추천코스'; // 좁은 화면 하단 탭
   static const eyebrow = '바당길 따라 걷는 제주';
-  static const title = '나만의 해안 코스 만들기';
+  static const title = '바당올레 추천코스';
   static const subtitle = '시간과 권역, 함께 가는 사람을 고르면 해안 명소, 포구, 맛집을 섬을 도는 순서로 이어 드려요.';
   static const durationLabel = '얼마나';
   static const areaLabel = '어디로';
@@ -182,6 +183,49 @@ class CourseText {
   static const roadError = '실제 도로 정보를 불러오지 못해 직선거리로 어림했어요. 실제 거리는 더 길 수 있으니 각 구간의 길찾기로 확인하세요.';
   static const empty = '이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.';
   static const notice = '학습용 임시 데이터로 만든 예시 일정입니다. 영업시간·물때는 방문 전에 꼭 확인하세요.';
+}
+
+/// 나만의 바당길 만들기 화면 문구 (웹의 brand.ts MY_COURSE_TEXT 와 같음). 저장은 docs/api.md 의 /me/courses
+class MyCourseText {
+  static const menu = '나만의 바당길 만들기';
+  static const short = '나만의 바당길';
+  static const eyebrow = '내가 고른 바다로 잇는 하루';
+  static const title = '나만의 바당길 만들기';
+  static const subtitle = '지도나 검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꿔 보세요. 이동거리와 예상 소요시간을 바로 계산해 드려요.';
+  static const mapHint = '지도의 점을 누르면 코스에 넣거나 뺄 수 있어요.';
+  static const searchLabel = '장소 찾기';
+  static const searchPlaceholder = '이름이나 동네로 찾기 (예: 함덕, 포구, 횟집)';
+  static const add = '코스에 넣기';
+  static const remove = '코스에서 빼기';
+  static const added = '코스에 있음';
+  static const full = '코스는 10곳까지 넣을 수 있어요.';
+  static const noResult = '찾는 장소가 없어요. 다른 말로 찾아 보세요.';
+  static const listTitle = '내 코스';
+  static const emptyCourse = '아직 고른 곳이 없어요. 지도나 검색에서 가고 싶은 곳을 넣어 보세요.';
+  static const up = '앞으로';
+  static const down = '뒤로';
+  static const distance = '총 이동거리';
+  static const drive = '이동 시간';
+  static const stay = '머무는 시간';
+  static const total = '예상 소요시간';
+  static const stayNote = '오전 9시에 출발해 해변·명소·맛집은 1시간, 포구는 40분 머문다고 어림했어요.';
+  static const titleLabel = '코스 이름';
+  static const titlePlaceholder = '예: 동쪽 바다 하루';
+  static const defaultTitle = '나만의 바당길';
+  static const save = '저장하기';
+  static const saving = '저장하는 중...';
+  static const saved = "저장했어요. 아래 '저장한 바당길'에서 다시 열 수 있어요.";
+  static const loginToSave = '구글로 로그인하고 저장하기';
+  static const loginOff = '로그인 설정이 없어 저장할 수 없어요. 공유 링크는 쓸 수 있어요.';
+  static const share = '공유 링크 복사';
+  static const copied = '공유 링크를 복사했어요. 받은 사람은 로그인 없이 웹에서 볼 수 있어요.';
+  static const clear = '모두 비우기';
+  static const savedTitle = '저장한 바당길';
+  static const savedEmpty = '아직 저장한 바당길이 없어요.';
+  static const savedLoading = '저장한 바당길을 불러오는 중이에요...';
+  static const savedError = '저장한 바당길을 불러오지 못했어요.';
+  static const open = '열기';
+  static const delete = '지우기';
 }
 
 /// 바당 도우미 챗봇 화면 문구 (웹의 brand.ts CHAT_TEXT 와 같음). 챗봇이 하는 일은 docs/api.md 의 POST /coast/chat 표.
