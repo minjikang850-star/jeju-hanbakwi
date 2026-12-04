@@ -32,10 +32,10 @@ export type Companion = (typeof COMPANIONS)[number];
 // sights: 구경할 곳에서 먼저 고를 태그 / meals: 식사할 곳에서 먼저 고를 태그
 // 태그를 더 붙이고 싶으면 coast-sample.json 의 tags 와 같은 낱말을 씁니다.
 export const COMPANION_PREFS: Record<Companion, { sights: string[]; meals: string[] }> = {
-  혼자: { sights: ["산책", "일출", "지질"], meals: ["시장"] },
+  혼자: { sights: ["산책", "일출", "지질"], meals: ["국수"] },
   친구와: { sights: ["서핑", "배 타기", "해수욕"], meals: ["회"] },
   연인과: { sights: ["노을", "산책"], meals: ["카페"] },
-  "아이와 가족": { sights: ["해수욕", "배 타기", "해녀"], meals: ["시장", "해산물"] },
+  "아이와 가족": { sights: ["해수욕", "배 타기", "해녀"], meals: ["버거", "해산물"] },
   부모님과: { sights: ["산책", "배 타기", "노을"], meals: ["회", "해산물"] },
 };
 

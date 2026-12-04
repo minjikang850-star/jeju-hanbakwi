@@ -128,11 +128,11 @@ describe("누구와 가는지(동행)", () => {
 
   it("식사: 가까운 곳에 동행에게 맞는 식당이 있으면 그곳, 너무 멀면 가장 가까운 곳", () => {
     const meals = places.filter((p) => p.kind === "맛집");
-    const hallim = byId(17); // 한림항: 한림항 앞 식당가(해산물)가 가장 가깝고 한담 카페 거리가 조금 떨어져 있음
-    expect(pickMeal(meals, hallim, null)!.title).toBe("한림항 앞 식당가");
-    const cafe = pickMeal(meals, hallim, "연인과")!;
+    const dodu = byId(16); // 도두항: 물회 집(순옥이네명가)이 가장 가깝고 용담 해안 카페(인그리드)가 조금 떨어져 있음
+    expect(pickMeal(meals, dodu, null)!.title).toBe("순옥이네명가");
+    const cafe = pickMeal(meals, dodu, "연인과")!;
     expect(cafe.tags).toContain("카페");
-    expect(distanceKm(hallim, cafe)).toBeLessThanOrEqual(MEAL_DETOUR_KM);
+    expect(distanceKm(dodu, cafe)).toBeLessThanOrEqual(MEAL_DETOUR_KM);
     // 성산항 근처에는 8km 안에 카페가 없어서 가장 가까운 식당을 그대로 쓴다
     const seongsan = byId(21);
     expect(pickMeal(meals, seongsan, "연인과")!.id).toBe(pickMeal(meals, seongsan, null)!.id);

@@ -40,7 +40,7 @@ describe("안전 문구 (참고자료 3.7)", () => {
   it("배 타는 곳은 결항·물가, 바닷가는 물가, 맛집은 없음", () => {
     expect(safetyFor(byTitle("성산항"))).toEqual(["결항", "물가"]);
     expect(safetyFor(byTitle("협재해수욕장"))).toEqual(["물가"]);
-    expect(safetyFor(byTitle("동문재래시장"))).toEqual([]);
+    expect(safetyFor(byTitle("명진전복"))).toEqual([]);
   });
   it("문구는 참고자료와 같고, 공식 링크가 붙는다", () => {
     expect(SAFETY_TEXT.결항.body).toContain("신분증");

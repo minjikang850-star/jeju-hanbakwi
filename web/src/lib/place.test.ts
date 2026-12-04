@@ -27,8 +27,8 @@ describe("nearbyPlaces", () => {
     expect(near.map((n) => n.place.id)).not.toContain(seongsan.id);
     for (let i = 1; i < near.length; i++) expect(near[i].km).toBeGreaterThanOrEqual(near[i - 1].km);
   });
-  it("성산일출봉 가까이에는 성산항이 있다", () => {
-    expect(near.map((n) => n.place.title)).toContain("성산항");
+  it("성산일출봉 가까이에는 광치기해변이 있다", () => {
+    expect(near.map((n) => n.place.title)).toContain("광치기해변");
   });
 });
 

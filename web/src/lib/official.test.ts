@@ -48,10 +48,10 @@ describe("guideFor (공식 안내·주의)", () => {
     }
   });
 
-  it("해녀 태그가 있는 포구는 표에 없어도 해녀 주의가 붙고, 해녀 식당가(맛집)는 붙지 않는다", () => {
+  it("해녀 태그가 있는 포구는 표에 없어도 해녀 주의가 붙고, 이름에 해녀가 들어간 맛집은 붙지 않는다", () => {
     expect(guideFor(byTitle("법환포구"))?.cautions).toEqual(["해녀"]);
     expect(guideFor(byTitle("김녕항"))?.cautions).toEqual(["해녀"]);
-    expect(guideFor(byTitle("세화 해녀 식당가"))).toBeNull();
+    expect(guideFor(byTitle("해녀촌"))).toBeNull();
   });
 
   it("보호구역은 보호구역 주의, 아무 안내도 없는 곳은 null", () => {

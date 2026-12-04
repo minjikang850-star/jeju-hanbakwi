@@ -78,9 +78,9 @@ describe("sectionOf · groupBySection · countByArea · popularTags", () => {
     expect(sectionOf({ kind: "해안 명소", tags: ["해녀"] })).toBe("포구·이야기");
     expect(sectionOf({ kind: "맛집", tags: ["물가 체험"] })).toBe("맛집");
   });
-  it("실제 73곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 14", () => {
+  it("실제 75곳: 물놀이 14 · 배 타기 9 · 해안 절경 17 · 포구·이야기 19 · 맛집 16", () => {
     const g = groupBySection(loadCoastPlaces());
-    expect(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.length]))).toEqual({ 물놀이: 14, "배 타기": 9, "해안 절경": 17, "포구·이야기": 19, 맛집: 14 });
+    expect(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.length]))).toEqual({ 물놀이: 14, "배 타기": 9, "해안 절경": 17, "포구·이야기": 19, 맛집: 16 });
     expect(g["배 타기"].map((p) => p.title)).toContain("우도 잠수함");
     expect(g["포구·이야기"].map((p) => p.title)).toEqual(expect.arrayContaining(["제주해녀박물관", "하도리 철새도래지", "한림항"]));
   });
@@ -124,9 +124,10 @@ describe("임시 데이터", () => {
     expect(new Set(data.map((p) => p.id)).size).toBe(data.length);
   });
 
-  it("id 가 1부터 빠짐없이 이어진다 (DB 시드 supabase/seed_coast.sql 이 같은 번호를 씀)", () => {
+  it("id 가 겹치지 않고 작은 번호부터 차례로 있다 (DB 시드 supabase/seed_coast.sql 이 같은 번호를 씀, 지운 맛집 번호는 비어 있음)", () => {
     const ids = loadCoastPlaces().map((p) => p.id);
-    expect(ids).toEqual(ids.map((_, i) => i + 1));
+    expect(ids[0]).toBe(1);
+    expect(ids).toEqual([...new Set(ids)].sort((a, b) => a - b));
   });
 
   it("사진은 공공데이터(공공누리 제1·3유형, 출처 표시)와 저작권 걱정 없는 것(CC0·퍼블릭 도메인·Unsplash)만, next.config 가 허용한 주소에서 쓴다", () => {
