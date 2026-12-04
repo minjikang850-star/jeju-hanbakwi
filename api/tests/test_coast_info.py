@@ -91,7 +91,7 @@ def test_shopping_fields_use_their_own_names():
 
 
 def test_real_table_is_well_formed():
-    """진짜 표: 장소 번호 1~73, contentid·종류는 숫자, 관계는 same/near"""
-    assert len(REAL_TABLE) == 66
+    """진짜 표: 장소 번호 1~89, contentid·종류는 숫자, 관계는 same/near"""
+    assert len(REAL_TABLE) == 65
     for pid, (cid, ctype, rel) in REAL_TABLE.items():
-        assert 1 <= pid <= 73 and cid.isdigit() and ctype.isdigit() and rel in ("same", "near")
+        assert 1 <= pid <= 89 and cid.isdigit() and ctype.isdigit() and rel in ("same", "near")

@@ -99,11 +99,8 @@
 | 용두암 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Yongduam_in_jeju.jpg) |
 | 서귀포항 · 새연교 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Saeyeongyo_Bridge_01.jpg) |
 | 성산항 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Harbor.JPG) |
-| 동문재래시장 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Dongmun_Market_01.JPG) |
 | 곽지해수욕장 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gwakji_Beach_in_Jeju_Island,_2022.jpg) |
 | 중문색달해수욕장 | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%A4%91%EB%AC%B8%EA%B4%80%EA%B4%91%EB%8B%A8%EC%A7%80_%EC%83%89%EB%8B%AC%ED%95%B4%EB%B3%80.jpg) |
-| 중문관광단지 식당가 (중문 색달해변) | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%A4%91%EB%AC%B8%EA%B4%80%EA%B4%91%EB%8B%A8%EC%A7%80_%EB%8D%94%EC%87%BC%EC%96%B4%ED%98%B8%ED%85%94%EC%A0%9C%EC%A3%BC%EC%99%80_%EC%A4%91%EB%AC%B8_%EC%83%89%EB%8B%AC%ED%95%B4%EB%B3%80.jpg) |
-| 서부두 횟집 거리 (제주항 방파제길) | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:Breakwater_road,_Jeju_Port_(1).jpg) |
-| 성산항 앞 식당가 (성산리 전경) | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan,_Jeju_Island.jpg) |
 | 애월항 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju.jpg) |
-| 애월 해안도로 카페 거리 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju_island.jpg) |
+
+맛집 사진 (2026-12-04, 맛집 16곳으로 바꾸며 예전 맛집 사진 5장은 뺌): TourAPI 음식점 정보에 공공누리 사진이 있는 10곳은 그 사진(한국관광공사 · 공공누리 제1·3유형, 화면에 출처 표시)을 쓰고, 없는 6곳(순옥이네명가 · 오드랑베이커리 · 미영이네 · 해변횟집 · 화순한가네식당 · 허그인 제주)은 사진 없이 둡니다. 가게 블로그·지도 앱 사진은 쓰지 않습니다.
