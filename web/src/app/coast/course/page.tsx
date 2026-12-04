@@ -1,16 +1,16 @@
 "use client";
 
 // "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
-import { Car, Clock, MapPin, RefreshCw } from "lucide-react";
+import { Clock, MapPin, RefreshCw } from "lucide-react";
 import { CourseMapView } from "@/components/CourseMapView";
-import { ChipRow } from "@/components/ChipRow";
+import { ModeIcon, TravelModePicker } from "@/components/TravelModePicker";
 import { CourseTimeline } from "@/components/CourseTimeline";
 import { ErrorBox, Loading } from "@/components/States";
 import { chip } from "@/components/ui";
 import { useCourse } from "@/hooks/useCourse";
 import { COAST_AREAS } from "@/lib/coast";
 import { COMPANIONS, DURATIONS, formatDuration } from "@/lib/course";
-import { COAST_TEXT, COURSE_TEXT } from "@/lib/brand";
+import { COAST_TEXT, COURSE_TEXT, TRAVEL_TEXT } from "@/lib/brand";
 
 export default function CoursePage() {
   const c = useCourse();
@@ -62,17 +62,15 @@ export default function CoursePage() {
               </button>
             ))}
           </Choice>
-          {/* 해시태그: 메인 화면과 같은 목록 · 같은 가로 줄(◀ ▶) */}
-          <div className="space-y-2">
-            <h2 className="text-sm font-bold">{COURSE_TEXT.tagLabel}</h2>
-            <ChipRow label={COURSE_TEXT.tagLabel}>
-              {c.tags.map((t) => (
-                <button key={t} type="button" onClick={() => c.toggleTag(t)} aria-pressed={c.tag === t} className={chip(c.tag === t)}>
-                  #{t}
-                </button>
-              ))}
-            </ChipRow>
-          </div>
+          <TravelModePicker mode={c.mode} onChange={c.setMode} />
+          {/* 해시태그: 메인 화면과 같은 목록. 여기서는 넘기지 않고 줄을 바꿔 한눈에 봅니다. */}
+          <Choice label={COURSE_TEXT.tagLabel}>
+            {c.tags.map((t) => (
+              <button key={t} type="button" onClick={() => c.toggleTag(t)} aria-pressed={c.tag === t} className={chip(c.tag === t)}>
+                #{t}
+              </button>
+            ))}
+          </Choice>
         </section>
 
         {/* 결과 */}
@@ -106,8 +104,8 @@ export default function CoursePage() {
                 <Stat icon={<Clock size={16} aria-hidden="true" />} label="일정" value={`${stops[0].time} ~ ${endTime}`} />
                 <Stat icon={<MapPin size={16} aria-hidden="true" />} label="들르는 곳" value={`${stops.length}곳`} />
                 <Stat
-                  icon={<Car size={16} aria-hidden="true" />}
-                  label={road ? "차로 이동 (도로)" : "차로 이동 (직선 어림)"}
+                  icon={<ModeIcon mode={c.mode} size={16} />}
+                  label={`${TRAVEL_TEXT.move[c.mode]} 이동 (${road ? "도로" : "직선 어림"})`}
                   value={`${formatDuration(driveMinutes)} · ${driveKm}km`}
                 />
               </dl>
@@ -119,9 +117,9 @@ export default function CoursePage() {
               </div>
               {/* 거리·시간이 무엇을 기준으로 했는지 늘 밝힙니다. */}
               <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-secondary" : "text-muted"}`} aria-live="polite">
-                {COURSE_TEXT.roadNote[c.roadStatus]}
+                {COURSE_TEXT.roadNote[c.roadStatus]} {TRAVEL_TEXT.note[c.mode]}
               </p>
-              <CourseTimeline stops={stops} legs={legs} road={road} active={c.active} onSelect={selectFromList} />
+              <CourseTimeline stops={stops} legs={legs} road={road} mode={c.mode} active={c.active} onSelect={selectFromList} />
             </>
           )}
           <p className="text-xs text-muted">{COURSE_TEXT.notice}</p>

@@ -83,7 +83,7 @@ function LegLabels({ legs }: { legs: CourseLeg[] }) {
 
 export default function CourseMap({ stops, legs, roadPath, active, onSelect }: Props) {
   return (
-    <MapContainer center={[33.38, 126.55]} zoom={10} scrollWheelZoom={false} className="z-0 h-full w-full">
+    <MapContainer center={[33.38, 126.55]} zoom={10} scrollWheelZoom className="z-0 h-full w-full">
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

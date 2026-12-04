@@ -1,13 +1,16 @@
 // 코스를 시간 순서대로 세로 줄에 늘어놓습니다. 번호는 지도 핀 번호와 같습니다.
-// 장소 사이에는 "① → ② 차로 약 N분 · 거리 · 떠나는 시각 → 닿는 시각" 과 길찾기 링크를 둡니다.
-import { ArrowRight, Car, ExternalLink, MapPin } from "lucide-react";
-import { kakaoRouteUrl, type CourseLeg, type CourseStop } from "@/lib/course";
+// 장소 사이에는 "① → ② 차로(대중교통으로·걸어서) 약 N분 · 거리 · 떠나는 시각 → 닿는 시각" 과 길찾기 링크를 둡니다.
+import { ArrowRight, ExternalLink, MapPin } from "lucide-react";
+import { ModeIcon } from "./TravelModePicker";
+import { TRAVEL_TEXT } from "@/lib/brand";
+import { kakaoRouteUrl, type CourseLeg, type CourseStop, type TravelMode } from "@/lib/course";
 import { PlaceGuideNotes } from "./PlaceGuideNotes";
 
 type Props = {
   stops: CourseStop[];
   legs: CourseLeg[];
   road: boolean; // true 면 실제 도로 거리, false 면 직선 어림
+  mode: TravelMode; // 이동수단 (구간 안내 글과 아이콘)
   active: number | null;
   onSelect: (index: number) => void;
 };
@@ -15,7 +18,7 @@ type Props = {
 // 구경은 deep ocean(primary), 식사는 jeju stone(secondary) 으로 구분합니다. (지도 핀 색과 같음)
 const isMeal = (label: string) => label === "점심" || label === "저녁";
 
-export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
+export function CourseTimeline({ stops, legs, road, mode, active, onSelect }: Props) {
   return (
     <ol>
       {stops.map((s, i) => {
@@ -66,7 +69,7 @@ export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
                 <PlaceGuideNotes place={s.place} />
               </div>
 
-              {leg && <LegRow leg={leg} road={road} />}
+              {leg && <LegRow leg={leg} road={road} mode={mode} />}
             </div>
           </li>
         );
@@ -75,14 +78,14 @@ export function CourseTimeline({ stops, legs, road, active, onSelect }: Props) {
   );
 }
 
-function LegRow({ leg, road }: { leg: CourseLeg; road: boolean }) {
+function LegRow({ leg, road, mode }: { leg: CourseLeg; road: boolean; mode: TravelMode }) {
   return (
     <div className="my-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-sand px-3 py-2.5 text-xs">
       <span className="flex items-center gap-1.5 font-bold text-ink">
-        <Car size={15} aria-hidden="true" />
+        <ModeIcon mode={mode} />
         {leg.fromNo}
         <ArrowRight size={12} aria-hidden="true" />
-        {leg.toNo} · 차로 약 {leg.minutes}분
+        {leg.toNo} · {TRAVEL_TEXT.move[mode]} 약 {leg.minutes}분
       </span>
       <span className="text-muted">{road ? `도로 ${leg.km}km` : `직선 ${leg.km}km (어림)`}</span>
       <span className="text-muted">

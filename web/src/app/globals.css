@@ -93,6 +93,13 @@ body {
   line-height: 1;
   box-shadow: 0 1px 5px rgb(0 0 0 / 0.35);
 }
+/* 나만의 바당길 지도의 점·핀에 커서를 올리면 뜨는 장소 이름표 (Leaflet Tooltip) */
+.pick-label {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-ink);
+}
 .course-line {
   stroke: var(--color-primary);
 }

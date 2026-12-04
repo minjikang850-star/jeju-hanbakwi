@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError, deleteMyCourse, fetchMyCourses, saveMyCourse } from "@/lib/api";
-import { summarizeCourse } from "@/lib/course";
+import { summarizeCourse, type TravelMode } from "@/lib/course";
 import { addStop, buildMyCourse, moveStop, parseAdd, parseShared, removeStop, sharePath, type MyCourse } from "@/lib/myCourse";
 import { MY_COURSE_TEXT } from "@/lib/brand";
 import { useCoastPlaces } from "./useCoastPlaces";
@@ -21,6 +21,7 @@ export function useMyCourse() {
   const savedPlaces = useSavedPlaces(); // 찜한 곳(♥) — 지도에 하트로
   const [ids, setIds] = useState<number[]>([]);
   const [title, setTitle] = useState("");
+  const [mode, setMode] = useState<TravelMode>("car"); // 이동수단 (자차 · 대중교통 · 도보)
   const [shared, setShared] = useState(false); // 공유 링크로 들어왔는지 (안내 한 줄)
   const [loaded, setLoaded] = useState(false); // 주소의 코스를 한 번 읽었는지
   const [fitKey, setFitKey] = useState(0); // 코스를 열 때마다 +1 → 지도가 그 코스에 맞춤
@@ -54,8 +55,8 @@ export function useMyCourse() {
   }, [loaded, ids, title]);
 
   // 거리·시간: 먼저 직선 어림, 서버가 도로 값을 주면 그 값으로.
-  const road = useRoadRoute(ids);
-  const course = useMemo(() => buildMyCourse(places, ids, road.route?.legs ?? null), [places, ids, road.route]);
+  const road = useRoadRoute(ids, mode);
+  const course = useMemo(() => buildMyCourse(places, ids, road.route?.legs ?? null, mode), [places, ids, road.route, mode]);
   const summary = useMemo(() => summarizeCourse(course), [course]);
   const roadPath = course.basis === "road" ? (road.route?.path ?? null) : null;
 
@@ -157,6 +158,8 @@ export function useMyCourse() {
     ids,
     title,
     setTitle,
+    mode,
+    setMode,
     shared,
     fitKey,
     course,

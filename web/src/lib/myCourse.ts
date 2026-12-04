@@ -1,7 +1,7 @@
 // "나만의 바당길 만들기" 계산. 화면 없이 테스트할 수 있게 순수 함수만 둡니다.
 // 사용자가 고른 장소 번호(ids)를 들르는 순서대로 들고 있고, 거리·시간은 lib/course.ts 의 계산을 그대로 씁니다.
 import { matchesQuery, type CoastKind, type CoastPlace } from "./coast";
-import { applyRoadLegs, distanceKm, formatTime, moveMinutes, START_MINUTES, type Course, type CourseStop, type RoadLeg } from "./course";
+import { applyRoadLegs, distanceKm, formatTime, moveMinutes, START_MINUTES, type Course, type CourseStop, type RoadLeg, type TravelMode } from "./course";
 
 /** 서버에 저장한 바당길 (docs/api.md 의 GET /me/courses) */
 export type MyCourse = { id: number; title: string; place_ids: number[]; created_at: string };
@@ -36,14 +36,14 @@ export function moveStop(ids: number[], index: number, dir: -1 | 1): number[] {
  * 고른 순서대로 일정을 만듭니다. 오전 9시 출발, 장소마다 STAY_MINUTES 머묾.
  * 이동은 직선 어림(moveMinutes)이고, 도로 구간(legs)이 순서와 맞으면 실제 도로 값으로 바꿉니다.
  */
-export function buildMyCourse(places: CoastPlace[], ids: number[], legs: RoadLeg[] | null = null): Course {
+export function buildMyCourse(places: CoastPlace[], ids: number[], legs: RoadLeg[] | null = null, mode: TravelMode = "car"): Course {
   const byId = new Map(places.map((p) => [p.id, p]));
   const picked = ids.map((id) => byId.get(id)).filter((p): p is CoastPlace => Boolean(p));
   let clock = START_MINUTES;
   const stops: CourseStop[] = picked.map((place, i) => {
     const after = picked[i + 1];
     const km = after ? distanceKm(place, after) : 0;
-    const next = after ? { km, minutes: moveMinutes(km) } : null;
+    const next = after ? { km, minutes: moveMinutes(km, mode) } : null;
     const stay = STAY_MINUTES[place.kind];
     const stop: CourseStop = { time: formatTime(clock), label: place.kind, minutes: stay, place, next };
     clock += stay + (next?.minutes ?? 0);

@@ -3,16 +3,17 @@
 // "나만의 바당길 만들기". 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
 // 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 링크로 공유합니다.
 import { useMemo, useState } from "react";
-import { Car, Check, Clock, Hourglass, MapPin, Plus, Route, Share2, Trash2 } from "lucide-react";
+import { Check, Clock, Hourglass, MapPin, Plus, Route, Share2, Trash2 } from "lucide-react";
 import { ChipRow } from "@/components/ChipRow";
 import { MyCourseMapView } from "@/components/MyCourseMapView";
 import { MyCourseStops } from "@/components/MyCourseStops";
+import { ModeIcon, TravelModePicker } from "@/components/TravelModePicker";
 import { ErrorBox, Loading } from "@/components/States";
 import { btnOutline, btnPrimary, card, chip, inputClass } from "@/components/ui";
 import { useMyCourse } from "@/hooks/useMyCourse";
 import { formatDuration } from "@/lib/course";
 import { MY_COURSE_MAX, MY_TITLE_MAX, searchPlaces } from "@/lib/myCourse";
-import { COAST_TEXT, COURSE_TEXT, MY_COURSE_TEXT as T, SAVED_TEXT } from "@/lib/brand";
+import { COAST_TEXT, COURSE_TEXT, MY_COURSE_TEXT as T, SAVED_TEXT, TRAVEL_TEXT } from "@/lib/brand";
 
 export default function MyCoursePage() {
   const c = useMyCourse();
@@ -109,9 +110,10 @@ export default function MyCoursePage() {
               <div className="rounded-card border border-dashed border-line bg-surface px-6 py-10 text-center text-sm font-semibold">{T.emptyCourse}</div>
             ) : (
               <>
+                <TravelModePicker mode={c.mode} onChange={c.setMode} />
                 <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line text-center">
                   <Stat icon={<MapPin size={15} aria-hidden="true" />} label={T.summary.distance} value={`${driveKm}km`} />
-                  <Stat icon={<Car size={15} aria-hidden="true" />} label={T.summary.drive} value={formatDuration(driveMinutes)} />
+                  <Stat icon={<ModeIcon mode={c.mode} />} label={T.summary.drive} value={formatDuration(driveMinutes)} />
                   <Stat icon={<Hourglass size={15} aria-hidden="true" />} label={T.summary.stay} value={formatDuration(stayMinutes)} />
                   <Stat
                     icon={<Clock size={15} aria-hidden="true" />}
@@ -120,12 +122,13 @@ export default function MyCoursePage() {
                   />
                 </dl>
                 <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-secondary" : "text-muted"}`}>
-                  {T.stayNote} {COURSE_TEXT.roadNote[c.roadStatus]}
+                  {T.stayNote} {COURSE_TEXT.roadNote[c.roadStatus]} {TRAVEL_TEXT.note[c.mode]}
                 </p>
                 <MyCourseStops
                   stops={stops}
                   legs={legs}
                   road={c.course.basis === "road"}
+                  mode={c.mode}
                   active={c.active}
                   onSelect={selectFromList}
                   onMove={c.move}

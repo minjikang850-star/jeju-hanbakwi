@@ -176,6 +176,18 @@ export const SAVED_TEXT = {
   loadError: "찜한 곳을 불러오지 못했어요.",
 } as const;
 
+// 이동수단(자차 · 대중교통 · 도보). 추천코스와 나만의 바당길이 함께 씁니다. 시간 계산은 lib/course.ts · 서버 GET /coast/route
+export const TRAVEL_TEXT = {
+  label: "어떻게 이동해요?",
+  modes: { car: "자차", transit: "대중교통", walk: "도보" },
+  move: { car: "차로", transit: "대중교통으로", walk: "걸어서" }, // "차로 약 12분"
+  note: {
+    car: "자차 시간에는 막히는 길·신호·주차가 빠져 있어요.",
+    transit: "대중교통 시간은 어림값이에요. 버스 평균 시속 20km에 구간마다 기다리기 10분을 더했고, 1km 이하는 걸어서 잡았어요. 실제 배차는 길찾기에서 확인하세요.",
+    walk: "걷는 시간은 시속 4km로 어림했어요.",
+  },
+} as const;
+
 // 추천 코스 화면(/coast/course) 문구
 export const COURSE_TEXT = {
   menu: "바당올레 추천코스",
@@ -199,7 +211,7 @@ export const COURSE_TEXT = {
   roadNote: {
     idle: "",
     loading: "실제 도로 거리를 확인하는 중이에요. 잠깐 직선거리로 어림한 값을 보여 드려요.",
-    ready: "실제 도로 기준 거리·시간이에요(OpenStreetMap 도로 자료). 막히는 길·신호·주차는 빠져 있어 5분 단위로 넉넉히 잡았어요.",
+    ready: "실제 도로 기준 거리·시간이에요(OpenStreetMap 도로 자료). 5분 단위로 넉넉히 잡았어요.",
     error: "실제 도로 정보를 불러오지 못해 직선거리로 어림했어요. 실제 거리는 더 길 수 있으니 각 구간의 길찾기로 확인하세요.",
   },
   empty: "이 조건으로는 코스를 만들 곳이 없어요. 권역을 바꿔 보세요.",
@@ -214,7 +226,7 @@ export const MY_COURSE_TEXT = {
   title: "나만의 바당길 만들기",
   subtitle: "지도나 검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꿔 보세요. 이동거리와 예상 소요시간을 바로 계산해 드려요.",
   mapLabel: "장소 고르는 지도",
-  mapHint: "지도의 점을 누르면 코스에 넣거나 뺄 수 있어요.",
+  mapHint: "점에 커서를 올리면 장소 이름이 보이고, 누르면 코스에 넣거나 뺄 수 있어요. 마우스 휠로 확대·축소해요.",
   searchLabel: "장소 찾기",
   searchPlaceholder: "이름이나 동네로 찾기 (예: 함덕, 포구, 횟집)",
   add: "코스에 넣기",

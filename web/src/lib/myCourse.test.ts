@@ -37,6 +37,12 @@ describe("buildMyCourse (이동거리 · 예상 소요시간)", () => {
     expect(sum.stayMinutes).toBe(stay);
     expect(toMinutes(course.endTime) - toMinutes("09:00")).toBe(stay + sum.driveMinutes);
   });
+  it("이동수단을 바꾸면 같은 순서로 이동 시간만 달라진다 (도보 > 자차)", () => {
+    const car = summarizeCourse(buildMyCourse(places, [a.id, b.id, c.id], null, "car"));
+    const walk = summarizeCourse(buildMyCourse(places, [a.id, b.id, c.id], null, "walk"));
+    expect(walk.driveKm).toBe(car.driveKm);
+    expect(walk.driveMinutes).toBeGreaterThan(car.driveMinutes);
+  });
   it("도로 구간이 순서와 맞으면 도로 값으로 바꾼다", () => {
     const legs = [
       { from_id: a.id, to_id: b.id, km: 12.3, minutes: 21 },

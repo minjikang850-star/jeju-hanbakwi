@@ -34,7 +34,7 @@ function Fit({ points }: { points: [number, number][] }) {
 export default function PlaceMap({ place, nearby }: { place: CoastPlace; nearby: Nearby[] }) {
   const points: [number, number][] = [[place.lat, place.lng], ...nearby.map((n) => [n.place.lat, n.place.lng] as [number, number])];
   return (
-    <MapContainer center={[place.lat, place.lng]} zoom={12} scrollWheelZoom={false} className="z-0 h-full w-full">
+    <MapContainer center={[place.lat, place.lng]} zoom={12} scrollWheelZoom className="z-0 h-full w-full">
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

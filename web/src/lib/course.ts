@@ -45,12 +45,22 @@ export const MEAL_DETOUR_KM = 8;
 
 export const START_MINUTES = 9 * 60; // 오전 9시 출발
 
+/** 이동수단. 서버 GET /coast/route?mode= 와 같은 값 (자차 · 대중교통 · 도보) */
+export const TRAVEL_MODES = ["car", "transit", "walk"] as const;
+export type TravelMode = (typeof TRAVEL_MODES)[number];
+
 /**
- * 차로 가는 시간 어림값(분). 실제 길은 직선보다 30%쯤 길고 시속 40km 로 간다고 보고,
- * 10분 단위로 올립니다. 아무리 가까워도 주차·걷기에 10분은 잡습니다.
+ * 이동 시간 어림값(분, 직선거리로). 실제 길은 직선보다 30%쯤 길다고 보고 10분 단위로 올립니다.
+ * 아무리 가까워도 주차·걷기에 10분은 잡습니다.
+ * - 자차: 시속 40km
+ * - 도보: 시속 4km
+ * - 대중교통: 버스 시속 20km + 기다리기 10분, 1km 이하는 걸어서 (서버 services/road_route.py 와 같은 어림)
  */
-export function moveMinutes(km: number): number {
-  return Math.max(10, Math.ceil(((km * 1.3) / 40) * 6) * 10);
+export function moveMinutes(km: number, mode: TravelMode = "car"): number {
+  const roadKm = km * 1.3;
+  const walk = (roadKm / 4) * 60;
+  const raw = mode === "car" ? (roadKm / 40) * 60 : mode === "walk" || roadKm <= 1 ? walk : (roadKm / 20) * 60 + 10;
+  return Math.max(10, Math.ceil(raw / 10) * 10);
 }
 
 export type CourseOptions = {
@@ -59,6 +69,7 @@ export type CourseOptions = {
   tag: string | null;
   companion: Companion | null;
   variant: number;
+  mode?: TravelMode; // 없으면 자차
 };
 export type CourseStop = {
   time: string;
@@ -172,7 +183,7 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
   const stops = chosen.map((c, i) => {
     const after = chosen[i + 1];
     const km = after ? distanceKm(c.place, after.place) : 0;
-    const next = after ? { km, minutes: moveMinutes(km) } : null;
+    const next = after ? { km, minutes: moveMinutes(km, opts.mode) } : null;
     const stop: CourseStop = { time: formatTime(clock), label: c.label, minutes: c.stay, place: c.place, next };
     clock += c.stay + (next?.minutes ?? 0);
     return stop;
@@ -228,7 +239,7 @@ export type CourseLeg = {
 
 export type CourseSummary = {
   legs: CourseLeg[];
-  driveMinutes: number; // 차로 움직이는 시간 합
+  driveMinutes: number; // 움직이는 시간 합 (고른 이동수단)
   driveKm: number; // 직선거리 합 (소수 첫째 자리)
   stayMinutes: number; // 머무는 시간 합
 };

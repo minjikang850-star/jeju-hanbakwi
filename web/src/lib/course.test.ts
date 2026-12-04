@@ -38,6 +38,14 @@ describe("formatTime · distanceKm", () => {
     expect(moveMinutes(18.5)).toBe(40);
     expect(moveMinutes(27.5)).toBe(60);
   });
+  it("이동수단: 도보는 시속 4km, 대중교통은 시속 20km + 기다리기 10분, 1km 이하는 걸어서", () => {
+    // 직선 10km → 길 13km
+    expect(moveMinutes(10, "car")).toBe(20); // 19.5분
+    expect(moveMinutes(10, "walk")).toBe(200); // 195분
+    expect(moveMinutes(10, "transit")).toBe(50); // 39 + 10
+    expect(moveMinutes(0.5, "transit")).toBe(10); // 0.65km → 걸어서 9.75분
+    expect(moveMinutes(10, "walk")).toBeGreaterThan(moveMinutes(10, "transit"));
+  });
   it("한 바퀴 순서: 제주시 → 동부 → 서귀포 → 서부", () => {
     const byId = (id: number) => places.find((p) => p.id === id)!;
     const order = [15, 7, 11, 2].map((id) => loopOrder(byId(id)));

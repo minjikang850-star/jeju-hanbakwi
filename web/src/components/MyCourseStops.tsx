@@ -1,13 +1,15 @@
 // 나만의 바당길에 넣은 곳을 순서대로 늘어놓습니다. 장소마다 앞으로·뒤로·빼기 버튼,
-// 장소 사이에는 "차로 약 N분 · 거리 · 길찾기" 를 둡니다. 번호는 지도 핀 번호와 같습니다.
-import { ArrowDown, ArrowUp, Car, ExternalLink, X } from "lucide-react";
-import { kakaoRouteUrl, type CourseLeg, type CourseStop } from "@/lib/course";
+// 장소 사이에는 "(이동수단 아이콘) 약 N분 · 거리 · 길찾기" 를 둡니다. 번호는 지도 핀 번호와 같습니다.
+import { ArrowDown, ArrowUp, ExternalLink, X } from "lucide-react";
+import { ModeIcon } from "./TravelModePicker";
+import { kakaoRouteUrl, type CourseLeg, type CourseStop, type TravelMode } from "@/lib/course";
 import { MY_COURSE_TEXT } from "@/lib/brand";
 
 type Props = {
   stops: CourseStop[];
   legs: CourseLeg[];
   road: boolean;
+  mode: TravelMode; // 이동수단 (구간 아이콘)
   active: number | null; // 고른 장소 번호(id)
   onSelect: (id: number) => void;
   onMove: (index: number, dir: -1 | 1) => void;
@@ -17,7 +19,7 @@ type Props = {
 const iconBtn =
   "flex size-8 items-center justify-center rounded-pill border border-line bg-surface text-ink hover:bg-sand disabled:cursor-not-allowed disabled:opacity-30";
 
-export function MyCourseStops({ stops, legs, road, active, onSelect, onMove, onRemove }: Props) {
+export function MyCourseStops({ stops, legs, road, mode, active, onSelect, onMove, onRemove }: Props) {
   return (
     <ol className="space-y-0">
       {stops.map((s, i) => {
@@ -61,7 +63,7 @@ export function MyCourseStops({ stops, legs, road, active, onSelect, onMove, onR
             {leg && (
               <div className="my-1.5 ml-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-dashed border-line py-1.5 pl-5 text-xs">
                 <span className="flex items-center gap-1 font-bold">
-                  <Car size={14} aria-hidden="true" />약 {leg.minutes}분
+                  <ModeIcon mode={mode} size={14} />약 {leg.minutes}분
                 </span>
                 <span className="text-muted">{road ? `도로 ${leg.km}km` : `직선 ${leg.km}km (어림)`}</span>
                 <a
