@@ -10,7 +10,6 @@ import '../theme.dart';
 import '../widgets/area_cards.dart';
 import '../widgets/coast_card.dart';
 import '../widgets/coast_hero.dart';
-import '../widgets/coast_photo.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
 import '../widgets/story_widgets.dart';
@@ -86,11 +85,6 @@ class _CoastScreenState extends State<CoastScreen> {
                       c.search(text);
                       _scrollTo(_resultsKey);
                     },
-                  ),
-                  const SizedBox(height: 20),
-                  _KindIcons(
-                    onKind: (kind) => _scrollTo(_kindKeys[kind]!),
-                    onCourse: () => AppScope.of(context).shell.goTab(ShellController.courseTab),
                   ),
                   const SizedBox(height: 20),
                   // 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다.
@@ -177,101 +171,24 @@ class _CoastScreenState extends State<CoastScreen> {
   }
 }
 
-/// 종류 아이콘 줄 — 누르면 그 종류 섹션으로 내려갑니다. 마지막 칸은 코스 짜기.
-class _KindIcons extends StatelessWidget {
-  const _KindIcons({required this.onKind, required this.onCourse});
-  final ValueChanged<String> onKind;
-  final VoidCallback onCourse;
-
-  // 색은 theme.dart 토큰만 씁니다. (옅은 바탕 = 토큰 색에 투명도)
-  static final _tones = {
-    '해변': (AppColors.seaglass.withValues(alpha: 0.3), AppColors.primary),
-    '해안 명소': (AppColors.jejustone.withValues(alpha: 0.15), AppColors.secondary),
-    '포구': (AppColors.primary.withValues(alpha: 0.1), AppColors.primaryDark),
-    '맛집': (AppColors.ink.withValues(alpha: 0.1), AppColors.ink),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final kind in coastKinds)
-          Expanded(
-            child: _IconButtonBox(
-              icon: KindLook.of(kind).icon,
-              label: kind,
-              background: _tones[kind]!.$1,
-              foreground: _tones[kind]!.$2,
-              onTap: () => onKind(kind),
-            ),
-          ),
-        Expanded(
-          child: _IconButtonBox(
-            icon: Icons.route,
-            label: CoastText.courseMenu,
-            background: AppColors.primary,
-            foreground: Colors.white,
-            onTap: onCourse,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _IconButtonBox extends StatelessWidget {
-  const _IconButtonBox({
-    required this.icon,
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final Color background;
-  final Color foreground;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: foreground),
-            ),
-            const SizedBox(height: 6),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// 테마 배너 — 누르면 그 해시태그로 거르고 결과로 내려갑니다.
 class _ThemeBanners extends StatelessWidget {
   const _ThemeBanners({required this.onPick});
   final ValueChanged<String> onPick;
 
-  // CoastText.themes 순서와 같게 (웹 CoastMain 의 THEME_TONE 과 같은 색)
-  static final _tones = [
-    (AppColors.jejustone.withValues(alpha: 0.15), AppColors.secondary), // 배·물 체험
-    (AppColors.seaglass.withValues(alpha: 0.25), AppColors.primaryDark), // 물가 체험
-    (AppColors.primary.withValues(alpha: 0.1), AppColors.primary), // 해녀: deep ocean
-    (AppColors.ink.withValues(alpha: 0.05), AppColors.ink), // 지질·풍경: forest green
-    (AppColors.secondary.withValues(alpha: 0.1), AppColors.secondary), // 일출·일몰
-    (AppColors.jejustone.withValues(alpha: 0.25), AppColors.ink), // 이야기: jeju stone
-    (AppColors.seaglass.withValues(alpha: 0.4), AppColors.ink), // 생태: sea glass
-    (AppColors.surface, AppColors.ink), // 먹거리·포구
+  // CoastText.themes 순서와 같게 (웹 CoastMain 의 THEME_TONE 과 같은 색).
+  // 모든 칸이 같은 모양(토큰 색 → 흰색 그라데이션 + 같은 색 테두리, 제목은 ink)이라 한 묶음으로 보입니다.
+  // 윗줄은 바다(청록 → 깊은 바다 → 숲), 아랫줄은 땅(노을 → 돌 → 바다 유리 → 모래).
+  // (바탕 색, 바탕 진하기, 테두리 진하기, #태그·바로가기 글자 색)
+  static const _tones = [
+    (AppColors.primary, 0.25, 0.2, AppColors.primary), // 배·물 체험
+    (AppColors.seaglass, 0.6, 0.5, AppColors.primaryDark), // 물가 체험
+    (AppColors.primary, 0.4, 0.3, AppColors.primaryDark), // 해녀
+    (AppColors.ink, 0.3, 0.2, AppColors.ink), // 지질·풍경
+    (AppColors.jejustone, 0.45, 0.35, AppColors.secondary), // 일출·일몰
+    (AppColors.secondary, 0.3, 0.25, AppColors.secondary), // 이야기
+    (AppColors.seaglass, 0.4, 0.4, AppColors.ink), // 생태
+    (AppColors.jejustone, 0.25, 0.25, AppColors.secondary), // 먹거리·포구
   ];
 
   // 8개를 넓은 화면은 4개씩 2줄, 휴대폰은 2개씩 4줄 (웹과 같음)
@@ -287,7 +204,18 @@ class _ThemeBanners extends StatelessWidget {
           runSpacing: gap,
           children: [
             for (var i = 0; i < CoastText.themes.length; i++)
-              _ThemeBanner(theme: CoastText.themes[i], width: width, background: _tones[i].$1, foreground: _tones[i].$2, onPick: onPick),
+              _ThemeBanner(
+                theme: CoastText.themes[i],
+                width: width,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [_tones[i].$1.withValues(alpha: _tones[i].$2), AppColors.surface],
+                ),
+                border: _tones[i].$1.withValues(alpha: _tones[i].$3),
+                accent: _tones[i].$4,
+                onPick: onPick,
+              ),
           ],
         );
       },
@@ -296,43 +224,49 @@ class _ThemeBanners extends StatelessWidget {
 }
 
 class _ThemeBanner extends StatelessWidget {
-  const _ThemeBanner({required this.theme, required this.width, required this.background, required this.foreground, required this.onPick});
+  const _ThemeBanner({required this.theme, required this.width, required this.gradient, required this.border, required this.accent, required this.onPick});
   final ({String tag, String title, String body}) theme;
   final double width;
-  final Color background;
-  final Color foreground;
+  final Gradient gradient;
+  final Color border;
+  final Color accent;
   final ValueChanged<String> onPick;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(AppRadius.card),
+    final radius = BorderRadius.circular(AppRadius.card);
+    // 폭은 Ink 에 줍니다. (테두리 1px 만큼 Ink 가 안쪽 여백을 더해서, 안쪽 Container 에 주면 한 줄에 4개가 안 들어감)
+    return Ink(
+      width: width,
+      decoration: BoxDecoration(gradient: gradient, borderRadius: radius, border: Border.all(color: border)),
       child: InkWell(
         onTap: () => onPick(theme.tag),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Container(
-          width: width,
+        borderRadius: radius,
+        child: Padding(
           padding: const EdgeInsets.all(18),
           child: DefaultTextStyle.merge(
-            style: TextStyle(color: foreground),
+            style: const TextStyle(color: AppColors.ink),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('#${theme.tag}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                Text('#${theme.tag}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
                 const SizedBox(height: 2),
                 Text(theme.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text(theme.body, style: const TextStyle(fontSize: 13)),
+                Text(theme.body, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                  child: const Row(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))],
+                  ),
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(CoastText.themeCta, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      Icon(Icons.chevron_right, size: 14),
+                      Text(CoastText.themeCta, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
+                      Icon(Icons.chevron_right, size: 14, color: accent),
                     ],
                   ),
                 ),
