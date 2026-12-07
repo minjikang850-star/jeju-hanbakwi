@@ -7,6 +7,8 @@ import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/screens/place_detail_screen.dart';
 import 'package:jeju_hanbakwi/screens/today_screen.dart';
+import 'package:jeju_hanbakwi/logic/official.dart';
+import 'package:jeju_hanbakwi/widgets/card_grid.dart';
 import 'package:jeju_hanbakwi/widgets/coast_card.dart';
 import 'package:jeju_hanbakwi/widgets/map_parts.dart';
 import 'package:jeju_hanbakwi/widgets/today_card.dart';
@@ -169,6 +171,41 @@ void main() {
     expect(find.text('주소'), findsOneWidget);
     expect(find.text(PlaceText.infoError), findsOneWidget);
     expect(api.infoCalls, isNotEmpty);
+  });
+
+  testWidgets('카드 크기: 메인 가로 줄의 장소 카드는 모두 같은 높이, 바둑판(CardGrid)도 한 줄은 같은 높이', (tester) async {
+    final places = placesWithoutPhotos();
+    await pumpApp(tester, FakeApi(places: places));
+    // 가로로 넘기는 줄: 같은 줄(같은 y)의 카드는 공식 안내 · 태그 수와 상관없이 높이가 같다
+    final byRow = <double, Set<double>>{};
+    for (final e in find.byType(CoastCard).evaluate()) {
+      final box = e.renderObject! as RenderBox;
+      byRow.putIfAbsent(box.localToGlobal(Offset.zero).dy, () => {}).add(box.size.height);
+    }
+    expect(byRow, isNotEmpty);
+    for (final heights in byRow.values) {
+      expect(heights, hasLength(1));
+    }
+
+    // 바둑판: 공식 안내가 있는 곳과 없는 곳을 한 줄에 두어도 같은 높이, 같은 폭
+    final guided = places.firstWhere((p) => guideFor(title: p.title, tags: p.tags, kind: p.kind) != null);
+    final plain = places.firstWhere((p) => guideFor(title: p.title, tags: p.tags, kind: p.kind) == null);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: CardGrid(
+              columns: 2,
+              gap: 16,
+              children: [for (final p in [guided, plain, plain]) CoastCard(place: p, fill: true, onTap: () {})],
+            ),
+          ),
+        ),
+      ),
+    );
+    final sizes = [for (final e in find.byType(CoastCard).evaluate()) (e.renderObject! as RenderBox).size];
+    expect(sizes[0], sizes[1]);
+    expect(sizes[2].width, sizes[0].width, reason: '덜 찬 마지막 줄도 같은 폭');
   });
 
   testWidgets('코스 탭: 취향을 고르면 그 아래 해시태그가 나오고, 여러 개 골라 코스 제목 줄에 · 모두 풀기', (tester) async {

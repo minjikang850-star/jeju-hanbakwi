@@ -9,6 +9,7 @@ import '../controllers/load_status.dart';
 import '../logic/course.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
+import '../widgets/card_grid.dart';
 import '../widgets/course_map.dart';
 import '../widgets/course_timeline.dart';
 import '../widgets/footer_note.dart';
@@ -144,22 +145,12 @@ class _TastePicker extends StatelessWidget {
       children: [
         const Text(CourseText.tasteLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        LayoutBuilder(
-          builder: (context, box) {
-            const gap = 8.0;
-            final width = (box.maxWidth - gap) / 2;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (final g in groups)
-                  SizedBox(
-                    width: width,
-                    child: _TasteButton(group: g, on: c.chosenTastes.contains(g.key), onTap: () => c.toggleTaste(g.key)),
-                  ),
-              ],
-            );
-          },
+        CardGrid(
+          columns: 2,
+          gap: 8,
+          children: [
+            for (final g in groups) _TasteButton(group: g, on: c.chosenTastes.contains(g.key), onTap: () => c.toggleTaste(g.key)),
+          ],
         ),
         const SizedBox(height: 10),
         if (c.chosenTastes.isEmpty)

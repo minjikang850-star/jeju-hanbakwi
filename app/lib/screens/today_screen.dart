@@ -4,6 +4,7 @@ import '../brand.dart';
 import '../models/coast_place.dart';
 import '../models/today_pick.dart';
 import '../theme.dart';
+import '../widgets/card_grid.dart';
 import '../widgets/coast_card.dart';
 import '../widgets/state_views.dart';
 import '../widgets/today_card.dart';
@@ -46,18 +47,13 @@ class TodayScreen extends StatelessWidget {
                 // 넓은 화면은 여러 줄, 휴대폰은 한 줄에 하나
                 LayoutBuilder(
                   builder: (context, box) {
-                    const gap = 16.0;
                     final columns = box.maxWidth >= 900 ? 3 : (box.maxWidth >= 560 ? 2 : 1);
-                    final width = (box.maxWidth - gap * (columns - 1)) / columns;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
+                    return CardGrid(
+                      columns: columns,
+                      gap: 16,
                       children: [
                         for (final p in pick.places)
-                          SizedBox(
-                            width: width,
-                            child: CoastCard(place: p, wide: true, onTap: () => PlaceDetailScreen.open(context, place: p, all: all)),
-                          ),
+                          CoastCard(place: p, wide: true, fill: true, onTap: () => PlaceDetailScreen.open(context, place: p, all: all)),
                       ],
                     );
                   },

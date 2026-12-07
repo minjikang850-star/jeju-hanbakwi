@@ -10,6 +10,7 @@ import '../logic/coast_filter.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 import '../widgets/area_cards.dart';
+import '../widgets/card_grid.dart';
 import '../widgets/coast_card.dart';
 import '../widgets/coast_hero.dart';
 import '../widgets/footer_note.dart';
@@ -211,17 +212,14 @@ class _ThemeBanners extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const gap = 12.0;
         final columns = constraints.maxWidth >= 600 ? 4 : 2;
-        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
+        return CardGrid(
+          columns: columns,
+          gap: 12,
           children: [
             for (var i = 0; i < CoastText.themes.length; i++)
               _ThemeBanner(
                 theme: CoastText.themes[i],
-                width: width,
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -239,20 +237,23 @@ class _ThemeBanners extends StatelessWidget {
 }
 
 class _ThemeBanner extends StatelessWidget {
-  const _ThemeBanner({required this.theme, required this.width, required this.gradient, required this.border, required this.accent, required this.onPick});
+  const _ThemeBanner({required this.theme, required this.gradient, required this.border, required this.accent, required this.onPick});
   final ({String tag, String title, String body}) theme;
-  final double width;
   final Gradient gradient;
   final Color border;
   final Color accent;
   final ValueChanged<String> onPick;
 
+  static const _titleStyle = TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w800);
+  static const _bodyStyle = TextStyle(fontSize: 13, height: 1.4, color: AppColors.muted);
+
   @override
   Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    double lines(TextStyle s) => scaler.scale(s.fontSize!) * s.height! * 2;
     final radius = BorderRadius.circular(AppRadius.card);
-    // 폭은 Ink 에 줍니다. (테두리 1px 만큼 Ink 가 안쪽 여백을 더해서, 안쪽 Container 에 주면 한 줄에 4개가 안 들어감)
+    // 폭 · 높이는 CardGrid 가 줍니다. 한 줄의 배너가 같은 높이가 되고, "보러 가기"는 맨 아래에 맞춰집니다.
     return Ink(
-      width: width,
       decoration: BoxDecoration(gradient: gradient, borderRadius: radius, border: Border.all(color: border)),
       child: InkWell(
         onTap: () => onPick(theme.tag),
@@ -266,9 +267,17 @@ class _ThemeBanner extends StatelessWidget {
               children: [
                 Text(tagLabel(theme.tag), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
                 const SizedBox(height: 2),
-                Text(theme.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                // 제목 · 설명은 늘 2줄 자리를 두어 8개 배너가 모두 같은 크기가 됩니다.
+                SizedBox(
+                  height: lines(_titleStyle),
+                  child: Text(theme.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: _titleStyle),
+                ),
                 const SizedBox(height: 2),
-                Text(theme.body, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                SizedBox(
+                  height: lines(_bodyStyle),
+                  child: Text(theme.body, maxLines: 2, overflow: TextOverflow.ellipsis, style: _bodyStyle),
+                ),
+                const Spacer(),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -376,28 +385,27 @@ class _PlaceSectionState extends State<_PlaceSection> {
               builder: (context, box) {
                 // 가로 줄 카드와 비슷한 크기로: 한 줄에 들어가는 만큼 칸을 나눔 (좁은 화면은 한 칸)
                 final columns = ((box.maxWidth + _gap) / (_cardWidth + _gap)).floor().clamp(1, 4);
-                final width = (box.maxWidth - _gap * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: _gap,
-                  runSpacing: _gap,
-                  children: [
-                    for (final p in places) SizedBox(width: width, child: CoastCard(place: p, onTap: () => widget.onOpen(p))),
-                  ],
+                return CardGrid(
+                  columns: columns,
+                  gap: _gap,
+                  children: [for (final p in places) CoastCard(place: p, fill: true, onTap: () => widget.onOpen(p))],
                 );
               },
             )
           else
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final p in places)
-                    Padding(
-                      padding: const EdgeInsets.only(right: _gap),
-                      child: SizedBox(width: _cardWidth, child: CoastCard(place: p, onTap: () => widget.onOpen(p))),
-                    ),
-                ],
+              // 줄의 카드를 가장 긴 카드 높이에 맞춰 모두 같은 크기로 (공식 안내가 있는 카드만 길어지지 않게)
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < places.length; i++) ...[
+                      if (i > 0) const SizedBox(width: _gap),
+                      SizedBox(width: _cardWidth, child: CoastCard(place: places[i], fill: true, onTap: () => widget.onOpen(places[i]))),
+                    ],
+                  ],
+                ),
               ),
             ),
         ],
