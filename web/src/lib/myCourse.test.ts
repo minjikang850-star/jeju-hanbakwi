@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCoastPlaces } from "./coast";
 import { distanceKm, summarizeCourse, toMinutes } from "./course";
-import { addStop, buildMyCourse, loadDraft, moveStop, MY_COURSE_MAX, MY_DRAFT_STORAGE, parseAdd, parseShared, pathKm, removeStop, setStay, sortNearest, DEFAULT_TIMETABLE, saveDraft, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
+import { addStop, buildMyCourse, loadDraft, moveStop, MY_COURSE_MAX, MY_DRAFT_STORAGE, parseAdd, parseShared, pathKm, removeStop, sortNearest, saveDraft, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
 
 const places = loadCoastPlaces();
 const [a, b, c] = [places[0], places[6], places[77]];
@@ -56,31 +56,21 @@ describe("가까운 순서로 정리 (sortNearest)", () => {
   });
 });
 
-describe("시간표 다듬기 (출발 시각 · 머무는 시간)", () => {
+describe("출발 시각 고르기", () => {
   it("출발 시각을 바꾸면 모든 도착 시각이 함께 밀린다", () => {
     const base = buildMyCourse(places, [a.id, b.id]);
-    const late = buildMyCourse(places, [a.id, b.id], null, "car", { start: 10 * 60 + 30, stays: {} });
+    const late = buildMyCourse(places, [a.id, b.id], null, "car", 10 * 60 + 30);
     expect(late.stops[0].time).toBe("10:30");
     expect(toMinutes(late.stops[1].time) - toMinutes(base.stops[1].time)).toBe(90);
   });
 
-  it("한 곳만 오래 머무르면 그 뒤만 늦어지고, 어림과 같은 값으로 되돌리면 기록이 지워진다", () => {
-    const tt = setStay(DEFAULT_TIMETABLE, a, 120);
-    const course = buildMyCourse(places, [a.id, b.id], null, "car", tt);
-    const base = buildMyCourse(places, [a.id, b.id]);
-    expect(course.stops[0].minutes).toBe(120);
-    expect(course.stops[0].time).toBe(base.stops[0].time);
-    expect(toMinutes(course.stops[1].time) - toMinutes(base.stops[1].time)).toBe(120 - STAY_MINUTES[a.kind]);
-    expect(setStay(tt, a, STAY_MINUTES[a.kind]).stays).toEqual({});
-  });
-
-  it("도로 구간을 받아도 바꾼 시간표를 따른다", () => {
-    const tt = { start: 8 * 60, stays: { [a.id]: 30 } };
+  it("도로 구간을 받아도 고른 출발 시각을 따르고, 머무는 시간은 종류별 어림 그대로", () => {
     const legs = [{ from_id: a.id, to_id: b.id, km: 10, minutes: 20 }];
-    const course = buildMyCourse(places, [a.id, b.id], legs, "car", tt);
+    const course = buildMyCourse(places, [a.id, b.id], legs, "car", 8 * 60);
     expect(course.basis).toBe("road");
     expect(course.stops[0].time).toBe("08:00");
-    expect(course.stops[0].minutes).toBe(30);
+    expect(course.stops[0].minutes).toBe(STAY_MINUTES[a.kind]);
+    expect(toMinutes(course.stops[1].time)).toBe(8 * 60 + STAY_MINUTES[a.kind] + 20);
   });
 });
 

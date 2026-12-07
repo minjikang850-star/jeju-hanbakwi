@@ -13,7 +13,7 @@ import { ErrorBox, Loading } from "@/components/States";
 import { btnOutline, btnPrimary, card, chip, inputClass } from "@/components/ui";
 import { useMyCourse } from "@/hooks/useMyCourse";
 import { formatDuration, formatTime } from "@/lib/course";
-import { DEFAULT_TIMETABLE, MY_COURSE_MAX, MY_TITLE_MAX, searchPlaces, START_CHOICES } from "@/lib/myCourse";
+import { MY_COURSE_MAX, MY_TITLE_MAX, searchPlaces, START_CHOICES } from "@/lib/myCourse";
 import { COAST_TEXT, COURSE_TEXT, MY_COURSE_TEXT as T, SAVED_TEXT, TRAVEL_TEXT } from "@/lib/brand";
 
 export default function MyCoursePage() {
@@ -126,14 +126,14 @@ export default function MyCoursePage() {
                 <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-secondary" : "text-muted"}`}>
                   {T.stayNote} {COURSE_TEXT.roadNote[c.roadStatus]} {TRAVEL_TEXT.note[c.mode]}
                 </p>
-                {/* 시간표 다듬기: 출발 시각 (머무는 시간은 장소 줄마다) */}
+                {/* 출발 시각: 바꾸면 모든 도착 시각이 함께 밀림 */}
                 <div className="flex flex-wrap items-center gap-2">
                   <label htmlFor="my-start" className="text-sm font-bold">
                     {T.startLabel}
                   </label>
                   <select
                     id="my-start"
-                    value={c.timetable.start}
+                    value={c.start}
                     onChange={(e) => c.setStart(Number(e.target.value))}
                     className="rounded-pill border border-line bg-surface px-3 py-1.5 text-sm font-semibold"
                   >
@@ -143,11 +143,6 @@ export default function MyCoursePage() {
                       </option>
                     ))}
                   </select>
-                  {(c.timetable.start !== DEFAULT_TIMETABLE.start || Object.keys(c.timetable.stays).length > 0) && (
-                    <button type="button" onClick={c.resetTimetable} className="text-sm font-semibold text-muted hover:text-ink">
-                      {T.resetTimetable}
-                    </button>
-                  )}
                 </div>
                 {/* 가까운 순서로 정리: 3곳 이상일 때만 의미가 있어 그 전에는 누를 수 없음 */}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -168,7 +163,6 @@ export default function MyCoursePage() {
                   onSelect={selectFromList}
                   onMove={c.move}
                   onRemove={c.remove}
-                  onStay={c.changeStay}
                 />
 
                 {/* 저장 · 공유 */}

@@ -6,11 +6,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError, deleteMyCourse, fetchMyCourses, saveMyCourse } from "@/lib/api";
-import { summarizeCourse, type TravelMode } from "@/lib/course";
+import { START_MINUTES, summarizeCourse, type TravelMode } from "@/lib/course";
 import {
   addStop,
   buildMyCourse,
-  DEFAULT_TIMETABLE,
   loadDraft,
   moveStop,
   pathKm,
@@ -19,8 +18,6 @@ import {
   removeStop,
   sortNearest,
   saveDraft,
-  setStay,
-  type Timetable,
   sharePath,
   type MyCourse,
 } from "@/lib/myCourse";
@@ -39,8 +36,8 @@ export function useMyCourse() {
   const [ids, setIds] = useState<number[]>([]);
   const [title, setTitle] = useState("");
   const [sortNote, setSortNote] = useState<string | null>(null);
-  // 시간표 다듬기 (출발 시각 · 장소별 머무는 시간). 이 화면에서만 쓰고 서버에는 저장하지 않음
-  const [timetable, setTimetable] = useState<Timetable>(DEFAULT_TIMETABLE);
+  // 출발 시각(자정부터 분). 이 화면에서만 쓰고 서버에는 저장하지 않음
+  const [start, setStart] = useState(START_MINUTES);
   const [mode, setMode] = useState<TravelMode>("car"); // 이동수단 (자차 · 대중교통 · 도보)
   const [shared, setShared] = useState(false); // 공유 링크로 들어왔는지 (안내 한 줄)
   const [loaded, setLoaded] = useState(false); // 주소의 코스를 한 번 읽었는지
@@ -86,7 +83,7 @@ export function useMyCourse() {
 
   // 거리·시간: 먼저 직선 어림, 서버가 도로 값을 주면 그 값으로.
   const road = useRoadRoute(ids, mode);
-  const course = useMemo(() => buildMyCourse(places, ids, road.route?.legs ?? null, mode, timetable), [places, ids, road.route, mode, timetable]);
+  const course = useMemo(() => buildMyCourse(places, ids, road.route?.legs ?? null, mode, start), [places, ids, road.route, mode, start]);
   const summary = useMemo(() => summarizeCourse(course), [course]);
   const roadPath = course.basis === "road" ? (road.route?.path ?? null) : null;
 
@@ -142,15 +139,9 @@ export function useMyCourse() {
     change(next);
     setSortNote(next === ids ? MY_COURSE_TEXT.alreadySorted : MY_COURSE_TEXT.sorted(before, pathKm(places, next)));
   };
-  const setStart = (start: number) => setTimetable((t) => ({ ...t, start }));
-  const changeStay = (id: number, minutes: number) => {
-    const place = places.find((p) => p.id === id);
-    if (place) setTimetable((t) => setStay(t, place, minutes));
-  };
-  const resetTimetable = () => setTimetable(DEFAULT_TIMETABLE);
   const clear = () => {
     change([]);
-    resetTimetable();
+    setStart(START_MINUTES);
     setTitle("");
     setShared(false);
   };
@@ -237,10 +228,8 @@ export function useMyCourse() {
     move,
     sortNear,
     sortNote,
-    timetable,
+    start,
     setStart,
-    changeStay,
-    resetTimetable,
     clear,
     save,
     saving,
