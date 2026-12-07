@@ -1,7 +1,7 @@
 "use client";
 
 // "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·취향(→ 해시태그 여러 개)을 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
-import { Clock, MapPin, RefreshCw } from "lucide-react";
+import { Clock, MapPin, RefreshCw, Share2 } from "lucide-react";
 import { CourseMapView } from "@/components/CourseMapView";
 import { ModeIcon, TravelModePicker } from "@/components/TravelModePicker";
 import { CourseTimeline } from "@/components/CourseTimeline";
@@ -136,15 +136,30 @@ export default function CoursePage() {
                   {tasteLine && <p className="text-sm font-semibold text-primary">{tasteLine}</p>}
                   <p className="text-sm text-muted">함께 가는 순서대로 이어 드렸어요</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={c.reshuffle}
-                  className="inline-flex items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
-                >
-                  <RefreshCw size={15} aria-hidden="true" />
-                  {COURSE_TEXT.reshuffle}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={c.share}
+                    className="inline-flex items-center gap-1.5 rounded-pill border border-primary bg-surface px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5"
+                  >
+                    <Share2 size={15} aria-hidden="true" />
+                    {COURSE_TEXT.share}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={c.reshuffle}
+                    className="inline-flex items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+                  >
+                    <RefreshCw size={15} aria-hidden="true" />
+                    {COURSE_TEXT.reshuffle}
+                  </button>
+                </div>
               </div>
+              {c.message && (
+                <p role={c.message.error ? "alert" : "status"} className={`text-sm ${c.message.error ? "font-semibold text-secondary" : "text-primary"}`}>
+                  {c.message.text}
+                </p>
+              )}
               {/* 한눈에 보는 합계 */}
               <dl className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-surface text-center">
                 <Stat icon={<Clock size={16} aria-hidden="true" />} label="일정" value={`${stops[0].time} ~ ${endTime}`} />

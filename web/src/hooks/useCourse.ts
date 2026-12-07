@@ -1,7 +1,8 @@
 "use client";
 
 // 코스 화면의 상태(시간·권역·취향·해시태그·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { COURSE_TEXT } from "@/lib/brand";
 import { popularTags, type CoastArea } from "@/lib/coast";
 import {
   applyRoadLegs,
@@ -14,6 +15,7 @@ import {
   type TasteKey,
   type TravelMode,
 } from "@/lib/course";
+import { courseSharePath, parseCourseShare } from "@/lib/courseShare";
 import { useCoastPlaces } from "./useCoastPlaces";
 import { useRoadRoute } from "./useRoadRoute";
 
@@ -28,6 +30,29 @@ export function useCourse() {
   const [mode, setMode] = useState<TravelMode>("car"); // 이동수단 — 바꿔도 같은 장소로, 시간만 다시 셉니다
   // 일정·지도에서 고른 장소의 순서(0부터). 코스가 바뀌면 고른 것을 풉니다.
   const [active, setActive] = useState<number | null>(null);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  // 공유받은 주소(?d=하루&a=서부…)면 그 조건으로 시작합니다. 주소를 읽기 전에는 주소를 덮어쓰지 않습니다.
+  const [fromUrl, setFromUrl] = useState(false);
+
+  useEffect(() => {
+    const s = parseCourseShare(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect -- 주소는 브라우저에서만 읽을 수 있어 처음 한 번 옮겨 담습니다 */
+    setDuration(s.duration);
+    setArea(s.area);
+    setTastes(s.tastes);
+    setPicked(s.picked);
+    setCompanion(s.companion);
+    setVariant(s.variant);
+    setMode(s.mode);
+    setFromUrl(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  // 조건이 바뀔 때마다 주소도 맞춰 두어, 주소창을 그대로 복사해도 같은 코스가 됩니다.
+  const sharePath = courseSharePath({ duration, area, tastes, picked, companion, variant, mode });
+  useEffect(() => {
+    if (fromUrl) window.history.replaceState(null, "", sharePath);
+  }, [fromUrl, sharePath]);
 
   // 1) 직선 어림으로 장소와 순서를 정하고 → 2) 그 순서의 실제 도로 거리·시간을 서버에 물어 시각을 다시 맞춥니다.
   // 도로 정보가 오기 전이거나 못 받으면 직선 어림값 코스를 그대로 보여 줍니다.
@@ -54,6 +79,25 @@ export function useCourse() {
     set(v);
     restart();
   };
+  async function share() {
+    const url = window.location.origin + sharePath;
+    // 휴대폰이면 공유 창(카카오톡 등), 아니면 링크 복사 (나만의 바당길 공유와 같음)
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: COURSE_TEXT.shareTitle, url });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return; // 사용자가 닫음
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage({ text: COURSE_TEXT.copied, error: false });
+    } catch {
+      setMessage({ text: COURSE_TEXT.copyFail, error: true });
+    }
+  }
+
   const flip = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   return {
@@ -99,6 +143,8 @@ export function useCourse() {
     },
     // 같은 칩을 다시 누르면 "고르지 않음"으로 돌아갑니다.
     toggleCompanion: (who: Companion) => change(setCompanion)(companion === who ? null : who),
+    share,
+    message,
     reshuffle: () => {
       setVariant((v) => v + 1);
       setActive(null);

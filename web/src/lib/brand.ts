@@ -345,6 +345,10 @@ export const COURSE_TEXT = {
     부모님과: "편하게 걷는 산책길·배 타기·노을과 회·해산물 식당을 먼저 골랐어요.",
   },
   reshuffle: "다른 코스 보기",
+  share: "공유하기",
+  shareTitle: "제주 바당길 추천 코스",
+  copied: "코스 링크를 복사했어요. 받은 사람도 같은 조건의 코스를 볼 수 있어요.",
+  copyFail: "링크를 복사하지 못했어요. 주소창의 주소를 복사해 보내 주세요.",
   mapLabel: "코스 지도",
   // 거리·시간의 근거 안내 (hooks/useRoadRoute 의 상태별)
   roadNote: {
