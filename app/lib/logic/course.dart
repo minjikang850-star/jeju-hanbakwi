@@ -43,6 +43,53 @@ const companionPrefs = <String, ({List<String> sights, List<String> meals})>{
   '부모님과': (sights: ['산책', '배 타기', '노을'], meals: ['회', '해산물']),
 };
 
+/// 취향. 해시태그가 너무 많아서 먼저 큰 취향을 고르고, 그 아래 자세한 해시태그를 여러 개 고릅니다. (웹 lib/course.ts 의 TASTES 와 같음)
+/// tags 는 데이터의 태그와 같은 낱말. 데이터에 없는 태그는 화면에 나오지 않습니다(tasteGroups).
+/// "맛집" 태그는 모든 식당에 붙어 있어 고르는 뜻이 없으므로 넣지 않습니다.
+typedef TasteGroup = ({String key, String label, String hint, List<String> tags});
+
+const List<TasteGroup> tastes = [
+  (key: 'play', label: '바다 놀이', hint: '물놀이 · 배 타기', tags: ['해수욕', '물가 체험', '스노클링', '카약', '서핑', '배·물 체험', '배 타기']),
+  (key: 'view', label: '풍경 · 사진', hint: '절경 · 일출 · 노을', tags: ['지질·풍경', '지질', '일출·일몰', '일출', '노을', '드라이브']),
+  (key: 'walk', label: '걷기 · 이야기', hint: '산책 · 포구 · 해녀', tags: ['산책', '생태', '이야기', '해녀', '포구']),
+  (key: 'food', label: '맛집 · 카페', hint: '회 · 해산물 · 카페', tags: ['카페', '베이커리', '회', '해산물', '갈치', '한식', '흑돼지·고기', '국수', '해장국', '버거·분식', '양식', '일식', '중식']),
+];
+
+/// 고르는 뜻이 없는 태그 (모든 식당에 붙음)
+const _ignoredTags = ['맛집'];
+
+/// 데이터에 있는 태그(available, 많이 쓰인 순)를 취향별로 나눕니다. 각 취향 안의 순서는 available 순서를 따릅니다.
+/// 어느 취향에도 없는 태그(관리자가 새로 붙인 태그 등)는 "그 밖에" 묶음으로 — 고를 수 없는 태그가 생기지 않게.
+List<TasteGroup> tasteGroups(List<String> available) {
+  final known = {for (final t in tastes) ...t.tags};
+  final groups = <TasteGroup>[
+    for (final t in tastes)
+      if (available.any(t.tags.contains)) (key: t.key, label: t.label, hint: t.hint, tags: available.where(t.tags.contains).toList()),
+  ];
+  final rest = available.where((t) => !known.contains(t) && !_ignoredTags.contains(t)).toList();
+  if (rest.isNotEmpty) groups.add((key: 'etc', label: '그 밖에', hint: '다른 해시태그', tags: rest));
+  return groups;
+}
+
+/// 코스에 쓸 태그. 고른 해시태그 + 해시태그를 하나도 고르지 않은 취향은 그 취향의 태그 전부. (취향만 골라도 코스가 따르게)
+List<String> effectiveTags(List<TasteGroup> groups, List<String> chosenTastes, List<String> picked) {
+  final result = <String>{...picked};
+  for (final g in groups) {
+    if (!chosenTastes.contains(g.key)) continue;
+    if (!g.tags.any(picked.contains)) result.addAll(g.tags);
+  }
+  return result.toList();
+}
+
+/// 코스 제목 아래 한 줄: 고른 해시태그(#노을 · #서핑)와, 해시태그 없이 고른 취향 이름. 아무것도 없으면 빈 글자
+String tasteSummary(List<TasteGroup> groups, List<String> chosenTastes, List<String> picked) {
+  final parts = [for (final t in picked) '#$t'];
+  for (final g in groups) {
+    if (chosenTastes.contains(g.key) && !g.tags.any(picked.contains)) parts.add(g.label);
+  }
+  return parts.join(' · ');
+}
+
 /// 식사는 원래 바로 앞 장소에서 가장 가까운 곳인데, 이 거리(km) 안에 동행에게 맞는 곳이 있으면 그곳으로 갑니다.
 /// 맞는 곳을 찾느라 너무 멀리 돌아가지 않게 하려는 한도입니다.
 const mealDetourKm = 8.0;
@@ -61,20 +108,20 @@ int moveMinutes(double km, [String mode = 'car']) {
   final raw = mode == 'car'
       ? roadKm / 40 * 60
       : (mode == 'walk' || roadKm <= 1)
-          ? walk
-          : roadKm / 20 * 60 + 10;
+      ? walk
+      : roadKm / 20 * 60 + 10;
   return math.max(10, (raw / 10).ceil() * 10);
 }
 
 class CourseOptions {
   final String duration;
   final String area;
-  final String? tag;
+  final List<String> tags; // 고른 해시태그들 (effectiveTags). 비어 있으면 거르지 않음
   final String? companion;
   final int variant; // "다른 코스 보기" 를 누른 횟수
   final String mode; // 이동수단 (travelModes)
 
-  const CourseOptions({required this.duration, required this.area, this.tag, this.companion, this.variant = 0, this.mode = 'car'});
+  const CourseOptions({required this.duration, required this.area, this.tags = const [], this.companion, this.variant = 0, this.mode = 'car'});
 }
 
 /// 다음 장소까지 거리·시간
@@ -91,8 +138,7 @@ class CourseStop {
 
   bool get isMeal => label == '점심' || label == '저녁';
 
-  CourseStop copyWith({required String time, required NextMove? next}) =>
-      CourseStop(time: time, label: label, minutes: minutes, place: place, next: next);
+  CourseStop copyWith({required String time, required NextMove? next}) => CourseStop(time: time, label: label, minutes: minutes, place: place, next: next);
 }
 
 /// basis: 거리·시간의 근거. straight = 직선 어림, road = 실제 도로(서버 GET /coast/route)
@@ -152,11 +198,12 @@ List<CoastPlace> _narrow(List<CoastPlace> candidates, List<String> tags) {
   return matched.isNotEmpty ? matched : candidates;
 }
 
-/// 틀에 맞는 후보 중 하나를 고릅니다. 직접 고른 테마 태그를 가장 먼저, 그다음 동행에게 맞는 태그를 따르고,
-/// variant 로 차례를 돌립니다.
-CoastPlace? _pick(List<CoastPlace> candidates, String? tag, String? companion, int turn) {
+/// 틀에 맞는 후보 중 하나를 고릅니다. 직접 고른 해시태그를 가장 먼저, 그다음 동행에게 맞는 태그를 따르고,
+/// variant 로 차례를 돌립니다. 해시태그를 여럿 골랐으면 아직 코스에 없는 태그(covered 에 없는)의 곳을 먼저 골라 골고루 넣습니다.
+CoastPlace? _pick(List<CoastPlace> candidates, List<String> tags, Set<String> covered, String? companion, int turn) {
   if (candidates.isEmpty) return null;
-  var pool = tag != null ? _narrow(candidates, [tag]) : candidates;
+  var pool = tags.isNotEmpty ? _narrow(candidates, tags) : candidates;
+  pool = _narrow(pool, tags.where((t) => !covered.contains(t)).toList());
   final prefs = companionPrefs[companion];
   if (prefs != null) pool = _narrow(pool, prefs.sights);
   return pool[turn % pool.length];
@@ -180,6 +227,7 @@ Course buildCourse(List<CoastPlace> places, CourseOptions opts) {
   final slots = _plans[opts.duration]!;
   final inArea = places.where((p) => p.area == opts.area).toList();
   final used = <int>{};
+  final covered = <String>{}; // 이미 코스에 들어간 태그 (여러 태그를 골고루 넣기 위해)
 
   // 1) 구경할 곳(식사가 아닌 칸)을 먼저 고릅니다.
   final sights = <CoastPlace>[];
@@ -188,9 +236,10 @@ Course buildCourse(List<CoastPlace> places, CourseOptions opts) {
     if (slot.meal != null) continue;
     for (final kind in slot.kinds) {
       final candidates = inArea.where((p) => p.kind == kind && !used.contains(p.id)).toList();
-      final place = _pick(candidates, opts.tag, opts.companion, opts.variant + i);
+      final place = _pick(candidates, opts.tags, covered, opts.companion, opts.variant + i);
       if (place != null) {
         used.add(place.id);
+        covered.addAll(place.tags);
         sights.add(place);
         break;
       }
@@ -213,12 +262,14 @@ Course buildCourse(List<CoastPlace> places, CourseOptions opts) {
       }
       continue;
     }
-    // 고른 해시태그가 맛집 태그(#카페 · #회 …)면 그 맛집 중에서 고릅니다. 맞는 곳이 없으면 모든 맛집에서.
+    // 고른 해시태그에 맛집 태그(#카페 · #회 …)가 있으면 그 맛집 중에서 — 점심 · 저녁이 아직 안 들어간 태그를 먼저.
+    // 맞는 곳이 없으면 모든 맛집에서.
     final allMeals = inArea.where((p) => p.kind == '맛집' && !used.contains(p.id)).toList();
-    final meals = opts.tag == null ? allMeals : _narrow(allMeals, [opts.tag!]);
+    final meals = _narrow(_narrow(allMeals, opts.tags), opts.tags.where((t) => !covered.contains(t)).toList());
     final meal = pickMeal(meals, chosen.isEmpty ? null : chosen.last.place, opts.companion);
     if (meal != null) {
       used.add(meal.id);
+      covered.addAll(meal.tags);
       chosen.add((place: meal, stay: slot.stay, label: slot.meal!));
     }
   }
@@ -305,16 +356,18 @@ CourseSummary summarizeCourse(Course course) {
     final s = stops[i];
     final next = s.next;
     if (next == null) continue;
-    legs.add(CourseLeg(
-      from: s.place,
-      to: stops[i + 1].place,
-      fromNo: i + 1,
-      toNo: i + 2,
-      km: next.km,
-      minutes: next.minutes,
-      depart: formatTime(toMinutes(s.time) + s.minutes),
-      arrive: stops[i + 1].time,
-    ));
+    legs.add(
+      CourseLeg(
+        from: s.place,
+        to: stops[i + 1].place,
+        fromNo: i + 1,
+        toNo: i + 2,
+        km: next.km,
+        minutes: next.minutes,
+        depart: formatTime(toMinutes(s.time) + s.minutes),
+        arrive: stops[i + 1].time,
+      ),
+    );
   }
   final km = legs.fold<double>(0, (sum, l) => sum + l.km);
   return CourseSummary(

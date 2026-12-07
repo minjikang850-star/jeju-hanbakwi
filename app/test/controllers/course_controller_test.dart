@@ -71,27 +71,55 @@ void main() {
     c.toggleCompanion('연인과');
     expect(c.companion, isNull);
     c.toggleTag('일출');
-    expect(c.tag, '일출');
+    expect(c.picked, ['일출']);
     c.toggleTag('일출');
-    expect(c.tag, isNull);
+    expect(c.picked, isEmpty);
 
     final before = c.course.stops.map((s) => s.place.id).join(',');
     c.reshuffle();
     expect(c.course.stops.map((s) => s.place.id).join(','), isNot(before));
   });
 
-  test('해시태그는 메인 화면과 같은 목록이고, 맛집 태그(#카페)를 고르면 식사 칸을 그 맛집으로', () async {
+  test('취향별 해시태그는 메인 화면과 같은 목록을 나눈 것이고, 맛집 태그(#카페)를 고르면 식사 칸을 그 맛집으로', () async {
     final api = FakeApi();
     final c = make(api);
     await c.load();
-    expect(c.tags, popularTags(api.places), reason: '메인(CoastController.tags)과 같은 계산');
-    expect(c.tags, contains('카페'));
+    expect(c.groups.map((g) => g.key), ['play', 'view', 'walk', 'food'], reason: '시험용 데이터의 태그는 모두 네 취향 중 하나');
+    final shown = c.groups.expand((g) => g.tags).toSet();
+    expect(shown, popularTags(api.places).where((t) => t != '맛집').toSet(), reason: '메인과 같은 태그, "맛집"만 뺌');
     final area = coastAreas.firstWhere((a) => api.places.any((p) => p.area == a && p.kind == '맛집' && p.tags.contains('카페')));
     c.setArea(area);
+    c.toggleTaste('food');
     c.toggleTag('카페');
     final meals = c.course.stops.where((s) => s.isMeal).toList();
     expect(meals, isNotEmpty);
     expect(meals.first.place.tags, contains('카페'));
+  });
+
+  test('취향 · 해시태그 여러 개: 취향만 고르면 그 취향 전부, 취향을 빼면 그 아래 해시태그도 빠지고, 모두 풀기', () async {
+    final c = make(FakeApi());
+    await c.load();
+    expect(c.tags, isEmpty);
+    c.toggleTaste('view');
+    final viewTags = c.groups.firstWhere((g) => g.key == 'view').tags;
+    expect(c.tags, viewTags);
+    expect(c.tasteLine, '풍경 · 사진');
+
+    c.toggleTaste('food');
+    c.toggleTag('노을');
+    c.toggleTag('카페');
+    expect(c.picked, ['노을', '카페']);
+    expect(c.tags, ['노을', '카페']);
+    expect(c.tasteLine, '#노을 · #카페');
+
+    c.toggleTaste('food'); // 맛집 · 카페를 빼면 #카페도 빠짐
+    expect(c.chosenTastes, ['view']);
+    expect(c.picked, ['노을']);
+
+    c.clearTastes();
+    expect(c.chosenTastes, isEmpty);
+    expect(c.picked, isEmpty);
+    expect(c.tasteLine, isEmpty);
   });
 
   test('이동수단을 바꾸면 같은 장소로 그 이동수단의 도로 시간을 다시 묻는다', () async {

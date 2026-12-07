@@ -166,7 +166,10 @@ class CourseText {
   static const durationLabel = '얼마나';
   static const areaLabel = '어디로';
   static const companionLabel = '누구와 가요? (골라도 되고 안 골라도 돼요)';
-  static const tagLabel = '이런 바다면 좋겠어요 (골라도 되고 안 골라도 돼요)';
+  static const tasteLabel = '어떤 여행이 좋아요? (여러 개 골라도 돼요)';
+  static const tasteHint = '취향을 고르면 아래에 자세한 해시태그가 나와요.';
+  static String tagLabel(String taste) => '$taste — 더 자세히 (여러 개, 안 골라도 돼요)';
+  static const clearTastes = '취향 모두 풀기';
   // 동행을 골랐을 때 코스 위에 보여 주는 안내. logic/course.dart 의 companionPrefs 와 뜻이 맞아야 합니다.
   static const companionHints = {
     '혼자': '혼자 걷기 좋은 산책길·일출·바위 해안을 먼저 골랐어요.',

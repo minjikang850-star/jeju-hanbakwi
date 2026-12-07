@@ -11,8 +11,8 @@ import 'support.dart';
 void main() {
   final places = samplePlaces();
   CoastPlace byId(int id) => placeById(places, id);
-  CourseOptions opts({String duration = '반나절', String area = '동부', String? tag, String? companion, int variant = 0}) =>
-      CourseOptions(duration: duration, area: area, tag: tag, companion: companion, variant: variant);
+  CourseOptions opts({String duration = '반나절', String area = '동부', List<String> tags = const [], String? companion, int variant = 0}) =>
+      CourseOptions(duration: duration, area: area, tags: tags, companion: companion, variant: variant);
   String idsOf(Course c) => c.stops.map((s) => s.place.id).join(',');
 
   group('formatTime · distanceKm · moveMinutes · loopOrder', () {
@@ -68,7 +68,7 @@ void main() {
       }
     });
     test('태그를 고르면 그 태그가 있는 곳을 먼저 넣는다', () {
-      final stops = buildCourse(places, opts(area: '서부', tag: '노을')).stops;
+      final stops = buildCourse(places, opts(area: '서부', tags: ['노을'])).stops;
       expect(stops.any((s) => s.place.tags.contains('노을')), isTrue);
     });
     test('variant 를 바꾸면 다른 코스가 나온다', () {
@@ -97,13 +97,10 @@ void main() {
       expect(stops.every((s) => s.place.tags.any(['노을', '산책'].contains)), isTrue);
     });
     test('동행에 따라 같은 권역이라도 다른 코스가 나온다', () {
-      expect(
-        idsOf(buildCourse(places, opts(duration: '하루', companion: '친구와'))),
-        isNot(idsOf(buildCourse(places, opts(duration: '하루', companion: '연인과')))),
-      );
+      expect(idsOf(buildCourse(places, opts(duration: '하루', companion: '친구와'))), isNot(idsOf(buildCourse(places, opts(duration: '하루', companion: '연인과')))));
     });
     test('직접 고른 테마 태그가 동행보다 먼저다', () {
-      final stops = sights(opts(tag: '일출', companion: '아이와 가족'));
+      final stops = sights(opts(tags: ['일출'], companion: '아이와 가족'));
       expect(stops.any((s) => s.place.tags.contains('일출')), isTrue);
     });
     test('맞는 곳이 없어도 코스가 비지 않는다 (모든 권역 · 모든 동행)', () {
@@ -123,6 +120,36 @@ void main() {
       final seongsan = byId(21);
       // 성산항 근처에는 8km 안에 국숫집이 없어서 (혼자: 국수) 가장 가까운 식당을 그대로 씁니다.
       expect(pickMeal(meals, seongsan, '혼자')!.id, pickMeal(meals, seongsan, null)!.id);
+    });
+  });
+
+  group('취향 → 해시태그 여러 개 (웹 lib/course.test.ts 와 같은 경우)', () {
+    const available = ['맛집', '노을', '산책', '카페', '서핑', '회', '새태그'];
+
+    test('취향별로 나누고 데이터에 없는 태그는 빼며, "맛집"은 고르지 않고, 어디에도 없는 태그는 "그 밖에"로', () {
+      final groups = tasteGroups(available);
+      expect([for (final g in groups) '${g.key}:${g.tags.join('/')}'], ['play:서핑', 'view:노을', 'walk:산책', 'food:카페/회', 'etc:새태그']);
+    });
+
+    test('시험용 데이터(DB 시드 원본)의 태그는 "맛집" 말고 모두 네 취향 중 하나에 들어 있다', () {
+      final all = places.expand((p) => p.tags).toSet().toList();
+      expect(tasteGroups(all).any((g) => g.key == 'etc'), isFalse);
+    });
+
+    test('코스에 쓸 태그: 고른 해시태그 + 해시태그를 안 고른 취향은 그 취향 전부', () {
+      final groups = tasteGroups(available);
+      expect(effectiveTags(groups, [], []), isEmpty);
+      expect(effectiveTags(groups, ['food'], []), ['카페', '회']);
+      expect(effectiveTags(groups, ['food', 'view'], ['카페']), ['카페', '노을']);
+      expect(tasteSummary(groups, ['food', 'view'], ['카페']), '#카페 · 풍경 · 사진');
+      expect(tasteSummary(groups, [], []), '');
+    });
+
+    test('해시태그를 여러 개 고르면 코스에 골고루 들어간다 (#노을 + #산책, 서부 하루)', () {
+      final stops = buildCourse(places, opts(duration: '하루', area: '서부', tags: ['노을', '산책'])).stops;
+      for (final t in ['노을', '산책']) {
+        expect(stops.any((s) => s.place.tags.contains(t)), isTrue, reason: t);
+      }
     });
   });
 
@@ -173,9 +200,8 @@ void main() {
   group('applyRoadLegs (실제 도로 거리·시간으로 바꾸기)', () {
     final course = buildCourse(places, opts(duration: '하루'));
     List<RoadLeg> legsFor(double km, int minutes) => [
-          for (var i = 0; i + 1 < course.stops.length; i++)
-            RoadLeg(fromId: course.stops[i].place.id, toId: course.stops[i + 1].place.id, km: km, minutes: minutes),
-        ];
+      for (var i = 0; i + 1 < course.stops.length; i++) RoadLeg(fromId: course.stops[i].place.id, toId: course.stops[i + 1].place.id, km: km, minutes: minutes),
+    ];
 
     test('도로 시간은 5분 단위로 올리고 최소 5분', () {
       expect([roadMoveMinutes(0), roadMoveMinutes(2), roadMoveMinutes(11), roadMoveMinutes(30)], [5, 5, 15, 30]);

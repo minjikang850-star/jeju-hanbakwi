@@ -385,7 +385,8 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 취향 4가지(바다 놀이 · 풍경·사진 · 걷기·이야기 · 맛집·카페, 여러 개) → 고른 취향 아래 그 취향의 해시태그(여러 개). "맛집" 태그는 모든 식당에 붙어 빼고, 어느 취향에도 없는 새 태그는 "그 밖에"로 | ✅ 실제 DB 태그 32개 모두 네 취향 중 하나 (curl /coast) |
 | 코스: 취향만 고르면 그 취향의 태그 전부, 해시태그를 고르면 그 태그들 — 여러 개면 아직 안 들어간 태그의 곳을 먼저 골라 골고루, 식사 칸은 맛집 태그를 따름. 취향을 빼면 그 아래 해시태그도 빠짐 | ✅ 웹 vitest 143건 (새 5건) · lint · tsc · build |
 | 웹 로컬 화면: 풍경·사진 + 맛집·카페 → #노을 · #카페 → 코스 제목 아래 "#노을 · #카페", 점심이 카페. 맛집·카페를 풀면 #카페도 풀림. 모바일 375px 가로 넘침 없음 | ✅ |
-| 앱 | ⏳ 다음 단위 |
+| 앱도 같게: logic/course.dart (tastes · tasteGroups · effectiveTags · tasteSummary, CourseOptions.tags), CourseController (chosenTastes · picked · toggleTaste · clearTastes), 코스 화면 취향 칸 + 해시태그 칩 · 코스 제목 줄 | ✅ flutter analyze(새 오류·경고 없음) · flutter test 187건 (새 6건) |
+| 앱 로컬 화면(app-web, 모바일 375px): 맛집·카페 → #카페 · #회 고르기, 코스 제목 아래 "#카페 · #회". 처음엔 FilterChip 이 고른 칸의 글자를 바탕색과 같게 그려 안 보여서 ChoiceChip(테마에 맞춤)으로 바꿈 | ✅ |
 | 배포 | ⏳ 사용자 확인 뒤 |
 
 ### my-jeju — 오늘의 바당 추천 (메인 배너 아래, 2026-12-07)

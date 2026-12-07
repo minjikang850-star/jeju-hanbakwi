@@ -11,7 +11,7 @@ import '../models/coast_route.dart';
 import 'load_status.dart';
 import 'safe_notifier.dart';
 
-/// 코스 짜기 화면의 상태(시간·권역·테마·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
+/// 코스 짜기 화면의 상태(시간·권역·취향·해시태그·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
 /// 웹의 hooks/useCourse + useRoadRoute 와 같은 일을 합니다.
 ///
 /// 1) 직선 어림으로 장소와 순서를 정하고 → 2) 그 순서의 실제 도로 거리·시간을 서버에 물어 시각을 다시 맞춥니다.
@@ -30,7 +30,8 @@ class CourseController extends ChangeNotifier with SafeNotifier {
 
   String duration = '하루';
   String area = '동부';
-  String? tag;
+  List<String> chosenTastes = []; // 고른 취향 (여러 개)
+  List<String> picked = []; // 고른 해시태그 (여러 개)
   String? companion;
   int _variant = 0;
 
@@ -71,8 +72,14 @@ class CourseController extends ChangeNotifier with SafeNotifier {
 
   CourseSummary get summary => summarizeCourse(course);
 
-  /// 해시태그는 메인 화면(CoastController.tags)과 같은 목록·순서. 맛집 태그를 고르면 식사 칸을 그 맛집으로 채웁니다.
-  List<String> get tags => popularTags(places);
+  /// 취향별 해시태그: 메인 화면과 같은 목록(많이 쓰인 순)을 취향으로 나눈 것
+  List<TasteGroup> get groups => tasteGroups(popularTags(places));
+
+  /// 코스에 실제로 쓰는 해시태그 (취향만 고른 경우 그 취향의 태그 전부)
+  List<String> get tags => effectiveTags(groups, chosenTastes, picked);
+
+  /// 코스 제목 아래 한 줄 (#노을 · #카페)
+  String get tasteLine => tasteSummary(groups, chosenTastes, picked);
 
   LoadStatus get roadStatus {
     if (_draft.stops.length < 2) return LoadStatus.idle;
@@ -88,8 +95,25 @@ class CourseController extends ChangeNotifier with SafeNotifier {
   void setDuration(String value) => _change(() => duration = value);
   void setArea(String value) => _change(() => area = value);
 
+  /// 취향 · 해시태그는 여러 개. 같은 칩을 다시 누르면 뺍니다. 취향을 빼면 그 아래에서 고른 해시태그도 함께 뺍니다.
+  void toggleTaste(String key) => _change(() {
+    if (chosenTastes.contains(key)) {
+      final own = groups.where((g) => g.key == key).expand((g) => g.tags).toSet();
+      picked = picked.where((t) => !own.contains(t)).toList();
+      chosenTastes = chosenTastes.where((k) => k != key).toList();
+    } else {
+      chosenTastes = [...chosenTastes, key];
+    }
+  });
+
+  void toggleTag(String value) => _change(() => picked = picked.contains(value) ? picked.where((t) => t != value).toList() : [...picked, value]);
+
+  void clearTastes() => _change(() {
+    chosenTastes = [];
+    picked = [];
+  });
+
   // 같은 칩을 다시 누르면 "고르지 않음"으로 돌아갑니다.
-  void toggleTag(String value) => _change(() => tag = tag == value ? null : value);
   void toggleCompanion(String value) => _change(() => companion = companion == value ? null : value);
 
   void setMode(String value) {
@@ -120,7 +144,7 @@ class CourseController extends ChangeNotifier with SafeNotifier {
 
   void _rebuild() {
     active = null;
-    _draft = buildCourse(places, CourseOptions(duration: duration, area: area, tag: tag, companion: companion, variant: _variant, mode: mode));
+    _draft = buildCourse(places, CourseOptions(duration: duration, area: area, tags: tags, companion: companion, variant: _variant, mode: mode));
     _askRoad();
     notifyListeners();
   }

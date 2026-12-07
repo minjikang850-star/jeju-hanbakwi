@@ -16,19 +16,9 @@ import 'support.dart';
 
 /// 사진 주소를 뺀 시험용 데이터. (위젯 테스트는 인터넷에 나가지 않으므로 대체 그림으로 그립니다)
 List<CoastPlace> placesWithoutPhotos() => [
-      for (final p in samplePlaces())
-        CoastPlace(
-          id: p.id,
-          title: p.title,
-          kind: p.kind,
-          area: p.area,
-          address: p.address,
-          lat: p.lat,
-          lng: p.lng,
-          oneLiner: p.oneLiner,
-          tags: p.tags,
-        ),
-    ];
+  for (final p in samplePlaces())
+    CoastPlace(id: p.id, title: p.title, kind: p.kind, area: p.area, address: p.address, lat: p.lat, lng: p.lng, oneLiner: p.oneLiner, tags: p.tags),
+];
 
 /// auth 를 주지 않으면 로그인한 가짜(FakeAuth). 키는 메모리에만.
 Future<void> pumpApp(WidgetTester tester, FakeApi api, {Size size = const Size(420, 900), FakeAuth? auth, AiKeyStore? aiKey}) async {
@@ -96,10 +86,8 @@ void main() {
   testWidgets('메인 섹션: 같은 크기 카드가 가로 한 줄, 전체보기를 누르면 바둑판으로 모두 · 접기', (tester) async {
     await pumpApp(tester, FakeApi(places: placesWithoutPhotos()), size: const Size(1280, 900));
     expect(find.text(CoastText.viewAll), findsNWidgets(CoastText.sections.length));
-    Iterable<Offset> foodCards() => tester
-        .widgetList<CoastCard>(find.byType(CoastCard))
-        .where((c) => c.place.kind == '맛집')
-        .map((c) => tester.getTopLeft(find.byWidget(c)));
+    Iterable<Offset> foodCards() =>
+        tester.widgetList<CoastCard>(find.byType(CoastCard)).where((c) => c.place.kind == '맛집').map((c) => tester.getTopLeft(find.byWidget(c)));
     // 가로 줄: 맛집 카드가 모두 같은 높이에 있고 폭은 256
     expect(foodCards().map((o) => o.dy).toSet(), hasLength(1));
     expect(tester.getSize(find.byType(CoastCard).first).width, 256);
@@ -182,6 +170,33 @@ void main() {
     expect(api.infoCalls, isNotEmpty);
   });
 
+  testWidgets('코스 탭: 취향을 고르면 그 아래 해시태그가 나오고, 여러 개 골라 코스 제목 줄에 · 모두 풀기', (tester) async {
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()));
+    await tester.tap(find.text(CourseText.short));
+    await tester.pumpAndSettle();
+    final page = find.byType(Scrollable).first;
+    // 취향을 먼저 고르면 그 아래 해시태그가 나오고, 여러 개 고를 수 있다
+    expect(find.text(CourseText.tasteHint), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, '#카페'), findsNothing);
+    await tester.ensureVisible(find.text('맛집 · 카페'));
+    await tester.tap(find.text('맛집 · 카페'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, '#카페'));
+    await tester.tap(find.widgetWithText(ChoiceChip, '#카페'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, '#회'));
+    await tester.tap(find.widgetWithText(ChoiceChip, '#회'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '#카페')).selected, isTrue);
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '#회')).selected, isTrue);
+    await tester.scrollUntilVisible(find.text('#카페 · #회'), 200, scrollable: page);
+    // 다시 풀어 두고 나머지를 봅니다
+    await tester.ensureVisible(find.text(CourseText.clearTastes));
+    await tester.tap(find.text(CourseText.clearTastes));
+    await tester.pumpAndSettle();
+    expect(find.text(CourseText.tasteHint), findsOneWidget);
+  });
+
   testWidgets('코스 탭: 기본 코스와 도로 기준 안내, 권역을 바꾸면 그 권역 코스', (tester) async {
     final api = FakeApi(places: placesWithoutPhotos());
     await pumpApp(tester, api);
@@ -191,8 +206,7 @@ void main() {
     expect(find.text(CourseText.title), findsOneWidget);
     // 지도 등 다른 Scrollable 이 있어서 화면 전체를 굴리는 것을 짚어 줍니다.
     final page = find.byType(Scrollable).first;
-    // 해시태그는 넘기지 않고 한눈에 (줄바꿈 칩)
-    expect(find.widgetWithText(ChoiceChip, '#카페'), findsOneWidget);
+    expect(find.text(CourseText.tasteHint), findsOneWidget, reason: '취향을 고르기 전에는 해시태그 대신 안내');
     await tester.scrollUntilVisible(find.text('동부 하루 코스'), 200, scrollable: page);
     expect(find.textContaining(CourseText.roadReady), findsOneWidget);
     expect(find.textContaining(TravelText.note['car']!), findsOneWidget);

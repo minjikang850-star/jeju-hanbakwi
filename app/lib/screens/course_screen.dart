@@ -61,7 +61,10 @@ class _CourseScreenState extends State<CourseScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(CourseText.eyebrow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                  const Text(
+                    CourseText.eyebrow,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary),
+                  ),
                   const SizedBox(height: 4),
                   const Text(CourseText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
@@ -114,23 +117,117 @@ class _Choices extends StatelessWidget {
               onTap: c.setDuration,
             ),
             _ChoiceGroup(label: CourseText.areaLabel, options: coastAreas, isSelected: (a) => c.area == a, onTap: c.setArea),
-            _ChoiceGroup(
-              label: CourseText.companionLabel,
-              options: companions,
-              isSelected: (who) => c.companion == who,
-              onTap: c.toggleCompanion,
-            ),
+            _ChoiceGroup(label: CourseText.companionLabel, options: companions, isSelected: (who) => c.companion == who, onTap: c.toggleCompanion),
             TravelModePicker(mode: c.mode, onChanged: c.setMode),
             const SizedBox(height: 16),
-            // 해시태그: 메인 화면과 같은 목록. 여기서는 넘기지 않고 줄을 바꿔 한눈에 봅니다.
-            _ChoiceGroup(
-              label: CourseText.tagLabel,
-              options: c.tags,
-              display: (t) => '#$t',
-              isSelected: (t) => c.tag == t,
-              onTap: c.toggleTag,
-            ),
+            // 취향 → 그 아래 자세한 해시태그. 해시태그가 너무 많아서 큰 취향부터 묻고, 둘 다 여러 개 고를 수 있습니다. (웹과 같음)
+            _TastePicker(c: c),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 취향 칸(2열) → 고른 취향마다 해시태그 칩 묶음 → "취향 모두 풀기"
+class _TastePicker extends StatelessWidget {
+  const _TastePicker({required this.c});
+  final CourseController c;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = c.groups;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(CourseText.tasteLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, box) {
+            const gap = 8.0;
+            final width = (box.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final g in groups)
+                  SizedBox(
+                    width: width,
+                    child: _TasteButton(group: g, on: c.chosenTastes.contains(g.key), onTap: () => c.toggleTaste(g.key)),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 10),
+        if (c.chosenTastes.isEmpty)
+          const Text(CourseText.tasteHint, style: TextStyle(fontSize: 12, color: AppColors.muted))
+        else ...[
+          for (final g in groups.where((g) => c.chosenTastes.contains(g.key)))
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(AppRadius.card)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    CourseText.tagLabel(g.label),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [for (final t in g.tags) ChoiceChip(label: Text('#$t'), selected: c.picked.contains(t), onSelected: (_) => c.toggleTag(t))],
+                  ),
+                ],
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: c.clearTastes, child: const Text(CourseText.clearTastes)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TasteButton extends StatelessWidget {
+  const _TasteButton({required this.group, required this.on, required this.onTap});
+  final TasteGroup group;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.card);
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        color: on ? AppColors.primary : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: on ? AppColors.primary : AppColors.line),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  group.label,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppColors.ink),
+                ),
+                Text(group.hint, style: TextStyle(fontSize: 12, color: on ? Colors.white70 : AppColors.muted)),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -157,10 +254,7 @@ class _ChoiceGroup extends StatelessWidget {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: [
-              for (final o in options)
-                ChoiceChip(label: Text(display?.call(o) ?? o), selected: isSelected(o), onSelected: (_) => onTap(o)),
-            ],
+            children: [for (final o in options) ChoiceChip(label: Text(display?.call(o) ?? o), selected: isSelected(o), onSelected: (_) => onTap(o))],
           ),
         ],
       ),
@@ -189,7 +283,12 @@ class _Result extends StatelessWidget {
       child: Text(CourseText.notice, style: TextStyle(fontSize: 12, color: AppColors.muted)),
     );
     if (stops.isEmpty) {
-      return Column(children: [const EmptyView(message: CourseText.empty, icon: Icons.route_outlined), notice]);
+      return Column(
+        children: [
+          const EmptyView(message: CourseText.empty, icon: Icons.route_outlined),
+          notice,
+        ],
+      );
     }
 
     final summary = c.summary;
@@ -209,14 +308,15 @@ class _Result extends StatelessWidget {
                   '${c.area} ${c.duration} 코스${c.companion != null ? ' · ${c.companion}' : ''}',
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                 ),
+                if (c.tasteLine.isNotEmpty)
+                  Text(
+                    c.tasteLine,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  ),
                 const Text(CourseText.orderNote, style: TextStyle(fontSize: 13, color: AppColors.muted)),
               ],
             ),
-            FilledButton.icon(
-              onPressed: c.reshuffle,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text(CourseText.reshuffle),
-            ),
+            FilledButton.icon(onPressed: c.reshuffle, icon: const Icon(Icons.refresh, size: 18), label: const Text(CourseText.reshuffle)),
           ],
         ),
         const SizedBox(height: 12),
@@ -283,11 +383,21 @@ class _Stat extends StatelessWidget {
               children: [
                 Icon(icon, size: 14, color: AppColors.muted),
                 const SizedBox(width: 3),
-                Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.muted))),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 2),
-            Text(value, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            ),
           ],
         ),
       ),
@@ -313,11 +423,7 @@ class _RoadNote extends StatelessWidget {
     final error = status == LoadStatus.error;
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 12,
-        color: error ? AppColors.secondary : AppColors.muted,
-        fontWeight: error ? FontWeight.w700 : FontWeight.w400,
-      ),
+      style: TextStyle(fontSize: 12, color: error ? AppColors.secondary : AppColors.muted, fontWeight: error ? FontWeight.w700 : FontWeight.w400),
     );
   }
 }
