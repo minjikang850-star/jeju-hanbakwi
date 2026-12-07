@@ -87,17 +87,59 @@ class FakeRepo:
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
+    # 공개 질의는 숨긴 곳을 빼고, 관리자만 보는 칸(hidden · source · updated_at)도 내보내지 않습니다.
+    PUBLIC = ("id", "title", "kind", "area", "address", "lat", "lng", "one_liner", "tags",
+              "image_url", "image_credit", "image_source_url")
+
+    def _public(self, place):
+        return {k: place[k] for k in self.PUBLIC}
+
+    def _shown(self):
+        return [p for p in self.coast if not p.get("hidden")]
+
     def list_coast(self, area=None, kind=None, tag=None):
         return [
-            p for p in self.coast
+            self._public(p) for p in self._shown()
             if (area is None or p["area"] == area) and (kind is None or p["kind"] == kind) and (tag is None or tag in p["tags"])
         ]
 
     def get_coast_place(self, place_id):
-        return next((p for p in self.coast if p["id"] == place_id), None)
+        return next((self._public(p) for p in self._shown() if p["id"] == place_id), None)
 
     def get_coast_places(self, ids):
-        return [p for p in self.coast if p["id"] in ids]
+        return [self._public(p) for p in self._shown() if p["id"] in ids]
+
+    # ---------- 관리자 ----------
+    def _admin(self, place):
+        return {**place, "hidden": place.get("hidden", False), "source": place.get("source", "sample"),
+                "updated_at": place.get("updated_at")}
+
+    def admin_list_coast(self, q=None, area=None, kind=None, hidden=None, after_id=None, size=21):
+        self.last_admin_query = q   # 테스트에서 검색어가 어떻게 다듬어졌는지 보려고
+        rows = [
+            self._admin(p) for p in sorted(self.coast, key=lambda p: p["id"])
+            if (q is None or q in p["title"] or q in p["address"])
+            and (area is None or p["area"] == area) and (kind is None or p["kind"] == kind)
+            and (hidden is None or p.get("hidden", False) == hidden)
+            and (after_id is None or p["id"] > after_id)
+        ]
+        return rows[:size]
+
+    def admin_get_coast(self, place_id):
+        return next((self._admin(p) for p in self.coast if p["id"] == place_id), None)
+
+    def admin_add_coast(self, row):
+        place = {**row, "id": max(p["id"] for p in self.coast) + 1, "hidden": False,
+                 "updated_at": datetime.now(timezone.utc).isoformat()}
+        self.coast.append(place)
+        return self._admin(place)
+
+    def admin_update_coast(self, place_id, changes):
+        place = next((p for p in self.coast if p["id"] == place_id), None)
+        if place is None:
+            return None
+        place.update(changes, updated_at=datetime.now(timezone.utc).isoformat())
+        return self._admin(place)
 
     def add_chat_usage(self, user_id, key_source, created_at=None):
         """created_at 을 주면 그 시각으로 (테스트에서 "1분 전" 같은 기록을 만들 때)"""

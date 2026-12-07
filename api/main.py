@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import account, chat, coast, my_courses, saved_places, spots, system, consent
+from routers import account, admin, chat, coast, my_courses, saved_places, spots, system, consent
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -44,3 +44,4 @@ app.include_router(my_courses.router)  # /me/courses (나만의 바당길 저장
 app.include_router(saved_places.router)  # /me/saved-places (찜한 곳, 로그인 필요)
 app.include_router(consent.router)  # /me/consent (개인정보 동의 기록, 로그인 필요)
 app.include_router(account.router)  # DELETE /me (계정 삭제, 로그인 필요)
+app.include_router(admin.router)    # /admin/places (관리자: 해안·포구 관리, ADMIN_EMAILS)

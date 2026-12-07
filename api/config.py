@@ -41,5 +41,9 @@ class Settings:
     # 도로 경로(길찾기) 서버. 비밀 값이 아니라서 기본값을 둡니다. (공개 시험 서버 — 학습용)
     osrm_url = _env("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
 
+    # 관리자 이메일(쉼표로 구분). 이 이메일로 구글 로그인한 사람만 /admin 주소를 씁니다.
+    # 비밀 값은 아니지만 서버에만 둡니다 — 화면이 "나는 관리자"라고 우겨도 서버가 판단하게.
+    admin_emails = [e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()]
+
 
 settings = Settings()

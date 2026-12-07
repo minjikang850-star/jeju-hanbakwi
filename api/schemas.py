@@ -57,6 +57,78 @@ class CoastList(BaseModel):
     total: int
 
 
+# ---------- 관리자: 해안·포구 관리 (docs/api.md 의 /admin/places) ----------
+# 권역 · 종류는 정해 둔 값만 (constants.py 의 COAST_AREAS · COAST_KINDS 와 같아야 해서 테스트에서 비교)
+PlaceArea = Literal["제주시", "동부", "서귀포시", "서부"]
+PlaceKind = Literal["해변", "해안 명소", "포구", "맛집"]
+HTTPS_OR_EMPTY = r"^(https://.+)?$"
+
+
+class AdminPlace(CoastPlace):
+    """관리자가 보는 한 곳: 공개 칸 + 숨김 여부 · 어디서 왔나 · 고친 때"""
+    hidden: bool = False
+    source: str = ""
+    updated_at: str | None = None
+
+
+class AdminPlacePage(BaseModel):
+    items: list[AdminPlace]
+    next_cursor: int | None   # 다음 묶음을 받을 때 cursor 로 다시 보냄. null 이면 끝
+
+
+class PlaceFields(BaseModel):
+    """추가 · 수정에서 함께 쓰는 칸의 규칙 (좌표는 제주도 둘레만)"""
+    title: str = Field(min_length=1, max_length=40)
+    kind: PlaceKind
+    area: PlaceArea
+    address: str = Field(default="", max_length=120)
+    lat: float | None = Field(default=None, ge=33.0, le=34.0)
+    lng: float | None = Field(default=None, ge=126.0, le=127.0)
+    one_liner: str = Field(default="", max_length=80)
+    tags: list[str] = Field(default=[], max_length=10)
+    image_url: str | None = Field(default=None, max_length=500, pattern=HTTPS_OR_EMPTY)
+    image_credit: str | None = Field(default=None, max_length=120)
+    image_source_url: str | None = Field(default=None, max_length=500, pattern=HTTPS_OR_EMPTY)
+
+    @field_validator("title", "address", "one_liner")
+    @classmethod
+    def strip_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("title")
+    @classmethod
+    def not_blank(cls, value):
+        if value is not None and not value:
+            raise ValueError("이름을 적어 주세요.")
+        return value
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, value: list[str]) -> list[str]:
+        tags = [t.strip().lstrip("#") for t in value]
+        if any(not t or len(t) > 20 for t in tags):
+            raise ValueError("해시태그는 1~20글자로 적어 주세요.")
+        return list(dict.fromkeys(tags))   # 같은 태그는 한 번만
+
+
+class PlaceCreate(PlaceFields):
+    """POST /admin/places 본문. title · kind · area 는 꼭 있어야 함"""
+
+
+class PlacePatch(PlaceFields):
+    """PATCH /admin/places/{id} 본문. 보낸 칸만 고칩니다. hidden=false 면 되살리기"""
+    title: str | None = Field(default=None, min_length=1, max_length=40)
+    kind: PlaceKind | None = None
+    area: PlaceArea | None = None
+    tags: list[str] | None = Field(default=None, max_length=10)
+    hidden: bool | None = None
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, value):
+        return None if value is None else PlaceFields.clean_tags(value)
+
+
 class TravelFields(BaseModel):
     """공식 글 그대로(없으면 None). docs/api.md 의 GET /coast/{id}/info"""
     contact: str | None = None      # 문의

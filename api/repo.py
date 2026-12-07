@@ -20,6 +20,10 @@
   get_consent(user_id) / add_consent(user_id, version) → 개인정보 동의 기록
   delete_user_records(user_id) → 그 사람의 trips · chat_usage 기록을 모두 지움
   delete_auth_user(user_id) → Supabase 로그인 계정을 지움 (탈퇴)
+  (관리자) admin_list_coast(q, area, kind, hidden, after_id, size) → 숨긴 곳까지 id 순서로, after_id 다음부터 size 개
+  (관리자) admin_get_coast(id) / admin_add_coast(row) / admin_update_coast(id, changes) → 한 곳 (없으면 None)
+
+공개 질의(list_coast · get_coast_place · get_coast_places)는 숨긴 곳(hidden)을 뺍니다.
 """
 
 from functools import lru_cache
@@ -59,7 +63,7 @@ class SupabaseRepo:
 
     def list_coast(self, area=None, kind=None, tag=None):
         """해안·포구를 id 순서로 돌려줍니다. 50곳이 안 되어 쪽을 나누지 않습니다."""
-        query = self.db.table("coast_places").select(self.COAST_COLUMNS)
+        query = self.db.table("coast_places").select(self.COAST_COLUMNS).eq("hidden", False)
         if area:
             query = query.eq("area", area)
         if kind:
@@ -69,11 +73,45 @@ class SupabaseRepo:
         return query.order("id").execute().data
 
     def get_coast_place(self, place_id: int):
-        result = self.db.table("coast_places").select(self.COAST_COLUMNS).eq("id", place_id).limit(1).execute()
+        result = (
+            self.db.table("coast_places").select(self.COAST_COLUMNS)
+            .eq("id", place_id).eq("hidden", False).limit(1).execute()
+        )
         return result.data[0] if result.data else None
 
     def get_coast_places(self, ids: list[int]):
-        return self.db.table("coast_places").select(self.COAST_COLUMNS).in_("id", ids).execute().data
+        return self.db.table("coast_places").select(self.COAST_COLUMNS).in_("id", ids).eq("hidden", False).execute().data
+
+    # ---------- 관리자: 해안·포구 관리 (숨긴 곳까지 봄) ----------
+    ADMIN_COLUMNS = COAST_COLUMNS + ",hidden,source,updated_at"
+
+    def admin_list_coast(self, q=None, area=None, kind=None, hidden=None, after_id=None, size=21):
+        """커서 페이징: id 가 after_id 보다 큰 곳을 id 순서로 size 개. q 는 이름·주소 일부 (services 가 다듬은 값)"""
+        query = self.db.table("coast_places").select(self.ADMIN_COLUMNS)
+        if q:
+            query = query.or_(f"title.ilike.%{q}%,address.ilike.%{q}%")
+        if area:
+            query = query.eq("area", area)
+        if kind:
+            query = query.eq("kind", kind)
+        if hidden is not None:
+            query = query.eq("hidden", hidden)
+        if after_id is not None:
+            query = query.gt("id", after_id)
+        return query.order("id").limit(size).execute().data
+
+    def admin_get_coast(self, place_id: int):
+        result = self.db.table("coast_places").select(self.ADMIN_COLUMNS).eq("id", place_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def admin_add_coast(self, row: dict):
+        saved = self.db.table("coast_places").insert(row).execute().data[0]
+        return self.admin_get_coast(saved["id"])
+
+    def admin_update_coast(self, place_id: int, changes: dict):
+        changes = {**changes, "updated_at": "now()"}
+        result = self.db.table("coast_places").update(changes).eq("id", place_id).execute()
+        return self.admin_get_coast(place_id) if result.data else None
 
     # ---------- 바당 도우미 사용 기록 (무료 3번 · 속도 제한) ----------
     # user_id 는 언제나 서버가 토큰으로 확인한 값입니다. (서버는 비밀 키로 접속해 RLS 를 건너뛰므로 꼭 조건을 붙임)

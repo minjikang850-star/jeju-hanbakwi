@@ -77,6 +77,12 @@
 | GET | `/me/consent` | 필요 | 내가 동의한 개인정보 수집·이용 동의서 버전 |
 | PUT | `/me/consent` | 필요 | 동의 기록 남기기 (`{"version": "2026-12-04"}`) |
 | DELETE | `/me` | 필요 | 계정 삭제 (탈퇴): 내 기록과 로그인 계정을 모두 지움 |
+| GET | `/admin/check` | 관리자 | 관리자인지 (204 / 403) — 화면이 관리자 메뉴를 보일지 정할 때 |
+| GET | `/admin/places` | 관리자 | 해안·포구 목록 · 검색 (숨긴 곳 포함, 커서 페이징) |
+| GET | `/admin/places/{id}` | 관리자 | 해안·포구 한 곳 (숨긴 곳 포함) |
+| POST | `/admin/places` | 관리자 | 해안·포구 추가 |
+| PATCH | `/admin/places/{id}` | 관리자 | 해안·포구 고치기 (보낸 칸만, `hidden: false` 면 되살리기) |
+| DELETE | `/admin/places/{id}` | 관리자 | 해안·포구 숨기기 (진짜로 지우지 않음) |
 | POST | `/coast/chat` | 필요 | 바당 도우미 챗봇: 바다 추천·공식 정보·일출·일몰·짧은 코스 (Gemini). 무료 3번, 그 뒤엔 내 키 |
 | GET | `/coast/chat/quota` | 필요 | 바당 도우미 무료 남은 횟수 · 속도 제한 |
 | POST | `/coast/chat/key-check` | 필요 | 내 Gemini 키를 쓸 수 있는지 확인 (저장하지 않음) |
@@ -250,6 +256,36 @@
   - 되돌릴 수 없습니다. 화면은 지우기 전에 한 번 더 묻고, 지운 뒤에는 로그아웃합니다.
   - 지우다 DB 가 실패하면 `502` + `detail.code = "delete_failed"` (다시 시도하면 남은 것을 마저 지움).
 - 지우는 대상은 서버가 토큰으로 확인한 `user.id` 하나뿐입니다. 본문이나 주소로 다른 사람 ID 를 받지 않습니다.
+
+### 관리자: 해안·포구 관리 (/admin)
+
+관리자는 서버 환경변수 `ADMIN_EMAILS`(쉼표로 구분)에 적힌 이메일로 구글 로그인한 사람입니다. 서버가 토큰으로 확인한 이메일만 봅니다.
+로그인하지 않았으면 `401`, 관리자가 아니면 `403`. 화면에서 메뉴를 숨기는 것은 편의일 뿐이고 막는 일은 서버가 합니다.
+
+**커서 페이징** (목록 주소 공통)
+- 요청: `cursor`(앞 응답의 `next_cursor`, 처음에는 안 보냄) · `size`(기본 20, 1~50)
+- 응답: `{ "items": [...], "next_cursor": 20 }` — `next_cursor` 가 `null` 이면 끝. 쪽 번호(page)와 전체 개수는 없습니다.
+- 서버는 `size + 1` 개를 가져와 하나 더 있으면 다음이 있다고 봅니다. "마지막으로 본 번호" 다음부터 읽으므로 그 사이에 장소가 더해지거나 숨겨져도 겹치거나 건너뛰지 않습니다.
+
+- `GET /admin/places?q=해수욕장&area=동부&kind=해변&hidden=false&cursor=20&size=20` → `200`
+  - `q`: 이름 · 주소 일부 (40글자까지, 쉼표 · 괄호 · `%` 같은 글자는 빼고 찾음), `area` · `kind`: `/coast/meta` 의 값만, `hidden`: `true` 숨긴 곳만 / `false` 보이는 곳만 / 안 보내면 모두
+  - 순서는 장소 번호(id) 순. items 하나는 CoastPlace 칸 + `hidden` · `source`(`sample` · `admin` 등) · `updated_at`
+- `GET /admin/places/7` → `200` 한 곳 (없으면 `404`)
+- `POST /admin/places` 본문 → `201` 추가된 한 곳 (`source: "admin"`)
+  ```json
+  { "title": "김녕 성세기해변", "kind": "해변", "area": "동부", "address": "제주시 구좌읍 김녕리",
+    "lat": 33.558, "lng": 126.759, "one_liner": "에메랄드빛 얕은 바다", "tags": ["해수욕", "가족"],
+    "image_url": null, "image_credit": null, "image_source_url": null }
+  ```
+  - `title` 1~40글자 · `kind` · `area` 는 꼭 · 좌표는 제주 둘레(위도 33~34, 경도 126~127) · `one_liner` 80글자 · 태그 10개(각 1~20글자, `#` 은 떼고 겹치면 한 번) · 사진 주소는 `https://` 만. 틀리면 `422`
+- `PATCH /admin/places/7` 본문(고칠 칸만) → `200` 고친 한 곳
+  - 빈 본문 `400`, 이름 · 종류 · 권역 · 숨김 · 태그를 `null` 로 보내면 `422`, 없는 번호 `404`
+  - 사진 · 출처 칸을 빈 글자 `""` 로 보내면 없음(`null`)으로 저장
+  - `{ "hidden": false }` → 숨긴 곳 되살리기
+- `DELETE /admin/places/7` → `204` **숨기기**. 이미 숨긴 곳이어도 `204`, 없는 번호 `404`
+  - 진짜로 지우지 않는 이유: 사용자가 저장한 바당길 · 찜이 장소 번호를 가리키고 있어서입니다.
+  - 숨긴 곳은 `GET /coast` · `/coast/{id}` · `/coast/route` · 바당 도우미 · 새 바당길 · 찜에서 빠집니다(이미 저장된 바당길 · 찜에서는 그 곳만 안 보임).
+- DB: `supabase/migrations/005_coast_hidden.sql` 의 `coast_places.hidden` 칸이 있어야 합니다. **운영 DB 에 먼저 실행한 뒤 서버를 배포**합니다.
 
 ### POST /coast/chat
 
