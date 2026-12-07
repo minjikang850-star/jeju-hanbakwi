@@ -15,7 +15,7 @@ export function SaveHeart({ saved, loggedIn, error, onToggle }: Props) {
         onClick={onToggle}
         aria-pressed={saved}
         className={`inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-sm font-semibold transition-colors ${
-          saved ? "border-secondary bg-secondary text-white" : "border-line bg-surface text-ink hover:border-secondary"
+          saved ? "border-heart bg-heart text-white" : "border-line bg-surface text-ink hover:border-heart"
         }`}
       >
         <Heart size={16} aria-hidden="true" fill={saved ? "currentColor" : "none"} />

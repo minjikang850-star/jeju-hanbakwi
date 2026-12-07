@@ -4,7 +4,8 @@
   디자인 토큰 — 브랜드를 바꾸려면 이 값 몇 개만 고치세요.
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
 */
-@theme {
+/* static: 지도 점처럼 CSS 의 var() 로만 쓰는 색도 늘 만들어 두려고 */
+@theme static {
   /* 바당올레 색: deep ocean · sea glass · sand beige · warm ivory · jeju stone · forest green */
   --color-primary: #164b55; /* deep ocean: 주요 버튼, 선택된 칩, 구경할 곳 핀, 코스 선 */
   --color-primary-dark: #0f3a42; /* 더 깊은 바다: 버튼 눌림·호버, 옅은 바탕 위 강조 글자 */
@@ -16,6 +17,15 @@
   --color-line: #e8e3d7; /* sand beige: 테두리 */
   --color-sand: #f7f5ef; /* warm ivory: 페이지 바탕 */
   --color-surface: #ffffff; /* 카드 바탕 */
+  --color-heart: #e11d48; /* 찜(♥): 지도·버튼에서 한눈에 보이는 진한 빨강 (흰 글자 대비 4.5:1 이상) */
+
+  /* 나만의 바당길 지도의 점 색 — 장소 종류(메인 섹션)마다 하나. 서로 잘 구별되고 하트 빨강과 겹치지 않게 골랐습니다. */
+  --color-cat-water: #1e88c8; /* 물놀이 */
+  --color-cat-boat: #6a4fc0; /* 배 타기 */
+  --color-cat-cliff: #2e8b57; /* 해안 절경 */
+  --color-cat-port: #164b55; /* 포구·이야기 (primary) */
+  --color-cat-food: #9a6342; /* 맛집 (secondary) */
+  --color-cat-cafe: #d08a12; /* 카페 */
 
   --radius-card: 16px;
   --radius-pill: 999px;
@@ -67,31 +77,32 @@ body {
   background: var(--color-ink);
   transform: scale(1.25);
 }
-/* 나만의 바당길 지도 — 아직 고르지 않은 장소의 작은 점. 누르면 코스에 넣을 수 있습니다. */
+/* 나만의 바당길 지도 — 아직 고르지 않은 장소의 작은 점. 색은 장소 종류(--dot), 누르면 정보와 "코스에 넣기"가 뜹니다. */
 .pick-dot {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  border: 3px solid var(--color-primary);
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  border: 2px solid #fff;
+  background: var(--dot, var(--color-primary));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
 }
-.pick-dot.is-meal {
-  border-color: var(--color-secondary);
-}
-/* 찜한 곳(♥): 점보다 크게, 하트 모양으로 */
+.cat-water { --dot: var(--color-cat-water); }
+.cat-boat { --dot: var(--color-cat-boat); }
+.cat-cliff { --dot: var(--color-cat-cliff); }
+.cat-port { --dot: var(--color-cat-port); }
+.cat-food { --dot: var(--color-cat-food); }
+.cat-cafe { --dot: var(--color-cat-cafe); }
+/* 찜한 곳(♥): 동그라미 없이 하트 모양만, 진한 빨강으로. 흰 테두리와 그림자로 어떤 지도 바탕에서도 보이게 합니다. */
 .pick-heart {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--color-secondary);
-  font-size: 15px;
-  line-height: 1;
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.35);
+  color: var(--color-heart);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+}
+.pick-heart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 /* 나만의 바당길 지도의 점·핀에 커서를 올리면 뜨는 장소 이름표 (Leaflet Tooltip) */
 .pick-label {

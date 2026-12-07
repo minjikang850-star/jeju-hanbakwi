@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import { Check, Clock, Hourglass, MapPin, Plus, Route, Share2, Trash2 } from "lucide-react";
 import { ChipRow } from "@/components/ChipRow";
+import { MapLegend } from "@/components/MapLegend";
 import { MyCourseMapView } from "@/components/MyCourseMapView";
 import { MyCourseStops } from "@/components/MyCourseStops";
 import { ModeIcon, TravelModePicker } from "@/components/TravelModePicker";
@@ -48,6 +49,7 @@ export default function MyCoursePage() {
             <div id="my-course-map" className="h-80 scroll-mt-20 overflow-hidden rounded-card border border-line md:h-[28rem]">
               <MyCourseMapView places={c.places} stops={stops} roadPath={c.roadPath} active={c.active} full={full} savedIds={c.savedPlaces.ids} fitKey={c.fitKey} onToggle={c.toggle} />
             </div>
+            <MapLegend />
             <p className="text-xs text-muted">{T.mapHint}</p>
             <SavedPlaces c={c} full={full} />
 
@@ -187,7 +189,7 @@ function SavedPlaces({ c, full }: { c: ReturnType<typeof useMyCourse>; full: boo
   return (
     <div className="space-y-2">
       <h2 className="text-sm font-bold">
-        ♥ {SAVED_TEXT.heading} {list.length > 0 && <span className="font-normal text-muted">{list.length}곳</span>}
+        <span className="text-heart">♥</span> {SAVED_TEXT.heading} {list.length > 0 && <span className="font-normal text-muted">{list.length}곳</span>}
       </h2>
       {s.status === "loading" ? (
         <p role="status" className="text-xs text-muted">
