@@ -11,10 +11,11 @@
   get_coast_places(ids) → 그 번호들의 해안·포구 (순서는 상관없음, 없는 번호는 빠짐)
   add_chat_usage(user_id, key_source) → 바당 도우미 답 하나를 기록 (키·질문은 적지 않음)
   count_chat_usage(user_id, since=None, key_source=None) → 그 사람의 기록 수 (since: 시각 글자 이후만)
-  list_my_courses(user_id) → 그 사람의 바당길 [{id, title, place_ids, created_at}] (최근 순)
+  list_my_courses(user_id, before_id=None, size=None) → 그 사람의 바당길 [{id, title, place_ids, created_at}] (최근 순 = id 큰 순)
   add_my_course(user_id, title, place_ids) → 저장한 바당길 하나
   delete_my_course(user_id, course_id) → 지웠으면 True, 내 것이 아니거나 없으면 False
-  list_saved_places(user_id) → 그 사람이 찜한 곳 [{place_id, created_at}] (최근 순)
+  list_saved_places(user_id, before_id=None, size=None) → 그 사람이 찜한 곳 [{id, place_id, created_at}] (최근 순, id 는 커서용 줄 번호)
+    (before_id: 커서 — 이 번호보다 작은 것만, size: 몇 개까지. 둘 다 None 이면 전부)
   add_saved_place(user_id, place_id, title) → 찜한 곳 {place_id, created_at}
   delete_saved_place(user_id, place_id) → 찜 풀기 (없어도 그대로)
   get_consent(user_id) / add_consent(user_id, version) → 개인정보 동의 기록
@@ -135,13 +136,19 @@ class SupabaseRepo:
     def _to_course(row: dict) -> dict:
         return {"id": row["id"], "title": row["title"], "place_ids": row["itinerary"]["place_ids"], "created_at": row["created_at"]}
 
-    def list_my_courses(self, user_id: str):
-        rows = (
+    def _page(self, query, before_id, size):
+        """커서 페이징: 최근 것(id 큰 것)부터, before_id 보다 작은 것만 size 개. (id 는 넣은 순서대로 커짐)"""
+        if before_id is not None:
+            query = query.lt("id", before_id)
+        query = query.order("id", desc=True)
+        return (query.limit(size) if size else query).execute().data
+
+    def list_my_courses(self, user_id: str, before_id=None, size=None):
+        query = (
             self.db.table("trips").select("id,title,itinerary,created_at")
             .eq("user_id", user_id).eq("itinerary->>kind", self.MY_COURSE_KIND)
-            .order("created_at", desc=True).execute().data
         )
-        return [self._to_course(r) for r in rows]
+        return [self._to_course(r) for r in self._page(query, before_id, size)]
 
     def add_my_course(self, user_id: str, title: str, place_ids: list[int]):
         row = {"user_id": user_id, "title": title, "itinerary": {"kind": self.MY_COURSE_KIND, "place_ids": place_ids}}
@@ -157,13 +164,13 @@ class SupabaseRepo:
     # ---------- 찜한 곳 (trips 표, itinerary = {"kind": "saved_place", "place_id": 7}) ----------
     SAVED_PLACE_KIND = "saved_place"
 
-    def list_saved_places(self, user_id: str):
-        rows = (
-            self.db.table("trips").select("itinerary,created_at")
+    def list_saved_places(self, user_id: str, before_id=None, size=None):
+        query = (
+            self.db.table("trips").select("id,itinerary,created_at")
             .eq("user_id", user_id).eq("itinerary->>kind", self.SAVED_PLACE_KIND)
-            .order("created_at", desc=True).execute().data
         )
-        return [{"place_id": r["itinerary"]["place_id"], "created_at": r["created_at"]} for r in rows]
+        rows = self._page(query, before_id, size)
+        return [{"id": r["id"], "place_id": r["itinerary"]["place_id"], "created_at": r["created_at"]} for r in rows]
 
     def add_saved_place(self, user_id: str, place_id: int, title: str):
         row = {"user_id": user_id, "title": title, "itinerary": {"kind": self.SAVED_PLACE_KIND, "place_id": place_id}}

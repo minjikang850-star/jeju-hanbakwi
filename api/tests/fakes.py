@@ -154,9 +154,15 @@ class FakeRepo:
             and (key_source is None or row["key_source"] == key_source)
         )
 
-    def list_my_courses(self, user_id):
+    @staticmethod
+    def _page(rows, before_id, size):
+        """진짜 repo._page 처럼: id 큰 순, before_id 보다 작은 것만, size 개"""
+        rows = sorted((r for r in rows if before_id is None or r["id"] < before_id), key=lambda r: r["id"], reverse=True)
+        return rows[:size] if size else rows
+
+    def list_my_courses(self, user_id, before_id=None, size=None):
         mine = [c for c in self.my_courses if c["user_id"] == user_id]
-        return [{k: v for k, v in c.items() if k != "user_id"} for c in reversed(mine)]
+        return [{k: v for k, v in c.items() if k != "user_id"} for c in self._page(mine, before_id, size)]
 
     def add_my_course(self, user_id, title, place_ids):
         course = {"id": len(self.my_courses) + 1, "user_id": user_id, "title": title, "place_ids": place_ids,
@@ -169,12 +175,14 @@ class FakeRepo:
         self.my_courses = [c for c in self.my_courses if not (c["id"] == course_id and c["user_id"] == user_id)]
         return len(self.my_courses) < before
 
-    def list_saved_places(self, user_id):
+    def list_saved_places(self, user_id, before_id=None, size=None):
         mine = [s for s in self.saved_places if s["user_id"] == user_id]
-        return [{"place_id": s["place_id"], "created_at": s["created_at"]} for s in reversed(mine)]
+        return [{"id": s["id"], "place_id": s["place_id"], "created_at": s["created_at"]} for s in self._page(mine, before_id, size)]
 
     def add_saved_place(self, user_id, place_id, title):
-        item = {"user_id": user_id, "place_id": place_id, "title": title, "created_at": datetime.now(timezone.utc).isoformat()}
+        self.next_row_id = getattr(self, "next_row_id", 0) + 1   # trips 표의 줄 번호처럼 계속 커짐
+        item = {"id": self.next_row_id, "user_id": user_id, "place_id": place_id, "title": title,
+                "created_at": datetime.now(timezone.utc).isoformat()}
         self.saved_places.append(item)
         return {"place_id": place_id, "created_at": item["created_at"]}
 

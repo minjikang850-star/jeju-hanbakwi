@@ -4,19 +4,26 @@
 로그인한 사람만 — 사용자 ID 는 서버가 토큰으로 확인한 user.id 만 씁니다. (본문의 ID 는 받지 않음)
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from auth import get_current_user
 from repo import get_repo
 from schemas import MyCourse, MyCourseIn, MyCourseList, User
 from services.my_courses import MAX_COURSES, PlaceMissing, TooMany, save_course
+from services.paging import MAX_PAGE_SIZE, PAGE_SIZE, cut_page
 
 router = APIRouter(prefix="/me/courses", tags=["나만의 바당길"])
 
 
 @router.get("", response_model=MyCourseList)
-def list_courses(user: User = Depends(get_current_user), repo=Depends(get_repo)):
-    return {"items": repo.list_my_courses(user.id)}
+def list_courses(
+    cursor: int | None = Query(default=None, ge=0, description="앞 응답의 next_cursor"),
+    size: int = Query(default=PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    user: User = Depends(get_current_user),
+    repo=Depends(get_repo),
+):
+    items, next_cursor = cut_page(repo.list_my_courses(user.id, before_id=cursor, size=size + 1), size)
+    return {"items": items, "next_cursor": next_cursor}
 
 
 @router.post("", response_model=MyCourse, status_code=201)

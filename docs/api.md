@@ -205,9 +205,9 @@
 "나만의 바당길 만들기" 화면에서 사용자가 지도로 고른 장소를 들르는 순서대로 저장합니다. **로그인 필요** (`Authorization: Bearer <Supabase 로그인 토큰>`, 없거나 틀리면 `401`).
 저장은 기존 `trips` 표에 `itinerary = {"kind": "badagil", "place_ids": [...]}` 로 합니다. (새 표를 만들지 않음, 사용자 ID 는 토큰으로 확인한 값만 씀)
 
-- `GET /me/courses` → 최근에 저장한 순
+- `GET /me/courses?cursor=&size=20` → 최근에 저장한 순, **커서 페이징**(아래 관리자 절의 규칙과 같음: `size` 기본 20 · 1~50, 응답 `next_cursor` 가 `null` 이면 끝)
   ```json
-  { "items": [ { "id": 3, "title": "동쪽 바다 하루", "place_ids": [1, 7, 78], "created_at": "2026-12-04T03:00:00+00:00" } ] }
+  { "items": [ { "id": 3, "title": "동쪽 바다 하루", "place_ids": [1, 7, 78], "created_at": "2026-12-04T03:00:00+00:00" } ], "next_cursor": null }
   ```
 - `POST /me/courses` 요청 `{ "title": "동쪽 바다 하루", "place_ids": [1, 7, 78] }` → `201` 저장된 바당길 (모양은 위 items 하나)
   - `title`: 1~40자 (앞뒤 빈칸은 지움). `place_ids`: 1~10개, 같은 번호 두 번 안 됨 → 어기면 `422`.
@@ -222,9 +222,9 @@
 장소 기본 정보의 하트(♥)로 마음에 드는 곳을 찜합니다. 찜한 곳은 "나만의 바당길 만들기" 지도에 하트로 보입니다. **로그인 필요** (없거나 틀리면 `401`).
 저장은 나만의 바당길처럼 기존 `trips` 표에 `itinerary = {"kind": "saved_place", "place_id": 7}` 로 합니다. (예전 `favorites` 표는 관광지(spots) 용이라 해안·포구 번호를 넣을 수 없음)
 
-- `GET /me/saved-places` → 최근에 찜한 순
+- `GET /me/saved-places?cursor=&size=50` → 최근에 찜한 순, **커서 페이징**(`next_cursor` 는 줄 번호라 장소 번호와 다름). 하트를 그리려면 화면은 `next_cursor` 가 `null` 이 될 때까지 이어 받습니다(찜은 200곳까지라 50개씩 4번이면 끝)
   ```json
-  { "items": [ { "place_id": 7, "created_at": "2026-12-04T03:00:00+00:00" } ] }
+  { "items": [ { "place_id": 7, "created_at": "2026-12-04T03:00:00+00:00" } ], "next_cursor": null }
   ```
 - `PUT /me/saved-places/7` → `200` 찜한 곳 하나 (모양은 위 items 하나). 이미 찜했으면 그 값을 그대로 돌려줌.
   - 없는 장소면 `404`. 한 사람이 200곳까지 — 넘으면 `400` + `detail.code = "too_many"`.

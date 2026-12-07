@@ -4,19 +4,26 @@
 로그인한 사람만 — 사용자 ID 는 서버가 토큰으로 확인한 user.id 만 씁니다.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from auth import get_current_user
 from repo import get_repo
 from schemas import SavedPlace, SavedPlaceList, User
+from services.paging import MAX_PAGE_SIZE, PAGE_SIZE, cut_page
 from services.saved_places import MAX_SAVED, PlaceMissing, TooMany, save_place
 
 router = APIRouter(prefix="/me/saved-places", tags=["찜한 곳"])
 
 
 @router.get("", response_model=SavedPlaceList)
-def list_saved(user: User = Depends(get_current_user), repo=Depends(get_repo)):
-    return {"items": repo.list_saved_places(user.id)}
+def list_saved(
+    cursor: int | None = Query(default=None, ge=0, description="앞 응답의 next_cursor"),
+    size: int = Query(default=PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+    user: User = Depends(get_current_user),
+    repo=Depends(get_repo),
+):
+    items, next_cursor = cut_page(repo.list_saved_places(user.id, before_id=cursor, size=size + 1), size)
+    return {"items": items, "next_cursor": next_cursor}
 
 
 @router.put("/{place_id}", response_model=SavedPlace)

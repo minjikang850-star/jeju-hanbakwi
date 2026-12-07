@@ -190,6 +190,7 @@ class MyCourse(BaseModel):
 
 class MyCourseList(BaseModel):
     items: list[MyCourse]
+    next_cursor: int | None = None   # 커서 페이징: 다음 묶음을 받을 때 cursor 로. null 이면 끝
 
 
 class SavedPlace(BaseModel):
@@ -200,6 +201,7 @@ class SavedPlace(BaseModel):
 
 class SavedPlaceList(BaseModel):
     items: list[SavedPlace]
+    next_cursor: int | None = None   # 커서 페이징 (items 에는 줄 번호를 내보내지 않음)
 
 
 class ConsentState(BaseModel):
