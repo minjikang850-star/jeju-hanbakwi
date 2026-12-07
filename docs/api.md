@@ -65,6 +65,7 @@
 | GET | `/coast/meta` | - | 해안·포구 선택지(종류·권역) |
 | GET | `/coast` | - | 해안·포구 목록 (권역·종류·태그로 거르기) |
 | GET | `/coast/sun` | - | 제주의 그날 일출·일몰 시각 (한국천문연구원) |
+| GET | `/coast/sea` | - | 지금 바다 상태: 권역별 파도 높이 · 수온 · 물때 (Open-Meteo Marine) |
 | GET | `/coast/today` | - | 오늘의 바당 추천: 지금 시각 · 계절 · 날씨 · 일출·일몰로 고른 주제와 장소 6곳 |
 | GET | `/coast/route` | - | 코스의 실제 도로 거리·시간과 경로 선 (`?ids=12,9,41&mode=car`) |
 | GET | `/coast/{id}` | - | 해안·포구 한 곳 (없으면 404) |
@@ -424,6 +425,39 @@
 - 지역 `제주` 기준 값입니다. 섬의 동쪽 끝(성산)과 서쪽 끝(수월봉)은 몇 분 다를 수 있어, 정확한 장소 값은 `source_url` 의 일출일몰시각계산에서 확인합니다.
 - 공공데이터포털 인증키가 필요합니다: `api/.env` 의 `KASI_API_KEY` (**Decoding** 인증키, 비밀 값). 키가 없거나 응답이 이상하면 `503` — 화면은 시각 대신 공식 사이트 링크를 보여 줍니다.
 - 같은 날짜는 서버가 기억해 두었다가 다시 묻지 않습니다.
+
+### GET /coast/sea
+
+지금 제주 바다 상태(파도 높이 · 수온 · 물때)를 **권역 4곳**(제주시 · 동부 · 서귀포시 · 서부)별로 돌려줍니다. 오늘의 바당 카드와 장소 자세히 보기에서 씁니다.
+값은 **Open-Meteo Marine**(파도 · 수온 · 해수면 높이 예측 모델)에서 가져옵니다. 인증키가 필요 없습니다.
+
+응답:
+
+```json
+{
+  "areas": [
+    {
+      "area": "제주시",
+      "wave_height_m": 1.0,
+      "wave_period_s": 4.9,
+      "wave_level": "moderate",
+      "water_temp_c": 17.2,
+      "water_feel": "cold",
+      "tide": { "now_m": 0.1, "trend": "rising", "next_high": "15:00", "next_low": "21:00" }
+    }
+  ],
+  "updated": "2026-12-07T13:00",
+  "source": "Open-Meteo Marine",
+  "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
+  "tide_url": "https://www.khoa.go.kr/swtc/main.do"
+}
+```
+
+- `wave_level`: 파도 높이로 나눈 단계. `calm`(0.5m 미만) · `moderate`(1.5m 미만) · `high`(2.5m 미만) · `rough`(2.5m 이상). 화면 문구는 `brand.ts` / `brand.dart` 에서 고릅니다.
+- `water_feel`: 수온으로 나눈 느낌. `cold`(18℃ 미만) · `cool`(23℃ 미만) · `warm`(23℃ 이상).
+- `tide`: 시간별 해수면 높이에서 다음 만조 · 간조를 찾은 **추정값**입니다. 시각은 `"HH:MM"` 이고, 내일 안에 없으면 `null`. 정확한 물때는 `tide_url`(국립해양조사원 바다누리)에서 확인합니다.
+- 값을 받지 못한 권역은 목록에서 빠집니다. 한 곳도 받지 못하면 `503` — 화면은 바다 정보 칸을 숨깁니다.
+- 서버가 30분 동안 기억해 두었다가 다시 묻지 않습니다.
 
 ### GET /coast/route
 

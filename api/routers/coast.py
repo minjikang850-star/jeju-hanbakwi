@@ -7,8 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import COAST_AREAS, COAST_KINDS
 from repo import get_repo
-from schemas import CoastList, CoastPlace, CoastRoute, SunTimes, TodayPick, TravelInfo
+from schemas import CoastList, CoastPlace, CoastRoute, SeaState, SunTimes, TodayPick, TravelInfo
 from services.road_route import PlaceNotFound, RouteUnavailable, coast_route
+from services.sea_state import SeaUnavailable, sea_state
 from services.sun_times import SunUnavailable, sun_times, today_kst
 from services.today_pick import today_now
 from services.tour_info import InfoUnavailable, place_info
@@ -51,6 +52,14 @@ def get_sun_times(day: date | None = Query(default=None, alias="date")):
     except SunUnavailable as error:
         raise HTTPException(status_code=503, detail="일출·일몰 시각을 지금 가져올 수 없습니다.") from error
 
+
+
+@router.get("/sea", response_model=SeaState)
+def get_sea_state():
+    try:
+        return sea_state()
+    except SeaUnavailable as error:
+        raise HTTPException(status_code=503, detail="바다 정보를 지금 가져올 수 없습니다.") from error
 
 
 @router.get("/route", response_model=CoastRoute)

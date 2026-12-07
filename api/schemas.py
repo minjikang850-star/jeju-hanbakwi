@@ -299,6 +299,31 @@ class SunTimes(BaseModel):
     source_url: str
 
 
+class SeaTide(BaseModel):
+    now_m: float              # 지금 해수면 높이 (평균 해수면 기준, m)
+    trend: Literal["rising", "falling"]
+    next_high: str | None     # 다음 만조 "15:00" (추정)
+    next_low: str | None      # 다음 간조 "21:00" (추정)
+
+
+class SeaArea(BaseModel):
+    area: str                 # 권역 이름 (COAST_AREAS)
+    wave_height_m: float
+    wave_period_s: float | None
+    wave_level: Literal["calm", "moderate", "high", "rough"]
+    water_temp_c: float
+    water_feel: Literal["cold", "cool", "warm"]
+    tide: SeaTide | None
+
+
+class SeaState(BaseModel):
+    areas: list[SeaArea]
+    updated: str              # "2026-12-07T13:00" (한국 시각)
+    source: str
+    source_url: str
+    tide_url: str             # 공식 물때 (국립해양조사원 바다누리)
+
+
 class RouteLeg(BaseModel):
     from_id: int
     to_id: int
