@@ -84,10 +84,11 @@ class ApiClient {
 
   // ---- 나만의 바당길 (로그인 필요, docs/api.md 의 /me/courses) ----
 
-  /// 내가 저장한 바당길. 새로 저장한 것이 먼저
-  Future<List<MyCourse>> getMyCourses(String token) async {
-    final json = await _get('/me/courses', headers: _auth(token, null)) as Map<String, dynamic>;
-    return [for (final item in json['items'] as List) MyCourse.fromJson(item as Map<String, dynamic>)];
+  /// 내가 저장한 바당길 한 묶음(20개). 새로 저장한 것이 먼저. cursor 는 앞 묶음의 nextCursor (커서 페이징)
+  Future<CoursePage> getMyCourses(String token, {int? cursor}) async {
+    final query = {'size': '20', if (cursor != null) 'cursor': '$cursor'};
+    final json = await _get('/me/courses', query: query, headers: _auth(token, null)) as Map<String, dynamic>;
+    return CoursePage.fromJson(json);
   }
 
   /// 저장. 없는 장소면 404, 너무 많이 저장했으면 code "too_many" 인 ApiException
@@ -103,10 +104,20 @@ class ApiClient {
 
   // ---- 찜한 곳 (로그인 필요, docs/api.md 의 /me/saved-places) ----
 
-  /// 내가 찜한 장소 번호. 최근에 찜한 것이 먼저
+  /// 내가 찜한 장소 번호 전부. 최근에 찜한 것이 먼저.
+  /// 하트를 그리려면 전부가 필요해서 next_cursor 가 null 이 될 때까지 50개씩 이어 받습니다. (찜은 200곳까지)
   Future<List<int>> getSavedPlaces(String token) async {
-    final json = await _get('/me/saved-places', headers: _auth(token, null)) as Map<String, dynamic>;
-    return [for (final item in json['items'] as List) ((item as Map)['place_id'] as num).toInt()];
+    final ids = <int>[];
+    int? cursor;
+    for (var i = 0; i < 20; i++) { // 서버가 잘못돼 끝나지 않을 때를 막는 안전장치
+      final query = {'size': '50', if (cursor != null) 'cursor': '$cursor'};
+      final json = await _get('/me/saved-places', query: query, headers: _auth(token, null)) as Map<String, dynamic>;
+      ids.addAll([for (final item in json['items'] as List) ((item as Map)['place_id'] as num).toInt()]);
+      final next = (json['next_cursor'] as num?)?.toInt();
+      if (next == null || next == cursor) break;
+      cursor = next;
+    }
+    return ids;
   }
 
   /// 찜하기 (이미 찜했으면 그대로). 너무 많으면 code "too_many" 인 ApiException

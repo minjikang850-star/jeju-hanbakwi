@@ -250,6 +250,8 @@ class MyCourseText {
   static const savedEmpty = '아직 저장한 바당길이 없어요.';
   static const savedLoading = '저장한 바당길을 불러오는 중이에요...';
   static const savedError = '저장한 바당길을 불러오지 못했어요.';
+  static const savedMore = '더 보기';
+  static const savedMoreLoading = '불러오는 중...';
   static const open = '열기';
   static const delete = '지우기';
 }

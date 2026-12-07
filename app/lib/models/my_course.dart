@@ -14,3 +14,16 @@ class MyCourse {
         createdAt: json['created_at'] as String? ?? '',
       );
 }
+
+/// 커서 페이징 한 묶음 (docs/api.md 의 GET /me/courses?cursor=&size=). nextCursor 가 null 이면 끝
+class CoursePage {
+  final List<MyCourse> items;
+  final int? nextCursor;
+
+  const CoursePage(this.items, this.nextCursor);
+
+  factory CoursePage.fromJson(Map<String, dynamic> json) => CoursePage(
+        [for (final item in json['items'] as List) MyCourse.fromJson(item as Map<String, dynamic>)],
+        (json['next_cursor'] as num?)?.toInt(),
+      );
+}

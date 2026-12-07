@@ -170,18 +170,22 @@ mixin FakeMyCourses on ApiClient {
   final List<String> myCourseTokens = [];
   bool failMyCourses = false;
 
+  /// 진짜 서버처럼 20개씩: id 큰 순(새것 먼저), cursor 보다 작은 것만
   @override
-  Future<List<MyCourse>> getMyCourses(String token) async {
+  Future<CoursePage> getMyCourses(String token, {int? cursor}) async {
     myCourseTokens.add(token);
     if (failMyCourses) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
-    return [...myCourses];
+    final rows = [for (final c in myCourses) if (cursor == null || c.id < cursor) c]..sort((a, b) => b.id.compareTo(a.id));
+    final page = rows.take(20).toList();
+    return CoursePage(page, rows.length > 20 ? page.last.id : null);
   }
 
   @override
   Future<MyCourse> saveMyCourse(String token, String title, List<int> placeIds) async {
     myCourseTokens.add(token);
     if (failMyCourses) throw const ApiException('저장하지 못했어요.', statusCode: 503);
-    final item = MyCourse(id: myCourses.length + 1, title: title, placeIds: placeIds, createdAt: '2026-12-04T09:00:00+00:00');
+    final nextId = myCourses.fold(0, (m, c) => c.id > m ? c.id : m) + 1;
+    final item = MyCourse(id: nextId, title: title, placeIds: placeIds, createdAt: '2026-12-04T09:00:00+00:00');
     myCourses.insert(0, item);
     return item;
   }

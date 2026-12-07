@@ -593,6 +593,13 @@ class _SavedList extends StatelessWidget {
         const Text(MyCourseText.savedTitle, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         content,
+        if (c.savedStatus == LoadStatus.ready && c.savedHasMore) ...[
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: c.savedMoreBusy ? null : c.loadMoreSaved,
+            child: Text(c.savedMoreBusy ? MyCourseText.savedMoreLoading : MyCourseText.savedMore),
+          ),
+        ],
       ],
     );
   }

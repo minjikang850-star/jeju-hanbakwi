@@ -3,6 +3,8 @@ import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/controllers/load_status.dart';
 import 'package:jeju_hanbakwi/controllers/my_course_controller.dart';
 
+import 'package:jeju_hanbakwi/models/my_course.dart';
+
 import '../support.dart';
 
 /// 도로 정보를 묻는 타이머(0초)와 응답이 끝나기를 기다립니다.
@@ -138,6 +140,25 @@ void main() {
     await c.save();
     expect(c.messageIsError, isTrue);
     expect(c.saving, isFalse);
+    c.dispose();
+  });
+
+  test('저장한 바당길이 20개를 넘으면 "더 보기"로 이어 받는다 (겹침 없이)', () async {
+    final api = FakeApi();
+    for (var i = 1; i <= 25; i++) {
+      api.myCourses.add(MyCourse(id: i, title: '바당길 $i', placeIds: const [1], createdAt: '2026-12-07'));
+    }
+    final c = make(api, FakeAuth());
+    await c.load();
+    await settle();
+    expect(c.saved, hasLength(20));
+    expect(c.saved.first.title, '바당길 25', reason: '새것 먼저');
+    expect(c.savedHasMore, isTrue);
+    await c.loadMoreSaved();
+    expect(c.saved, hasLength(25));
+    expect(c.saved.map((x) => x.id).toSet(), hasLength(25));
+    expect(c.saved.last.title, '바당길 1');
+    expect(c.savedHasMore, isFalse);
     c.dispose();
   });
 }

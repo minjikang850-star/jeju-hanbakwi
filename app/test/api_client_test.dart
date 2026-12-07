@@ -149,8 +149,9 @@ void main() {
           return jsonResponse({...item, 'title': body['title'], 'place_ids': body['place_ids']}, 201);
         }),
       );
-      final list = await api.getMyCourses('tok');
-      expect(list.single.placeIds, [1, 7]);
+      final page = await api.getMyCourses('tok');
+      expect(page.items.single.placeIds, [1, 7]);
+      expect(page.nextCursor, isNull);
       final saved = await api.saveMyCourse('tok', '서쪽', [2, 9]);
       expect(saved.title, '서쪽');
       expect(saved.placeIds, [2, 9]);
@@ -160,6 +161,55 @@ void main() {
         api.saveMyCourse('tok', '많이', [1, 2, 3]),
         throwsA(isA<ApiException>().having((e) => e.code, 'code', 'too_many')),
       );
+    });
+  });
+
+  group('커서 페이징 (docs/api.md 의 /me/courses · /me/saved-places)', () {
+    test('바당길은 cursor · size 를 보내고 next_cursor 를 돌려준다', () async {
+      final queries = <Map<String, String>>[];
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((req) async {
+          queries.add(req.url.queryParameters);
+          final item = {'id': 41, 'title': '한 바퀴', 'place_ids': [1], 'created_at': '2026-12-07T09:00:00+00:00'};
+          return jsonResponse({'items': [item], 'next_cursor': 41});
+        }),
+      );
+      final first = await api.getMyCourses('tok');
+      expect(first.nextCursor, 41);
+      await api.getMyCourses('tok', cursor: 41);
+      expect(queries, [{'size': '20'}, {'size': '20', 'cursor': '41'}]);
+    });
+
+    test('찜은 next_cursor 가 null 이 될 때까지 이어 받아 전부 모은다', () async {
+      final asked = <String?>[];
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((req) async {
+          final cursor = req.url.queryParameters['cursor'];
+          asked.add(cursor);
+          return switch (cursor) {
+            null => jsonResponse({'items': [{'place_id': 9}, {'place_id': 7}], 'next_cursor': 30}),
+            '30' => jsonResponse({'items': [{'place_id': 3}], 'next_cursor': null}),
+            _ => jsonResponse({'items': [], 'next_cursor': null}),
+          };
+        }),
+      );
+      expect(await api.getSavedPlaces('tok'), [9, 7, 3]);
+      expect(asked, [null, '30']);
+    });
+
+    test('서버가 같은 커서를 계속 주어도 멈춘다', () async {
+      var calls = 0;
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((req) async {
+          calls += 1;
+          return jsonResponse({'items': [{'place_id': 1}], 'next_cursor': 5});
+        }),
+      );
+      await api.getSavedPlaces('tok');
+      expect(calls, 2);
     });
   });
 }

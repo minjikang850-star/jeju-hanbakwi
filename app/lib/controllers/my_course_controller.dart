@@ -45,6 +45,9 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
 
   List<MyCourse> saved = [];
   LoadStatus savedStatus = LoadStatus.idle;
+  int? _savedNext; // 커서 페이징: 다음 묶음 (null 이면 끝)
+  bool savedMoreBusy = false;
+  bool get savedHasMore => _savedNext != null;
 
   // 도로 정보: 어떤 순서(key)에 대한 결과인지 함께 들고 있어서, 순서가 바뀐 뒤 늦게 온 옛 결과를 쓰지 않습니다.
   String _roadKey = '';
@@ -176,14 +179,36 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
     savedStatus = LoadStatus.loading;
     notifyListeners();
     try {
-      final items = await api.getMyCourses(token);
+      final page = await api.getMyCourses(token);
       if (isDisposed) return;
-      saved = items;
+      saved = page.items;
+      _savedNext = page.nextCursor;
       savedStatus = LoadStatus.ready;
     } on ApiException {
       if (isDisposed) return;
       savedStatus = LoadStatus.error;
     }
+    notifyListeners();
+  }
+
+  /// "더 보기": 앞 묶음의 nextCursor 다음부터 받아 뒤에 붙입니다. (같은 번호는 한 번만)
+  Future<void> loadMoreSaved() async {
+    final token = auth.accessToken;
+    final cursor = _savedNext;
+    if (token == null || cursor == null || savedMoreBusy) return;
+    savedMoreBusy = true;
+    notifyListeners();
+    try {
+      final page = await api.getMyCourses(token, cursor: cursor);
+      if (isDisposed) return;
+      final seen = {for (final c in saved) c.id};
+      saved = [...saved, for (final c in page.items) if (!seen.contains(c.id)) c];
+      _savedNext = page.nextCursor;
+    } on ApiException catch (e) {
+      if (isDisposed) return;
+      _say(e.message, error: true);
+    }
+    savedMoreBusy = false;
     notifyListeners();
   }
 
