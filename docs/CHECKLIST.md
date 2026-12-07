@@ -400,7 +400,9 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 배포 (2026-12-07, 사용자 요청): Vercel 서버 프로젝트 Production 환경변수 `ADMIN_EMAILS` 추가 → 서버 → 웹 운영 배포 | ✅ `jeju-hanbakwi-api-nine` · `jeju-hanbakwi-web-five` |
 | 운영 서버: `/health` 200, `/coast` 135곳 · `/coast/36` 200, `/admin/check` · `/admin/places` · `/me/courses?size=` · `/me/saved-places?size=` 토큰 없이 · 틀린 토큰 401 | ✅ |
 | 운영 웹 `/admin`: 로그인 전 안내 · 콘솔 오류 없음 | ✅ 브라우저 |
-| 운영 웹에서 관리자로 로그인한 화면 · 저장한 바당길 더 보기 | ⏳ 운영 주소에서 따로 구글 로그인 필요 (로컬에서는 확인함) |
+| 운영 웹에서 관리자로 로그인했는데 "관리자만"(서버 403) — 처음 `vercel env add` 에 값을 파이프로 넘겨 Sensitive 로 저장했는데 값이 맞게 들어갔는지 확인할 수 없었음 | ✅ 고침: `vercel env add ADMIN_EMAILS --environment production --value … --no-sensitive --force` 로 다시 넣고 `vercel env pull` 로 로컬 값과 같음을 확인 → 서버 다시 배포 (비밀 값이 아니라 Config 로 둠) |
+| 운영 웹 `/admin` 관리자 로그인 화면: 장소 목록 · 머리글 "관리자" 링크 | ✅ 브라우저 (사용자 로그인) |
+| 운영 웹 저장한 바당길 더 보기 | ⏳ 21개 넘게 저장한 계정이 없음 (단위 테스트로 대신) |
 
 ### my-jeju — 계정 삭제 (탈퇴) · 스토어 정책 대응 (2026-12-04)
 
