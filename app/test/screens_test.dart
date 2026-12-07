@@ -268,7 +268,7 @@ void main() {
     expect(find.text(MyCourseText.saved), findsOneWidget);
   });
 
-  testWidgets('장소 상세: 하트로 찜 → 코스 짜기로 가기 → 나만의 바당길에 그 곳, 찜한 곳 줄', (tester) async {
+  testWidgets('장소 상세: 하트로 찜 → 나만의 바당길에 추가하기 → 그 곳이 코스에, 찜한 곳 줄', (tester) async {
     final api = FakeApi(places: placesWithoutPhotos());
     await pumpApp(tester, api);
     final hamdeok = placeByTitle(api.places, '함덕해수욕장');
@@ -289,6 +289,18 @@ void main() {
     expect(find.text('1 / 10곳'), findsOneWidget);
     expect(find.text('♥ ${SavedText.heading}  1곳'), findsOneWidget);
     expect(find.byTooltip('함덕해수욕장 ${MyCourseText.added}'), findsOneWidget, reason: '찜한 곳 줄에서 코스에 있음으로 보임');
+
+    // 메인으로 돌아가 다른 곳도 추가하면 앞서 넣은 곳 뒤에 더해진다
+    await tester.tap(find.text(CoastText.menu).last);
+    await tester.pumpAndSettle();
+    final other = api.places.firstWhere((p) => p.kind == '해변' && p.id != hamdeok.id);
+    await tester.scrollUntilVisible(find.text(other.title).first, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text(other.title).first);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(PlaceText.course), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text(PlaceText.course));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 10곳'), findsOneWidget);
   });
 
   testWidgets('넓은 화면(태블릿·웹)은 왼쪽 메뉴로 그린다', (tester) async {

@@ -44,7 +44,7 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
     _takePending();
   }
 
-  // 장소 상세의 "코스 짜기로 가기" 로 넘어온 장소를 코스에 넣고 지도에서 보여 줍니다.
+  // 장소 상세의 "나만의 바당길에 추가하기" 로 넘어온 장소를 만들던 코스에 더하고 지도에서 보여 줍니다.
   void _takePending() {
     final id = _shell.takePendingPlace();
     if (id == null) return;

@@ -128,7 +128,7 @@ class PlaceText {
   static const nearbyNote = '직선거리';
   static const openMap = '카카오맵에서 보기';
   static const directions = '여기까지 길찾기';
-  static const course = '코스 짜기로 가기';
+  static const course = '나만의 바당길에 추가하기';
   // 일출·일몰 (서버 GET /coast/sun → 한국천문연구원)
   static const sunHeading = {'일출': '일출 명소', '일몰': '일몰 명소'};
   static const sunTimeLabel = {'일출': '오늘 일출', '일몰': '오늘 일몰'};

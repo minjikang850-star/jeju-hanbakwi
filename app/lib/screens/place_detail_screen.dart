@@ -110,7 +110,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                   ),
                   OutlinedButton.icon(
                     onPressed: _goCourse,
-                    icon: const Icon(Icons.route_outlined, size: 18),
+                    icon: const Icon(Icons.add, size: 18),
                     label: const Text(PlaceText.course),
                   ),
                 ],

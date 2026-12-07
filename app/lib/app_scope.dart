@@ -15,7 +15,7 @@ class ShellController extends ChangeNotifier {
 
   int tab = coastTab;
 
-  /// 장소 상세의 "코스 짜기로 가기" 가 넘긴 장소. 나만의 바당길 화면이 받아서 코스에 넣고 비웁니다.
+  /// 장소 상세의 "나만의 바당길에 추가하기" 가 넘긴 장소. 나만의 바당길 화면이 받아서 코스에 넣고 비웁니다.
   int? pendingPlace;
 
   void goTab(int index) {
