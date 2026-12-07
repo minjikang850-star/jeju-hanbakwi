@@ -129,6 +129,34 @@ class PlacePatch(PlaceFields):
         return None if value is None else PlaceFields.clean_tags(value)
 
 
+class TodayWeather(BaseModel):
+    summary: str        # "흐림"
+    temp: int           # ℃
+    wind: float         # m/s
+    rain: bool          # 비 · 눈이 오는 중
+    source: str
+    source_url: str
+
+
+class TodayTheme(BaseModel):
+    key: str            # shelter · night · sunrise · sunset · swim · boat · walk · scenic
+    title: str
+    reason: str
+    tag: str            # 화면의 "더 보기"가 거를 대표 해시태그
+
+
+class TodayPick(BaseModel):
+    """docs/api.md 의 GET /coast/today"""
+    date: str
+    season: str         # 봄 · 여름 · 가을 · 겨울
+    time_label: str     # 아침 · 낮 · 오후 · 해 질 녘 · 밤
+    situation: str      # "지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s"
+    weather: TodayWeather | None
+    theme: TodayTheme
+    places: list[CoastPlace]
+    sources: list[str]
+
+
 class TravelFields(BaseModel):
     """공식 글 그대로(없으면 None). docs/api.md 의 GET /coast/{id}/info"""
     contact: str | None = None      # 문의

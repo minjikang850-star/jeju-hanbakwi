@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import COAST_AREAS, COAST_KINDS
 from repo import get_repo
-from schemas import CoastList, CoastPlace, CoastRoute, SunTimes, TravelInfo
+from schemas import CoastList, CoastPlace, CoastRoute, SunTimes, TodayPick, TravelInfo
 from services.road_route import PlaceNotFound, RouteUnavailable, coast_route
 from services.sun_times import SunUnavailable, sun_times, today_kst
+from services.today_pick import today_now
 from services.tour_info import InfoUnavailable, place_info
 
 router = APIRouter(prefix="/coast", tags=["해안·포구"])
@@ -36,7 +37,13 @@ def list_coast(
     return {"items": items, "total": len(items)}
 
 
-# /{place_id} 보다 먼저 적어야 "sun"·"route" 를 장소 번호로 읽지 않습니다.
+# /{place_id} 보다 먼저 적어야 "sun"·"route"·"today" 를 장소 번호로 읽지 않습니다.
+@router.get("/today", response_model=TodayPick)
+def get_today_pick(repo=Depends(get_repo)):
+    """오늘의 바당 추천: 시각 · 계절 · 날씨 · 일출·일몰로 주제 하나와 장소 몇 곳 (services/today_pick.py)"""
+    return today_now(repo)
+
+
 @router.get("/sun", response_model=SunTimes)
 def get_sun_times(day: date | None = Query(default=None, alias="date")):
     try:
