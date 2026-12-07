@@ -5,6 +5,7 @@ import '../logic/story.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 import 'external_link.dart';
+import '../logic/keep_all.dart';
 
 /// 해녀 테마(#해녀)를 골랐을 때 결과 위에 붙는 짧은 안내 (웹의 components/HaenyeoStory.tsx 의 HaenyeoNote).
 /// 해녀 문화 한 줄 + 지켜 줄 것 + 출처. 해녀와 이어지는 곳은 아래 결과 카드로 보여 줍니다.
@@ -23,9 +24,9 @@ class HaenyeoNote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(StoryText.title, style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(keepAll(StoryText.title), style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(StoryText.body.first, style: const TextStyle(fontSize: 13, height: 1.5)),
+          Text(keepAll(StoryText.body.first), style: const TextStyle(fontSize: 13, height: 1.5)),
           const SizedBox(height: 6),
           for (final rule in StoryText.rules) _Note(icon: Icons.visibility_outlined, text: rule, warm: true),
           Wrap(
@@ -75,9 +76,9 @@ class PlaceSafetyNotes extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(story, style: const TextStyle(fontSize: 13)),
+                Text(keepAll(story), style: const TextStyle(fontSize: 13)),
                 const SizedBox(height: 2),
-                Text(StoryText.rules.first, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(keepAll(StoryText.rules.first), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
           ),
@@ -136,7 +137,7 @@ class _Note extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  text,
+                  keepAll(text),
                   style: TextStyle(fontSize: 12, fontWeight: warm ? FontWeight.w700 : FontWeight.w400, color: warm ? AppColors.secondary : AppColors.ink),
                 ),
                 if (link != null) LinkText(label: link!.label, url: link!.url),

@@ -5,6 +5,7 @@ import '../logic/chat.dart';
 import '../models/chat.dart';
 import '../theme.dart';
 import 'external_link.dart';
+import '../logic/keep_all.dart';
 
 /// 바당 도우미 말풍선 하나 (웹의 components/ChatBubble.tsx).
 /// 내 말은 오른쪽, 도우미 답은 왼쪽에 장소 카드 · 코스 순서 · 참고 자료를 붙입니다.
@@ -34,7 +35,7 @@ class ChatBubble extends StatelessWidget {
               bottomRight: Radius.circular(4),
             ),
           ),
-          child: Text(message.text, style: const TextStyle(color: Colors.white)),
+          child: Text(keepAll(message.text), style: const TextStyle(color: Colors.white)),
         ),
       );
     }
@@ -69,11 +70,11 @@ class ChatBubble extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off, size: 18, color: AppColors.muted),
             const SizedBox(width: 6),
-            Flexible(child: Text(text.title, style: const TextStyle(fontWeight: FontWeight.w700))),
+            Flexible(child: Text(keepAll(text.title), style: const TextStyle(fontWeight: FontWeight.w700))),
           ],
         ),
         const SizedBox(height: 4),
-        Text(text.hint, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(keepAll(text.hint), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
         if (canRetry) ...[
           const SizedBox(height: 8),
           FilledButton(onPressed: onRetry, child: const Text(ChatText.retry)),
@@ -87,7 +88,7 @@ class ChatBubble extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(message.text, style: const TextStyle(height: 1.5)),
+        Text(keepAll(message.text), style: const TextStyle(height: 1.5)),
         if (places.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
@@ -96,7 +97,7 @@ class ChatBubble extends StatelessWidget {
           ),
           if (message.isCourse) ...[
             const SizedBox(height: 2),
-            Text(courseLine(places), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(keepAll(courseLine(places)), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           ],
           const SizedBox(height: 6),
           for (var i = 0; i < places.length; i++) _PlaceTile(place: places[i], number: message.isCourse ? i + 1 : null, onTap: () => onPlace(places[i])),
@@ -109,7 +110,7 @@ class ChatBubble extends StatelessWidget {
         ],
         if (message.sources.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text('${ChatText.sourcesLabel}: ${message.sources.join(' · ')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(keepAll('${ChatText.sourcesLabel}: ${message.sources.join(' · ')}'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ],
     );

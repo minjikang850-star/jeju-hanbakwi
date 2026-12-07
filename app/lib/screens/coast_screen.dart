@@ -22,6 +22,7 @@ import '../widgets/today_card.dart';
 import 'home_shell.dart';
 import 'place_detail_screen.dart';
 import 'today_screen.dart';
+import '../logic/keep_all.dart';
 
 /// 메인(바다 둘러보기) 화면. 웹의 메인(/) 과 같은 흐름입니다.
 /// 사진 배너 + 검색 → 오늘의 바당 추천 카드 → 오늘 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
@@ -270,12 +271,12 @@ class _ThemeBanner extends StatelessWidget {
                 // 제목 · 설명은 늘 2줄 자리를 두어 8개 배너가 모두 같은 크기가 됩니다.
                 SizedBox(
                   height: lines(_titleStyle),
-                  child: Text(theme.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: _titleStyle),
+                  child: Text(keepAll(theme.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: _titleStyle),
                 ),
                 const SizedBox(height: 2),
                 SizedBox(
                   height: lines(_bodyStyle),
-                  child: Text(theme.body, maxLines: 2, overflow: TextOverflow.ellipsis, style: _bodyStyle),
+                  child: Text(keepAll(theme.body), maxLines: 2, overflow: TextOverflow.ellipsis, style: _bodyStyle),
                 ),
                 const Spacer(),
                 const SizedBox(height: 12),
@@ -320,7 +321,7 @@ class _FilterSummary extends StatelessWidget {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('${parts.join(' · ')} — ${c.filtered.length}곳', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(keepAll('${parts.join(' · ')} — ${c.filtered.length}곳'), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
         if (c.isFiltered)
           TextButton(
             onPressed: onReset,

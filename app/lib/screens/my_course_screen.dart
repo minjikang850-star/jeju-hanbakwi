@@ -21,6 +21,7 @@ import '../widgets/my_course_map.dart';
 import '../widgets/state_views.dart';
 import '../widgets/travel_mode_picker.dart';
 import 'place_detail_screen.dart';
+import '../logic/keep_all.dart';
 
 /// "나만의 바당길 만들기" (웹의 /coast/my). 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
 /// 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 공유 링크를 복사합니다.
@@ -111,9 +112,9 @@ class _MyCourseScreenState extends State<MyCourseScreen> {
                 children: [
                   const Text(MyCourseText.eyebrow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary)),
                   const SizedBox(height: 4),
-                  const Text(MyCourseText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  Text(keepAll(MyCourseText.title), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  const Text(MyCourseText.subtitle, style: TextStyle(color: AppColors.muted)),
+                  Text(keepAll(MyCourseText.subtitle), style: const TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 20),
                   body,
                   const FooterNote(),
@@ -164,7 +165,7 @@ class _Picker extends StatelessWidget {
         const SizedBox(height: 6),
         const MapLegend(),
         const SizedBox(height: 4),
-        const Text(MyCourseText.mapHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text(keepAll(MyCourseText.mapHint), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
         if (tapped != null) ...[const SizedBox(height: 8), _TappedCard(c: c, saved: saved, place: tapped)],
         const SizedBox(height: 12),
         _SavedPlaces(c: c, saved: saved),
@@ -178,9 +179,9 @@ class _Picker extends StatelessWidget {
         ),
         if (query.text.trim().isNotEmpty)
           if (results.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-              child: Text(MyCourseText.noResult, style: TextStyle(color: AppColors.muted)),
+              child: Text(keepAll(MyCourseText.noResult), style: TextStyle(color: AppColors.muted)),
             )
           else
             Card(
@@ -192,9 +193,9 @@ class _Picker extends StatelessWidget {
               ),
             ),
         if (c.full)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text(MyCourseText.full, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+            child: Text(keepAll(MyCourseText.full), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
           ),
       ],
     );
@@ -210,13 +211,13 @@ class _SavedPlaces extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const small = TextStyle(fontSize: 12, color: AppColors.muted);
-    if (!saved.loggedIn) return const Text(SavedText.loginHint, style: small);
+    if (!saved.loggedIn) return Text(keepAll(SavedText.loginHint), style: small);
     final byId = {for (final p in c.places) p.id: p};
     final list = [for (final id in saved.ids) if (byId[id] != null) byId[id]!];
     final Widget body = switch (saved.status) {
-      LoadStatus.loading || LoadStatus.idle => const Text(SavedText.loading, style: small),
-      LoadStatus.error => const Text(SavedText.loadError, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
-      LoadStatus.ready when list.isEmpty => const Text(SavedText.empty, style: small),
+      LoadStatus.loading || LoadStatus.idle => Text(keepAll(SavedText.loading), style: small),
+      LoadStatus.error => Text(keepAll(SavedText.loadError), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+      LoadStatus.ready when list.isEmpty => Text(keepAll(SavedText.empty), style: small),
       LoadStatus.ready => SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -249,7 +250,7 @@ class _SavedPlaces extends StatelessWidget {
         Text('♥ ${SavedText.heading}${list.isEmpty ? '' : '  ${list.length}곳'}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         body,
-        if (list.isNotEmpty) ...[const SizedBox(height: 4), const Text(SavedText.mapLegend, style: small)],
+        if (list.isNotEmpty) ...[const SizedBox(height: 4), Text(keepAll(SavedText.mapLegend), style: small)],
       ],
     );
   }
@@ -337,7 +338,7 @@ class _TappedCard extends StatelessWidget {
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                       ),
                       if (place.oneLiner.isNotEmpty)
-                        Text(place.oneLiner, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted)),
+                        Text(keepAll(place.oneLiner), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted)),
                       if (place.tags.isNotEmpty)
                         Text(
                           place.tags.take(3).map((t) => '#$t').join(' '),
@@ -404,7 +405,7 @@ class _Mine extends StatelessWidget {
               border: Border.all(color: AppColors.line),
               borderRadius: BorderRadius.circular(AppRadius.card),
             ),
-            child: const Text(MyCourseText.emptyCourse, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(keepAll(MyCourseText.emptyCourse), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
           )
         else ...[
           TravelModePicker(mode: c.mode, onChanged: c.setMode),
@@ -436,7 +437,7 @@ class _Mine extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '${MyCourseText.stayNote} ${_roadNote(c.roadStatus)} ${TravelText.note[c.mode]}',
+            keepAll('${MyCourseText.stayNote} ${_roadNote(c.roadStatus)} ${TravelText.note[c.mode]}'),
             style: TextStyle(
               fontSize: 12,
               color: c.roadStatus == LoadStatus.error ? AppColors.secondary : AppColors.muted,
@@ -483,15 +484,15 @@ class _Mine extends StatelessWidget {
                     ],
                   ),
                   if (!c.auth.configured)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 6),
-                      child: Text(MyCourseText.loginOff, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      child: Text(keepAll(MyCourseText.loginOff), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ),
                   if (c.message != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        c.message!,
+                        keepAll(c.message!),
                         style: TextStyle(
                           fontSize: 13,
                           color: c.messageIsError ? AppColors.secondary : AppColors.primary,
@@ -547,7 +548,7 @@ class _StopRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(place.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text('${stop.time} 도착 · ${place.kind} · ${stop.minutes}분 머무르기', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text(keepAll('${stop.time} 도착 · ${place.kind} · ${stop.minutes}분 머무르기'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
             ),
@@ -617,12 +618,12 @@ class _SavedList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget content = switch (c.savedStatus) {
-      LoadStatus.idle || LoadStatus.loading => const Text(MyCourseText.savedLoading, style: TextStyle(color: AppColors.muted)),
+      LoadStatus.idle || LoadStatus.loading => Text(keepAll(MyCourseText.savedLoading), style: const TextStyle(color: AppColors.muted)),
       LoadStatus.error => Row(children: [
-          const Expanded(child: Text(MyCourseText.savedError, style: TextStyle(color: AppColors.secondary))),
+          Expanded(child: Text(keepAll(MyCourseText.savedError), style: TextStyle(color: AppColors.secondary))),
           TextButton(onPressed: c.loadSaved, child: const Text('다시 시도')),
         ]),
-      LoadStatus.ready when c.saved.isEmpty => const Text(MyCourseText.savedEmpty, style: TextStyle(color: AppColors.muted)),
+      LoadStatus.ready when c.saved.isEmpty => Text(keepAll(MyCourseText.savedEmpty), style: const TextStyle(color: AppColors.muted)),
       LoadStatus.ready => Card(
           child: Column(
             children: [

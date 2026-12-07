@@ -5,6 +5,7 @@ import '../brand.dart';
 import '../controllers/account_controller.dart';
 import '../logic/account.dart';
 import '../theme.dart';
+import '../logic/keep_all.dart';
 
 /// 계정 삭제(탈퇴) 화면 (웹 /account 와 같은 글).
 /// 스토어 정책(구글 플레이 · 앱 스토어)상 앱 안에서 직접 탈퇴할 수 있어야 해서 만들었습니다.
@@ -42,17 +43,17 @@ class _AccountScreenState extends State<AccountScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(AccountText.intro, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              Text(keepAll(AccountText.intro), style: const TextStyle(fontSize: 14, color: AppColors.muted)),
               const SizedBox(height: 12),
               if (_c.done)
                 _Box(children: [
-                  const Row(children: [
+                  Row(children: [
                     Icon(Icons.check_circle, color: AppColors.primary, size: 20),
                     SizedBox(width: 6),
-                    Text(AccountText.doneTitle, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text(keepAll(AccountText.doneTitle), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ]),
                   const SizedBox(height: 8),
-                  const Text(AccountText.doneBody, style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                  Text(keepAll(AccountText.doneBody), style: const TextStyle(fontSize: 14, color: AppColors.muted)),
                   const SizedBox(height: 12),
                   OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text(AccountText.back)),
                 ])
@@ -61,17 +62,17 @@ class _AccountScreenState extends State<AccountScreen> {
                   for (final d in AccountText.deletes)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text('• $d', style: const TextStyle(fontSize: 14)),
+                      child: Text(keepAll('• $d'), style: const TextStyle(fontSize: 14)),
                     ),
                   const SizedBox(height: 4),
-                  const Text(AccountText.keeps, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  Text(keepAll(AccountText.keeps), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                 ]),
                 const SizedBox(height: 12),
                 if (!auth.loggedIn)
                   _Box(children: [
-                    const Text(AccountText.loginTitle, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text(keepAll(AccountText.loginTitle), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
-                    Text(auth.configured ? AccountText.loginBody : AccountText.notConfigured,
+                    Text(keepAll(auth.configured ? AccountText.loginBody : AccountText.notConfigured),
                         style: const TextStyle(fontSize: 14, color: AppColors.muted)),
                     if (auth.configured) ...[
                       const SizedBox(height: 12),
@@ -85,14 +86,14 @@ class _AccountScreenState extends State<AccountScreen> {
                 else
                   _Box(children: [
                     if (auth.email != null)
-                      Text(AccountText.signedInAs(auth.email!), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text(keepAll(AccountText.signedInAs(auth.email!)), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
-                    const Text(AccountText.confirmLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    Text(keepAll(AccountText.confirmLabel), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
                     TextField(controller: _typed, decoration: const InputDecoration(hintText: AccountText.confirmWord)),
                     if (_c.error != null) ...[
                       const SizedBox(height: 8),
-                      Text(_c.error!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.secondary)),
+                      Text(keepAll(_c.error!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.secondary)),
                     ],
                     const SizedBox(height: 12),
                     FilledButton.icon(

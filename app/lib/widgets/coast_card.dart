@@ -8,6 +8,7 @@ import '../theme.dart';
 import 'coast_photo.dart';
 import 'place_guide_notes.dart';
 import 'sun_icons.dart';
+import '../logic/keep_all.dart';
 
 /// 해안 카드. 위에 사진, 아래에 "종류 · 권역" 작은 줄 → 이름 → 해시태그 → 한 줄 소개 → 공식 안내 → 주소.
 /// 카드를 누르면 [onTap] (상세 화면 열기). 웹의 components/CoastCard.tsx 와 같은 순서입니다.
@@ -78,7 +79,7 @@ class CoastCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   SizedBox(
                     height: oneLinerHeight,
-                    child: Text(place.oneLiner, maxLines: 2, overflow: TextOverflow.ellipsis, style: _oneLinerStyle),
+                    child: Text(keepAll(place.oneLiner), maxLines: 2, overflow: TextOverflow.ellipsis, style: _oneLinerStyle),
                   ),
                   const SizedBox(height: 8),
                   PlaceGuideNotes(place: place),

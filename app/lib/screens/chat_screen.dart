@@ -12,6 +12,7 @@ import '../widgets/chat_key_panel.dart';
 import '../widgets/state_views.dart';
 import 'account_screen.dart';
 import 'place_detail_screen.dart';
+import '../logic/keep_all.dart';
 
 /// 바당 도우미 챗봇 (웹의 /chat). 서버 POST /coast/chat(Gemini)에 묻고, 답에 나온 장소는 상세 화면으로 이어 줍니다.
 /// 위는 대화(스크롤), 아래는 입력칸(늘 보임). 로그인해야 물을 수 있고(계정마다 무료 3번), 그 뒤엔 내 Gemini 키로 계속 씁니다.
@@ -66,7 +67,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted || found == null) return;
       await PlaceDetailScreen.open(context, place: found.place, all: found.all);
     } on ApiException {
-      messenger?.showSnackBar(const SnackBar(content: Text(ChatText.placeError)));
+      messenger?.showSnackBar(SnackBar(content: Text(keepAll(ChatText.placeError))));
     }
   }
 
@@ -122,7 +123,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               ),
                           ],
                           const SizedBox(height: 12),
-                          const Text(ChatText.notice, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                          Text(keepAll(ChatText.notice), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                         ],
                       ),
                     ),
@@ -159,12 +160,12 @@ class _Header extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Expanded(child: Text(ChatText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(keepAll(ChatText.title), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800))),
             if (showReset) TextButton.icon(onPressed: onReset, icon: const Icon(Icons.refresh, size: 18), label: const Text(ChatText.reset)),
           ],
         ),
         const SizedBox(height: 4),
-        const Text(ChatText.subtitle, style: TextStyle(color: AppColors.muted)),
+        Text(keepAll(ChatText.subtitle), style: const TextStyle(color: AppColors.muted)),
       ],
     );
   }
@@ -188,7 +189,7 @@ class _Examples extends StatelessWidget {
           children: [for (final q in ChatText.examples) ActionChip(label: Text(q), onPressed: () => onPick(q))],
         ),
         const SizedBox(height: 8),
-        const Text(ChatText.followUpHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        Text(keepAll(ChatText.followUpHint), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
       ],
     );
   }
@@ -219,7 +220,7 @@ class _InputBar extends StatelessWidget {
             if (quotaText != null)
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 4),
-                child: Text(quotaText!, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                child: Text(keepAll(quotaText!), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ),
             Row(
               children: [
@@ -236,9 +237,9 @@ class _InputBar extends StatelessWidget {
               ],
             ),
             if (tooLong)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4, left: 4),
-                child: Text(ChatText.tooLong, style: TextStyle(fontSize: 12, color: AppColors.secondary)),
+                child: Text(keepAll(ChatText.tooLong), style: TextStyle(fontSize: 12, color: AppColors.secondary)),
               ),
           ],
         ),
@@ -261,7 +262,7 @@ class _Account extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 4,
         children: [
-          Text(ChatText.signedInAs(email), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(keepAll(ChatText.signedInAs(email)), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           TextButton.icon(
             onPressed: onSignOut,
             icon: const Icon(Icons.logout, size: 14),
@@ -297,9 +298,9 @@ class _LoginCard extends StatelessWidget {
         children: [
           const Text(ChatText.loginTitle, style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          const Text(ChatText.loginBody, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          Text(keepAll(ChatText.loginBody), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
           const SizedBox(height: 8),
-          for (final q in ChatText.examples) Text('· $q', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+          for (final q in ChatText.examples) Text(keepAll('· $q'), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
           const SizedBox(height: 12),
           if (configured)
             FilledButton.icon(onPressed: onSignIn, icon: const Icon(Icons.login), label: const Text(ChatText.loginButton))
@@ -307,7 +308,7 @@ class _LoginCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(AppRadius.card)),
-              child: const Text(ChatText.loginNotConfigured, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              child: Text(keepAll(ChatText.loginNotConfigured), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
             ),
         ],
       ),

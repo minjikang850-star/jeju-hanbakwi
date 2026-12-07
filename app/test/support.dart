@@ -1,8 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
+import 'package:jeju_hanbakwi/logic/keep_all.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
@@ -327,3 +331,15 @@ const chatJson = {
   'is_course': true,
   'sources': ['바당올레 해안·포구 장소 목록'],
 };
+
+/// 화면 글에는 줄바꿈용 보이지 않는 표시(wordJoiner)가 들어 있어, 그 표시를 빼고 원문과 비교합니다.
+Finder findText(String text) => find.byWidgetPredicate(
+      (w) => w is Text && (w.data ?? w.textSpan?.toPlainText())?.replaceAll(wordJoiner, '') == text,
+      description: 'text "$text"',
+    );
+
+/// [findText] 의 "포함" 버전. 줄바꿈용 표시를 뺀 글에 [text] 가 들어 있으면 찾습니다.
+Finder findTextContaining(String text) => find.byWidgetPredicate(
+      (w) => w is Text && (w.data ?? w.textSpan?.toPlainText())?.replaceAll(wordJoiner, '').contains(text) == true,
+      description: 'text containing "$text"',
+    );

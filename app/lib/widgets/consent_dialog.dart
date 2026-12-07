@@ -5,6 +5,7 @@ import '../controllers/consent_controller.dart';
 import '../logic/consent.dart';
 import '../screens/privacy_screen.dart';
 import '../theme.dart';
+import '../logic/keep_all.dart';
 
 /// 개인정보 수집·이용 동의 창 (docs/privacy.md 의 2. 동의서, 웹 ConsentDialog.tsx 와 같은 글).
 /// 필수 두 개를 체크해야 동의 버튼이 눌립니다. 동의하면 true.
@@ -42,13 +43,13 @@ class _ConsentDialogState extends State<ConsentDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(before ? PrivacyText.dialogIntro : PrivacyText.afterIntro, style: const TextStyle(fontSize: 14)),
+            Text(keepAll(before ? PrivacyText.dialogIntro : PrivacyText.afterIntro), style: const TextStyle(fontSize: 14)),
             const SizedBox(height: 12),
             const PrivacyTableView(table: PrivacyText.consentTable, fontSize: 12),
             const SizedBox(height: 12),
-            const Text(PrivacyText.refuse, style: small),
+            Text(keepAll(PrivacyText.refuse), style: small),
             const SizedBox(height: 4),
-            const Text(PrivacyText.overseas, style: small),
+            Text(keepAll(PrivacyText.overseas), style: small),
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: AppColors.secondary),
               onPressed: () => PrivacyScreen.open(context),
@@ -58,7 +59,7 @@ class _ConsentDialogState extends State<ConsentDialog> {
             _Check(label: PrivacyText.checkAge14, value: _age14, onChanged: (v) => setState(() => _age14 = v)),
             if (widget.error != null) ...[
               const SizedBox(height: 8),
-              Text(widget.error!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+              Text(keepAll(widget.error!), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.secondary)),
             ],
           ],
         ),

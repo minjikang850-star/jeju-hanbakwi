@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../logic/keep_all.dart';
 
 /// 불러오는 중.
 class LoadingView extends StatelessWidget {
@@ -16,7 +17,7 @@ class LoadingView extends StatelessWidget {
           const CircularProgressIndicator(),
           if (message != null) ...[
             const SizedBox(height: 16),
-            Text(message!, style: const TextStyle(color: AppColors.muted)),
+            Text(keepAll(message!), style: const TextStyle(color: AppColors.muted)),
           ],
         ],
       ),
@@ -40,7 +41,7 @@ class ErrorView extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(keepAll(message), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
           ],
@@ -66,7 +67,7 @@ class EmptyView extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+            Text(keepAll(message), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
           ],
         ),
       ),

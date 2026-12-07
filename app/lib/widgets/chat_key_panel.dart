@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../auth/ai_key_store.dart';
 import '../brand.dart';
 import '../theme.dart';
+import '../logic/keep_all.dart';
 
 /// 바당 도우미의 "내 Gemini 키" 칸 (웹의 components/ChatKeySettings.tsx).
 /// 키는 이 기기 보안 저장소에만 두고(AiKeyStore), 저장한 키는 다시 그리지 않고 앞뒤 4자만 보여 줍니다.
@@ -94,24 +95,24 @@ class _ChatKeyPanelState extends State<ChatKeyPanel> {
                 ],
               ),
               const SizedBox(height: 6),
-              const Text(ChatText.keyBody, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-              const Text(ChatText.keyPrivacy, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              Text(keepAll(ChatText.keyBody), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              Text(keepAll(ChatText.keyPrivacy), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(AppRadius.card)),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
                     SizedBox(width: 6),
-                    Expanded(child: Text(ChatText.keyShared, style: TextStyle(fontSize: 13))),
+                    Expanded(child: Text(keepAll(ChatText.keyShared), style: TextStyle(fontSize: 13))),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
               if (masked != null) ...[
-                Text(ChatText.keySaved(masked), style: const TextStyle(fontSize: 13)),
+                Text(keepAll(ChatText.keySaved(masked)), style: const TextStyle(fontSize: 13)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -130,15 +131,15 @@ class _ChatKeyPanelState extends State<ChatKeyPanel> {
                   ],
                 ),
                 if (_savedNow && _check == null)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6),
-                    child: Text(ChatText.keySavedNow, style: TextStyle(fontSize: 13, color: AppColors.secondary)),
+                    child: Text(keepAll(ChatText.keySavedNow), style: TextStyle(fontSize: 13, color: AppColors.secondary)),
                   ),
                 if (_check != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      _check!.message,
+                      keepAll(_check!.message),
                       style: TextStyle(fontSize: 13, color: _check!.ok ? AppColors.secondary : AppColors.primary),
                     ),
                   ),
@@ -155,7 +156,7 @@ class _ChatKeyPanelState extends State<ChatKeyPanel> {
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(_error!, style: const TextStyle(fontSize: 13, color: AppColors.primary)),
+                    child: Text(keepAll(_error!), style: const TextStyle(fontSize: 13, color: AppColors.primary)),
                   ),
                 const SizedBox(height: 8),
                 ListenableBuilder(

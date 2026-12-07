@@ -15,6 +15,7 @@ import '../widgets/course_timeline.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
 import '../widgets/travel_mode_picker.dart';
+import '../logic/keep_all.dart';
 
 /// "바당올레 추천코스". 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다. (웹의 /coast/course)
 class CourseScreen extends StatefulWidget {
@@ -69,9 +70,9 @@ class _CourseScreenState extends State<CourseScreen> {
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondary),
                   ),
                   const SizedBox(height: 4),
-                  const Text(CourseText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  Text(keepAll(CourseText.title), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  const Text(CourseText.subtitle, style: TextStyle(color: AppColors.muted)),
+                  Text(keepAll(CourseText.subtitle), style: const TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 20),
                   // 넓은 화면은 왼쪽에 고르는 곳, 오른쪽에 결과. 좁은 화면은 위아래로.
                   if (wide)
@@ -154,7 +155,7 @@ class _TastePicker extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (c.chosenTastes.isEmpty)
-          const Text(CourseText.tasteHint, style: TextStyle(fontSize: 12, color: AppColors.muted))
+          Text(keepAll(CourseText.tasteHint), style: const TextStyle(fontSize: 12, color: AppColors.muted))
         else ...[
           for (final g in groups.where((g) => c.chosenTastes.contains(g.key)))
             Container(
@@ -217,7 +218,7 @@ class _TasteButton extends StatelessWidget {
                   group.label,
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : AppColors.ink),
                 ),
-                Text(group.hint, style: TextStyle(fontSize: 12, color: on ? Colors.white70 : AppColors.muted)),
+                Text(keepAll(group.hint), style: TextStyle(fontSize: 12, color: on ? Colors.white70 : AppColors.muted)),
               ],
             ),
           ),
@@ -266,7 +267,7 @@ class _Result extends StatelessWidget {
   Future<void> _share(BuildContext context) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     await Clipboard.setData(ClipboardData(text: c.shareUrl(Config.webUrl)));
-    messenger?.showSnackBar(const SnackBar(content: Text(CourseText.copied)));
+    messenger?.showSnackBar(SnackBar(content: Text(keepAll(CourseText.copied))));
   }
 
   @override
@@ -278,9 +279,9 @@ class _Result extends StatelessWidget {
 
     final course = c.course;
     final stops = course.stops;
-    final notice = const Padding(
+    final notice = Padding(
       padding: EdgeInsets.only(top: 12),
-      child: Text(CourseText.notice, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+      child: Text(keepAll(CourseText.notice), style: TextStyle(fontSize: 12, color: AppColors.muted)),
     );
     if (stops.isEmpty) {
       return Column(
@@ -305,15 +306,15 @@ class _Result extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${c.area} ${c.duration} 코스${c.companion != null ? ' · ${c.companion}' : ''}',
+                  keepAll('${c.area} ${c.duration} 코스${c.companion != null ? ' · ${c.companion}' : ''}'),
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                 ),
                 if (c.tasteLine.isNotEmpty)
                   Text(
-                    c.tasteLine,
+                    keepAll(c.tasteLine),
                     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
                   ),
-                const Text(CourseText.orderNote, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                Text(keepAll(CourseText.orderNote), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
               ],
             ),
             Wrap(
@@ -350,7 +351,7 @@ class _Result extends StatelessWidget {
             margin: const EdgeInsets.only(top: 12),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card)),
-            child: Text(CourseText.companionHints[c.companion] ?? '', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            child: Text(keepAll(CourseText.companionHints[c.companion] ?? ''), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
         const SizedBox(height: 12),
         ClipRRect(
@@ -429,7 +430,7 @@ class _RoadNote extends StatelessWidget {
     text = '$text ${TravelText.note[mode]}';
     final error = status == LoadStatus.error;
     return Text(
-      text,
+      keepAll(text),
       style: TextStyle(fontSize: 12, color: error ? AppColors.secondary : AppColors.muted, fontWeight: error ? FontWeight.w700 : FontWeight.w400),
     );
   }

@@ -6,6 +6,7 @@ import '../theme.dart';
 import 'external_link.dart';
 import 'place_guide_notes.dart';
 import 'travel_mode_picker.dart';
+import '../logic/keep_all.dart';
 
 /// 코스를 시간 순서대로 세로 줄에 늘어놓습니다. 번호는 지도 핀 번호와 같습니다. (웹의 CourseTimeline)
 /// 장소 사이에는 "① → ② 차로 약 N분 · 거리 · 떠나는 시각 → 닿는 시각" 과 길찾기 링크를 둡니다.
@@ -124,16 +125,16 @@ class _StopRow extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 8),
-                            Text(stop.place.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            Text(keepAll(stop.place.title), style: const TextStyle(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
-                            Text(stop.place.oneLiner, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                            Text(keepAll(stop.place.oneLiner), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                             const SizedBox(height: 6),
                             Row(
                               children: [
                                 const Icon(Icons.place_outlined, size: 13, color: AppColors.muted),
                                 const SizedBox(width: 2),
                                 Expanded(
-                                  child: Text(stop.place.address, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                                  child: Text(keepAll(stop.place.address), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                                 ),
                               ],
                             ),
@@ -179,7 +180,7 @@ class _LegRow extends StatelessWidget {
               Icon(modeIcon(mode), size: 15),
               const SizedBox(width: 4),
               Text(
-                '${leg.fromNo} → ${leg.toNo} · ${TravelText.move[mode]} 약 ${leg.minutes}분',
+                keepAll('${leg.fromNo} → ${leg.toNo} · ${TravelText.move[mode]} 약 ${leg.minutes}분'),
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
             ],

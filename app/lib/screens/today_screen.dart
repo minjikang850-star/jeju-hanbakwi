@@ -9,6 +9,7 @@ import '../widgets/coast_card.dart';
 import '../widgets/state_views.dart';
 import '../widgets/today_card.dart';
 import 'place_detail_screen.dart';
+import '../logic/keep_all.dart';
 
 /// 오늘의 바당 추천 — 메인의 사진 카드를 누르면 오는 화면. 지금 상황 · 추천 이유와 장소 카드를 모두 보여 줍니다. (웹의 /today)
 /// 메인이 이미 받아 온 추천을 그대로 넘겨받아, 서버를 다시 부르지 않습니다.
@@ -30,7 +31,7 @@ class TodayScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(pick.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+              Text(keepAll(pick.title), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -59,7 +60,7 @@ class TodayScreen extends StatelessWidget {
                   },
                 ),
               const SizedBox(height: 12),
-              Text('${TodayText.sourcePrefix} ${pick.sources.join(' · ')}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(keepAll('${TodayText.sourcePrefix} ${pick.sources.join(' · ')}'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
           ),
         ),

@@ -77,11 +77,11 @@ void main() {
     await tester.pumpWidget(BadangApp(api: api, auth: auth, aiKey: AiKeyStore(MemoryKeyVault())));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(ChatText.menu));
+    await tester.tap(findText(ChatText.menu));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, AccountText.link));
     await tester.pumpAndSettle();
-    expect(find.text(AccountText.signedInAs('tester@example.com')), findsOneWidget);
+    expect(findText(AccountText.signedInAs('tester@example.com')), findsOneWidget);
 
     final button = find.widgetWithText(FilledButton, AccountText.button);
     expect(tester.widget<FilledButton>(button).onPressed, isNull, reason: '쓰기 전엔 꺼짐');
@@ -93,7 +93,7 @@ void main() {
 
     expect(api.accountDeletes, hasLength(1));
     expect(auth.loggedIn, isFalse);
-    expect(find.text(AccountText.doneTitle), findsOneWidget);
+    expect(findText(AccountText.doneTitle), findsOneWidget);
   });
 
   testWidgets('로그인 전에 열면 로그인 안내', (tester) async {
@@ -102,10 +102,10 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(BadangApp(api: FakeApi(places: placesWithoutPhotos()), auth: FakeAuth(loggedIn: false)));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text(AccountText.link), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text(AccountText.link));
+    await tester.scrollUntilVisible(findText(AccountText.link), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(findText(AccountText.link));
     await tester.pumpAndSettle();
-    expect(find.text(AccountText.loginTitle), findsOneWidget);
+    expect(findText(AccountText.loginTitle), findsOneWidget);
     expect(find.widgetWithText(FilledButton, AccountText.button), findsNothing);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
+import '../logic/keep_all.dart';
 import '../theme.dart';
 
 /// 메인 맨 위의 큰 사진 배너 + 검색칸. (웹의 CoastHero)
@@ -52,14 +53,14 @@ class CoastHero extends StatelessWidget {
                 children: [
                   Text(CoastText.eyebrow, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.85))),
                   const SizedBox(height: 8),
-                  const Text(
-                    CoastText.title,
-                    style: TextStyle(fontSize: 30, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white),
+                  Text(
+                    keepAll(CoastText.title),
+                    style: const TextStyle(fontSize: 30, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                   const SizedBox(height: 6),
-                  Text(CoastText.titleMeaning, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
+                  Text(keepAll(CoastText.titleMeaning), style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
                   const SizedBox(height: 6),
-                  Text(CoastText.subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.85))),
+                  Text(keepAll(CoastText.subtitle), style: TextStyle(color: Colors.white.withValues(alpha: 0.85))),
                   const SizedBox(height: 20),
                   _SearchBox(controller: search, onSearch: onSearch),
                 ],

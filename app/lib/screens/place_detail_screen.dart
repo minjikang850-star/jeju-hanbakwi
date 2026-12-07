@@ -18,6 +18,7 @@ import '../widgets/place_guide_notes.dart';
 import '../widgets/place_map.dart';
 import '../widgets/state_views.dart';
 import '../widgets/sun_panels.dart';
+import '../logic/keep_all.dart';
 
 /// 장소 상세: 카드를 누르면 오는 화면. (웹의 /coast/[id])
 /// 사진 → 기본 정보 → 여행할 때 알아 둘 것(일출·일몰, 공식 안내, 길찾기) → 지도 → 가까운 곳
@@ -207,9 +208,9 @@ class _Header extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(place.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(keepAll(place.title), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(height: 4),
-                  Text(place.oneLiner, style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
+                  Text(keepAll(place.oneLiner), style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
                 ],
               ),
             ),
@@ -249,11 +250,11 @@ class _BasicInfo extends StatelessWidget {
     final rows = <(String, Widget)>[
       ('종류', Text(place.kind)),
       ('권역', Text(place.area)),
-      ('주소', Text(place.address)),
+      ('주소', Text(keepAll(place.address))),
       ('해시태그', TagWrap(tags: place.tags)),
       if (ready != null && ready.hasFields)
         for (final key in travelFieldKeys)
-          if (ready.fields[key] case final value? when value.isNotEmpty) (PlaceText.infoLabels[key]!, Text(value)),
+          if (ready.fields[key] case final value? when value.isNotEmpty) (PlaceText.infoLabels[key]!, Text(keepAll(value))),
     ];
     final note = switch (status) {
       LoadStatus.loading => PlaceText.infoLoading,
@@ -270,7 +271,7 @@ class _BasicInfo extends StatelessWidget {
         if (note != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(note, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            child: Text(keepAll(note), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           ),
       ],
     );
@@ -333,7 +334,7 @@ class _SaveHeart extends StatelessWidget {
                     label: Text(label),
                   ),
             if (saved.error != null)
-              Text(saved.error!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+              Text(keepAll(saved.error!), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
           ],
         );
       },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../theme.dart';
+import '../logic/keep_all.dart';
 
 /// 개인정보 처리방침 (원문 docs/privacy.md, 웹 /privacy 와 같은 글).
 /// 로그인 동의 창의 "처리방침 전문 보기" 와 모든 화면 아래 링크가 이 화면으로 옵니다.
@@ -18,23 +19,23 @@ class PrivacyScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(PrivacyText.effective, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          Text(keepAll(PrivacyText.effective), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(AppRadius.card)),
-            child: const Text(PrivacyText.notice, style: TextStyle(fontSize: 13)),
+            child: Text(keepAll(PrivacyText.notice), style: const TextStyle(fontSize: 13)),
           ),
           for (final section in PrivacyText.sections) ...[
             const SizedBox(height: 20),
-            Text(section.heading, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text(keepAll(section.heading), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             if (section.table != null) ...[
               const SizedBox(height: 8),
               PrivacyTableView(table: section.table!),
             ],
             for (final p in section.paragraphs) ...[
               const SizedBox(height: 6),
-              Text(p, style: const TextStyle(fontSize: 14, height: 1.5)),
+              Text(keepAll(p), style: const TextStyle(fontSize: 14, height: 1.5)),
             ],
           ],
         ],
@@ -53,7 +54,7 @@ class PrivacyTableView extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget cell(String text, {bool head = false}) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-          child: Text(text, style: TextStyle(fontSize: fontSize, fontWeight: head ? FontWeight.w700 : FontWeight.w400)),
+          child: Text(keepAll(text), style: TextStyle(fontSize: fontSize, fontWeight: head ? FontWeight.w700 : FontWeight.w400)),
         );
     return Table(
       border: TableBorder.all(color: AppColors.line),

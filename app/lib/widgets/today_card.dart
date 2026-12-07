@@ -5,6 +5,7 @@ import '../controllers/load_status.dart';
 import '../models/today_pick.dart';
 import '../theme.dart';
 import 'coast_photo.dart';
+import '../logic/keep_all.dart';
 
 // "오늘의 바당 추천". 메인에는 자리를 적게 차지하도록 바다 사진 카드 하나만 두고,
 // 누르면 추천 장소 화면(TodayScreen)으로 들어갑니다. (웹의 components/TodayPick.tsx 와 같음)
@@ -61,7 +62,7 @@ class TodaySituation extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              Text(pick.reason, style: const TextStyle(fontSize: 14, color: AppColors.ink)),
+              Text(keepAll(pick.reason), style: const TextStyle(fontSize: 14, color: AppColors.ink)),
             ],
           ),
         ),
@@ -98,7 +99,7 @@ class TodayCard extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(failed ? TodayText.error : TodayText.loading, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              child: Text(keepAll(failed ? TodayText.error : TodayText.loading), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
             ),
             if (failed) TextButton(onPressed: onRetry, child: const Text(TodayText.retry)),
           ],
@@ -160,7 +161,7 @@ class TodayCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                Text(keepAll(p.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 10),
                 TodaySituation(pick: p),
                 if (p.places.isNotEmpty)

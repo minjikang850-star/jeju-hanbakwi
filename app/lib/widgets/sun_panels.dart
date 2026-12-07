@@ -6,6 +6,7 @@ import '../models/sun_times.dart';
 import '../theme.dart';
 import 'external_link.dart';
 import 'sun_icons.dart';
+import '../logic/keep_all.dart';
 
 // 일출·일몰 시각은 서버(GET /coast/sun)가 한국천문연구원에서 받아 온 값만 씁니다.
 // 받지 못하면 시각을 지어내지 않고 "--:--" 와 공식 사이트 링크로 안내합니다.
@@ -58,7 +59,7 @@ class SunTodayPanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(_statusText(times, status), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(keepAll(_statusText(times, status)), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           LinkText(label: PlaceText.sunLink, url: times?.sourceUrl ?? SunTimes.officialUrl),
         ],
       ),
@@ -95,7 +96,7 @@ class PlaceSunInfo extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _SunBox(spot: spot, caption: PlaceText.sunHeading[spot]!, time: _timeOf(spot, times, status)),
               ),
-            Text(_statusText(times, status), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            Text(keepAll(_statusText(times, status)), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
             LinkText(label: PlaceText.sunLink, url: times?.sourceUrl ?? SunTimes.officialUrl),
           ],
         ),

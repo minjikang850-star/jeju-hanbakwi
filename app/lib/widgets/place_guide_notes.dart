@@ -5,6 +5,7 @@ import '../logic/official.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 import 'external_link.dart';
+import '../logic/keep_all.dart';
 
 /// 장소 카드·코스 일정 아래에 붙는 "공식 안내 링크" 와 "보기만 해 주세요" 주의.
 /// 무엇을 붙일지는 logic/official.dart 의 guideFor 가 정합니다. 붙일 것이 없으면 아무것도 그리지 않습니다.
@@ -35,7 +36,7 @@ class PlaceGuideNotes extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    GuideText.cautions[c] ?? c,
+                    keepAll(GuideText.cautions[c] ?? c),
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary),
                   ),
                 ),
@@ -61,8 +62,8 @@ class PlaceGuideNotes extends StatelessWidget {
                     Expanded(
                       child: Text.rich(
                         TextSpan(children: [
-                          const TextSpan(text: GuideText.needsPrefix, style: TextStyle(fontWeight: FontWeight.w700)),
-                          TextSpan(text: ' ${guide.needs.join(' · ')}'),
+                          TextSpan(text: keepAll(GuideText.needsPrefix), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          TextSpan(text: keepAll(' ${guide.needs.join(' · ')}')),
                         ]),
                         style: const TextStyle(fontSize: 12),
                       ),
