@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import '../widgets/island_mark.dart';
 import 'chat_screen.dart';
 import 'coast_screen.dart';
 import 'course_screen.dart';
@@ -65,7 +66,7 @@ class HomeShell extends StatelessWidget {
   }
 }
 
-/// 로고: 바당길(올레)을 걷는 사람 + 서비스 이름. (웹은 발자국 아이콘)
+/// 로고: 제주 섬 + 한라산 + 바닷길 그림(widgets/island_mark.dart), 옆에 이름과 한 줄 소개. (웹 components/BrandLogo.tsx 와 같은 모양)
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key});
 
@@ -74,14 +75,18 @@ class BrandLogo extends StatelessWidget {
     return const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: AppColors.primary,
-          child: Icon(Icons.directions_walk, size: 18, color: Colors.white),
+        IslandMark(width: 52),
+        SizedBox(width: 8),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(Brand.name, style: TextStyle(fontSize: 18, height: 1.15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            Text(Brand.tagline, style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w500, color: AppColors.muted)),
+          ],
         ),
-        SizedBox(width: 6),
-        Text(Brand.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       ],
     );
   }
 }
+
