@@ -10,6 +10,7 @@ import { CoastCard } from "@/components/CoastCard";
 import { CoastHero } from "@/components/CoastHero";
 import { HaenyeoNote } from "@/components/HaenyeoStory";
 import { ErrorBox, Loading } from "@/components/States";
+import { SeaToday } from "@/components/SeaToday";
 import { SunToday } from "@/components/SunToday";
 import { TodayCard } from "@/components/TodayPick";
 import { ChipRow } from "@/components/ChipRow";
@@ -55,7 +56,7 @@ export function CoastMain() {
         }}
       />
 
-      {/* 오늘의 바당 추천 + 오늘 제주 일출·일몰 — "오늘의 제주" 한 상자로 붙이고 같은 바다색으로 맞춥니다.
+      {/* 오늘의 바당 추천 + 오늘 제주 일출·일몰 + 지금 바다 — "오늘의 제주" 한 상자로 붙이고 같은 바다색으로 맞춥니다.
           추천은 사진 카드 하나만(누르면 /today), 일출·일몰은 누르면 그 명소만 거릅니다. */}
       <div className="overflow-hidden rounded-card border border-line bg-surface">
         <TodayCard />
@@ -65,6 +66,7 @@ export function CoastMain() {
             scrollToId("results");
           }}
         />
+        <SeaToday />
       </div>
 
       {/* 테마 배너 — 누르면 그 해시태그로 거르고 결과로 내려갑니다. */}

@@ -1,6 +1,6 @@
 "use client";
 
-// 장소 상세: 카드를 누르면 오는 화면. 사진 → 기본 정보 → 여행할 때 알아 둘 것(일출·일몰, 공식 안내, 길찾기) → 지도·가까운 곳
+// 장소 상세: 카드를 누르면 오는 화면. 사진 → 기본 정보 → 여행할 때 알아 둘 것(지금 바다, 일출·일몰, 공식 안내, 길찾기) → 지도·가까운 곳
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -9,6 +9,7 @@ import { PlaceGuideNotes } from "@/components/PlaceGuideNotes";
 import { SaveHeart } from "@/components/SaveHeart";
 import { PlaceSafetyNotes } from "@/components/PlaceSafetyNotes";
 import { PlaceMapView } from "@/components/PlaceMapView";
+import { PlaceSeaInfo } from "@/components/PlaceSeaInfo";
 import { PlaceSunInfo } from "@/components/PlaceSunInfo";
 import { PlaceTravelInfo } from "@/components/PlaceTravelInfo";
 import { Empty, ErrorBox, Loading } from "@/components/States";
@@ -96,6 +97,7 @@ export default function PlaceDetailPage() {
             <h2 id="travel" className="text-xl font-extrabold">
               {PLACE_TEXT.travelHeading}
             </h2>
+            <PlaceSeaInfo kind={p.kind} area={p.area} sea={d.sea.sea} />
             <PlaceSunInfo spots={d.spots} times={d.sun.times} status={d.sun.status} />
             <PlaceGuideNotes place={p} />
             <PlaceSafetyNotes place={p} />

@@ -7,6 +7,7 @@ import type { ChatQuota, ChatReply, ChatTurn, KeyCheck } from "./chat";
 import type { SunTimes, TravelInfo } from "./place";
 import { fromApiToday, type ApiTodayPick, type TodayPick } from "./today";
 import type { MyCourse } from "./myCourse";
+import type { SeaState } from "./sea";
 import type { AdminFilter, AdminPlace, PlaceBody } from "./admin";
 import { collectPages, pageQuery, type Page } from "./paging";
 
@@ -59,6 +60,11 @@ export async function fetchCoastRoute(ids: number[], mode: TravelMode = "car"): 
 /** 오늘(한국 날짜) 제주 일출·일몰 — 한국천문연구원 공식 값 (docs/api.md 의 GET /coast/sun). 키가 없으면 503 → ApiError */
 export async function fetchSunTimes(): Promise<SunTimes> {
   return getJson<SunTimes>("/coast/sun");
+}
+
+/** 지금 바다 상태 — 권역별 파도 · 수온 · 물때 (docs/api.md 의 GET /coast/sea) */
+export async function fetchSeaState(): Promise<SeaState> {
+  return getJson<SeaState>("/coast/sea");
 }
 
 /** 오늘의 바당 추천 — 지금 시각 · 계절 · 날씨로 서버가 고른 주제와 장소 (docs/api.md 의 GET /coast/today) */

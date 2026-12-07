@@ -251,6 +251,30 @@ export const TODAY_TEXT = {
   sourcePrefix: "추천 근거:",
 } as const;
 
+// 지금 바다 상태 (GET /coast/sea). 단계 코드 → 문구
+export const SEA_TEXT = {
+  heading: "지금 제주 바다",
+  placeHeading: (area: string) => `${area} 바다 지금`,
+  wave: "파도",
+  temp: "수온",
+  tide: "물때",
+  level: { calm: "잔잔", moderate: "보통", high: "높음", rough: "거침" },
+  levelTip: {
+    calm: "물놀이 · 스노클링하기 좋은 바다예요.",
+    moderate: "가벼운 물놀이는 괜찮아요. 아이와는 얕은 곳에서.",
+    high: "파도가 높아요. 물놀이는 피하고 바다 구경 위주로.",
+    rough: "바다가 거칠어요. 갯바위 · 방파제 · 물놀이는 피하세요.",
+  },
+  feel: { cold: "차가움", cool: "선선", warm: "따뜻" },
+  tideTrend: { rising: "물 들어오는 중", falling: "물 빠지는 중" },
+  high: "만조",
+  low: "간조",
+  tideUnknown: "물때는 국립해양조사원 바다누리에서 확인하세요.",
+  loading: "지금 바다 상태를 불러오는 중이에요...",
+  source: (time: string) => `${time} 기준 · Open-Meteo 예측값 (물때는 추정)`,
+  tideLink: "공식 물때 보기",
+} as const;
+
 export const HERO_IMAGE = {
   src: "https://images.unsplash.com/photo-1654784229968-b57e492882b4?w=2000&q=80",
   caption: "에메랄드빛 제주 바다",
