@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../api/api_client.dart';
 import '../logic/coast_filter.dart';
 import '../logic/course.dart';
+import '../logic/course_share.dart';
 import '../models/coast_place.dart';
 import '../models/coast_route.dart';
 import 'load_status.dart';
@@ -91,6 +92,10 @@ class CourseController extends ChangeNotifier with SafeNotifier {
   List<LatLng>? get roadPath => course.isRoad ? _route?.path : null;
 
   // ---- 고르기 (조건을 바꾸면 첫 번째 코스부터 다시 보여 줍니다) ----
+
+  /// 친구에게 보낼 웹 주소. 받은 사람의 웹 화면이 같은 조건으로 같은 코스를 짭니다.
+  String shareUrl(String webUrl) =>
+      '$webUrl${courseSharePath(duration: duration, area: area, tastes: chosenTastes, picked: picked, companion: companion, variant: _variant, mode: mode)}';
 
   void setDuration(String value) => _change(() => duration = value);
   void setArea(String value) => _change(() => area = value);

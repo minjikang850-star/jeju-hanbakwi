@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
@@ -190,6 +191,20 @@ void main() {
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '#카페')).selected, isTrue);
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '#회')).selected, isTrue);
     await tester.scrollUntilVisible(find.text('#카페 · #회'), 200, scrollable: page);
+    // 공유 링크 복사: 고른 조건이 웹 주소에 담기고 안내가 뜬다
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.ensureVisible(find.text(CourseText.share));
+    await tester.tap(find.text(CourseText.share));
+    await tester.pump();
+    expect(find.text(CourseText.copied), findsOneWidget);
+    expect(Uri.parse(copied!).queryParameters, containsPair('tag', '카페,회'));
+    expect(Uri.parse(copied!).path, endsWith('/coast/course'));
+    await tester.pumpAndSettle(const Duration(seconds: 5)); // 안내가 사라질 때까지
     // 다시 풀어 두고 나머지를 봅니다
     await tester.ensureVisible(find.text(CourseText.clearTastes));
     await tester.tap(find.text(CourseText.clearTastes));

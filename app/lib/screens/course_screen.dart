@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
 import '../brand.dart';
+import '../config.dart';
 import '../controllers/course_controller.dart';
 import '../controllers/load_status.dart';
 import '../logic/course.dart';
@@ -269,6 +271,13 @@ class _Result extends StatelessWidget {
   final GlobalKey mapKey;
   final ValueChanged<int> onSelect;
 
+  // 앱에는 공유 창 패키지를 더하지 않고, 웹 주소를 복사해 메신저에 붙여 넣게 합니다. (나만의 바당길 공유와 같음)
+  Future<void> _share(BuildContext context) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    await Clipboard.setData(ClipboardData(text: c.shareUrl(Config.webUrl)));
+    messenger?.showSnackBar(const SnackBar(content: Text(CourseText.copied)));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (c.status == LoadStatus.loading) {
@@ -316,7 +325,14 @@ class _Result extends StatelessWidget {
                 const Text(CourseText.orderNote, style: TextStyle(fontSize: 13, color: AppColors.muted)),
               ],
             ),
-            FilledButton.icon(onPressed: c.reshuffle, icon: const Icon(Icons.refresh, size: 18), label: const Text(CourseText.reshuffle)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(onPressed: () => _share(context), icon: const Icon(Icons.share, size: 18), label: const Text(CourseText.share)),
+                FilledButton.icon(onPressed: c.reshuffle, icon: const Icon(Icons.refresh, size: 18), label: const Text(CourseText.reshuffle)),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 12),

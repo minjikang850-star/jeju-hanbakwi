@@ -80,6 +80,23 @@ void main() {
     expect(c.course.stops.map((s) => s.place.id).join(','), isNot(before));
   });
 
+  test('공유 링크: 지금 조건과 몇 번째 코스를 웹 주소에 담고, 조건을 바꾸면 첫 코스(v 없음)로', () async {
+    final c = make(FakeApi());
+    await c.load();
+    expect(c.shareUrl('https://web.test'), 'https://web.test/coast/course');
+    c.setArea('서부');
+    c.toggleTaste('view');
+    c.toggleTag('노을');
+    c.reshuffle();
+    final url = Uri.parse(c.shareUrl('https://web.test'));
+    expect(url.path, '/coast/course');
+    expect(url.queryParameters, {'a': '서부', 't': 'view', 'tag': '노을', 'v': '1'});
+    c.setMode('walk');
+    expect(Uri.parse(c.shareUrl('')).queryParameters['v'], '1', reason: '이동수단은 같은 장소 그대로');
+    c.setDuration('반나절');
+    expect(Uri.parse(c.shareUrl('')).queryParameters.containsKey('v'), isFalse);
+  });
+
   test('취향별 해시태그는 메인 화면과 같은 목록을 나눈 것이고, 맛집 태그(#카페)를 고르면 식사 칸을 그 맛집으로', () async {
     final api = FakeApi();
     final c = make(api);

@@ -180,6 +180,8 @@ class CourseText {
   };
   static const orderNote = '함께 가는 순서대로 이어 드렸어요';
   static const reshuffle = '다른 코스 보기';
+  static const share = '공유 링크 복사';
+  static const copied = '코스 링크를 복사했어요. 받은 사람은 웹에서 같은 조건의 코스를 볼 수 있어요.';
   // 거리·시간의 근거 안내 (CourseController 의 도로 상태별)
   static const roadLoading = '실제 도로 거리를 확인하는 중이에요. 잠깐 직선거리로 어림한 값을 보여 드려요.';
   static const roadReady = '실제 도로 기준 거리·시간이에요(OpenStreetMap 도로 자료). 5분 단위로 넉넉히 잡았어요.';
