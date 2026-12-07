@@ -5,6 +5,7 @@ import '../brand.dart';
 import '../controllers/coast_controller.dart';
 import '../controllers/load_status.dart';
 import '../controllers/sun_controller.dart';
+import '../controllers/today_controller.dart';
 import '../logic/coast_filter.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
@@ -16,11 +17,13 @@ import '../widgets/state_views.dart';
 import '../widgets/story_widgets.dart';
 import '../widgets/sun_panels.dart';
 import '../widgets/tag_chips.dart';
+import '../widgets/today_card.dart';
 import 'home_shell.dart';
 import 'place_detail_screen.dart';
+import 'today_screen.dart';
 
 /// 메인(바다 둘러보기) 화면. 웹의 메인(/) 과 같은 흐름입니다.
-/// 사진 배너 + 검색 → 종류 아이콘 줄 → 오늘 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
+/// 사진 배너 + 검색 → 오늘의 바당 추천 카드 → 오늘 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
 class CoastScreen extends StatefulWidget {
   const CoastScreen({super.key});
 
@@ -31,6 +34,7 @@ class CoastScreen extends StatefulWidget {
 class _CoastScreenState extends State<CoastScreen> {
   late final CoastController _coast;
   late final SunController _sun;
+  late final TodayController _today;
   final _search = TextEditingController();
 
   // 고른 뒤 결과가 보이도록 그 자리로 내려 주기 위한 표시
@@ -43,12 +47,14 @@ class _CoastScreenState extends State<CoastScreen> {
     final api = AppScope.of(context).api;
     _coast = CoastController(api: api)..load();
     _sun = SunController(api: api)..load();
+    _today = TodayController(api: api)..load();
   }
 
   @override
   void dispose() {
     _coast.dispose();
     _sun.dispose();
+    _today.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -69,7 +75,7 @@ class _CoastScreenState extends State<CoastScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListenableBuilder(
-        listenable: Listenable.merge([_coast, _sun]),
+        listenable: Listenable.merge([_coast, _sun, _today]),
         builder: (context, _) {
           final c = _coast;
           // 카드가 많지 않아(50곳 미만) 한 번에 그립니다. 그래야 아래 섹션으로 바로 내려갈 수 있습니다.
@@ -86,6 +92,15 @@ class _CoastScreenState extends State<CoastScreen> {
                       c.search(text);
                       _scrollTo(_resultsKey);
                     },
+                  ),
+                  const SizedBox(height: 20),
+                  // 오늘의 바당 추천 — 시각 · 계절 · 날씨로 서버가 고른 주제. 사진 카드 하나만, 누르면 추천 장소 화면으로
+                  TodayCard(
+                    pick: _today.pick,
+                    status: _today.status,
+                    all: c.places,
+                    onRetry: _today.load,
+                    onOpen: (pick) => TodayScreen.open(context, pick: pick, all: c.places),
                   ),
                   const SizedBox(height: 20),
                   // 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다.

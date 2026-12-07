@@ -326,6 +326,18 @@ class ChatText {
 
 /// 메인 배너 사진 (웹 brand.ts 의 HERO_IMAGE 와 같은 사진). 바꾸려면 웹과 함께 여기만 고치세요.
 /// Unsplash 라이선스: 허락·출처 표시 없이 무료로 쓸 수 있지만, 그래도 출처를 배너에 적습니다.
+/// 메인 배너 아래 "오늘의 바당 추천" (docs/api.md 의 GET /coast/today). 주제 제목 · 이유 글은 서버가 정합니다. 웹 brand.ts 의 TODAY_TEXT 와 같음
+class TodayText {
+  static const eyebrow = '오늘의 바당 추천';
+  static const heading = '오늘 어울리는 바다';
+  static String open(int count) => '추천 장소 $count곳 보기';
+  static const loading = '지금 제주 날씨와 시간에 맞는 바다를 고르는 중이에요...';
+  static const error = '오늘의 추천을 불러오지 못했어요.';
+  static const retry = '다시 시도';
+  static const empty = '지금 추천할 곳이 없어요. 메인에서 둘러보세요.';
+  static const sourcePrefix = '추천 근거:';
+}
+
 class HeroImage {
   static const src = 'https://images.unsplash.com/photo-1654784229968-b57e492882b4?w=2000&q=80';
   static const caption = '에메랄드빛 제주 바다';

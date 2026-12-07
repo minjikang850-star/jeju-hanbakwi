@@ -5,8 +5,10 @@ import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/screens/place_detail_screen.dart';
+import 'package:jeju_hanbakwi/screens/today_screen.dart';
 import 'package:jeju_hanbakwi/widgets/coast_card.dart';
 import 'package:jeju_hanbakwi/widgets/map_parts.dart';
+import 'package:jeju_hanbakwi/widgets/today_card.dart';
 
 import 'package:jeju_hanbakwi/models/chat.dart';
 
@@ -48,6 +50,33 @@ void main() {
     expect(find.text(CoastText.sections['물놀이']!), findsOneWidget);
     expect(find.byType(CoastCard), findsWidgets);
     expect(find.text(Brand.disclaimer), findsOneWidget);
+  });
+
+  testWidgets('메인: 오늘의 바당 추천은 카드 한 장 — 누르면 추천 장소 화면에 장소 카드', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos());
+    await pumpApp(tester, api);
+    expect(find.text('비·바람 피해 즐기는 바다'), findsOneWidget);
+    expect(find.text('이슬비 20℃'), findsOneWidget);
+    expect(find.byType(TodayCard), findsOneWidget);
+
+    await tester.tap(find.text(TodayText.open(2)));
+    await tester.pumpAndSettle();
+    expect(find.byType(TodayScreen), findsOneWidget);
+    expect(find.descendant(of: find.byType(TodayScreen), matching: find.byType(CoastCard)), findsNWidgets(2));
+    expect(api.todayCalls, 1, reason: '메인이 받은 추천을 넘겨받아 다시 부르지 않음');
+  });
+
+  testWidgets('메인: 추천을 못 받으면 그 칸만 안내와 다시 시도', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos())..failToday = true;
+    await pumpApp(tester, api);
+    expect(find.text(TodayText.error), findsOneWidget);
+    expect(find.text(CoastText.title), findsOneWidget, reason: '메인의 나머지는 그대로');
+
+    api.failToday = false;
+    await tester.tap(find.text(TodayText.retry));
+    await tester.pumpAndSettle();
+    expect(find.byType(TodayCard), findsOneWidget);
+    expect(find.text('비·바람 피해 즐기는 바다'), findsOneWidget);
   });
 
   testWidgets('메인: 서버가 꺼져 있으면 오류 안내와 "다시 시도" — 누르면 다시 불러온다', (tester) async {

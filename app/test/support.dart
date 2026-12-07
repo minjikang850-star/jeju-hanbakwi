@@ -9,6 +9,7 @@ import 'package:jeju_hanbakwi/models/coast_route.dart';
 import 'package:jeju_hanbakwi/models/consent.dart';
 import 'package:jeju_hanbakwi/models/my_course.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
+import 'package:jeju_hanbakwi/models/today_pick.dart';
 import 'package:jeju_hanbakwi/models/travel_info.dart';
 
 /// 웹의 web/src/lib/coast-sample.json 을 그대로 복사한 시험용 데이터 (DB 시드 supabase/seed_coast.sql 의 원본).
@@ -44,6 +45,26 @@ const sunJson = {
   'source': '한국천문연구원',
   'source_url': 'https://astro.kasi.re.kr/life/pageView/9',
 };
+
+/// GET /coast/today 의 답 (docs/api.md). 장소는 시험용 데이터의 맛집 두 곳 (비·바람 주제).
+/// 위젯 테스트가 인터넷에 나가지 않게 사진 주소는 뺍니다.
+Map<String, dynamic> todayJson({bool weather = true}) {
+  final food = [
+    for (final p in sampleCoastJson().where((p) => p['kind'] == '맛집').take(2)) {...p, 'image_url': null},
+  ];
+  return {
+    'date': '2026-12-07',
+    'season': '겨울',
+    'time_label': '낮',
+    'situation': '지금 제주 · 겨울 낮 · 이슬비 20℃ · 바람 6.4m/s',
+    'weather': weather
+        ? {'summary': '이슬비', 'temp': 20, 'wind': 6.4, 'rain': true, 'source': 'Open-Meteo', 'source_url': 'https://open-meteo.com/'}
+        : null,
+    'theme': {'key': 'shelter', 'title': '비·바람 피해 즐기는 바다', 'reason': '바닷가를 걷기 어려운 날이에요.', 'tag': '카페'},
+    'places': food,
+    'sources': ['바당올레 장소 데이터', '날씨: Open-Meteo'],
+  };
+}
 
 /// GET /coast/{id}/info 의 답 (docs/api.md). 운영시간·쉬는 날·주차만 있고 나머지는 null
 Map<String, dynamic> infoJson(int id) => {
@@ -107,6 +128,16 @@ class FakeApi extends ApiClient with FakeMyCourses {
     sunCalls++;
     if (failSun) throw const ApiException('일출·일몰 시각을 지금 가져올 수 없습니다.', statusCode: 503);
     return SunTimes.fromJson(sunJson);
+  }
+
+  bool failToday = false;
+  int todayCalls = 0;
+
+  @override
+  Future<TodayPick> getTodayPick() async {
+    todayCalls++;
+    if (failToday) throw _down;
+    return TodayPick.fromJson(todayJson());
   }
 
   bool failInfo = false;
