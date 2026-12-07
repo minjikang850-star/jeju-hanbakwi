@@ -3,10 +3,11 @@
 // 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 4개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Footprints, MapPinPlusInside, MessageCircle, Route, ShieldCheck, Waves, type LucideIcon } from "lucide-react";
+import { MapPinPlusInside, MessageCircle, Route, ShieldCheck, Waves, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
-import { ADMIN_TEXT, BRAND, NAV_ITEMS } from "@/lib/brand";
+import { ADMIN_TEXT, NAV_ITEMS } from "@/lib/brand";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
   waves: Waves,
@@ -37,12 +38,9 @@ export function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-ink">
-            {/* 로고: 바당길(올레)을 걷는 발자국. (물결 아이콘은 "해안·포구" 메뉴에서 씀) */}
-            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
-              <Footprints size={18} aria-hidden="true" />
-            </span>
-            {BRAND.name}
+          <Link href="/" className="shrink-0">
+            {/* 로고: 제주 섬 + 한라산 + 바닷길 (components/BrandLogo.tsx) */}
+            <BrandLogo />
           </Link>
           {isAdmin && (
             <Link
