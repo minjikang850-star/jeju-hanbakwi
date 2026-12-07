@@ -73,6 +73,9 @@ class _CourseMapState extends State<CourseMap> {
         initialZoom: 10,
         initialCameraFit: points.isEmpty ? null : _fit,
         interactionOptions: mapInteraction,
+        minZoom: mapMinZoom,
+        maxZoom: mapMaxZoom,
+        cameraConstraint: jejuCameraConstraint,
       ),
       children: [
         ...osmLayers(),

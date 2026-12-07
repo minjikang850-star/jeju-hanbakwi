@@ -25,6 +25,9 @@ class PlaceMap extends StatelessWidget {
         // 이 장소와 가까운 곳이 모두 보이도록 범위를 맞춥니다.
         initialCameraFit: CameraFit.coordinates(coordinates: points, padding: const EdgeInsets.all(36), maxZoom: 13),
         interactionOptions: mapInteraction,
+        minZoom: mapMinZoom,
+        maxZoom: mapMaxZoom,
+        cameraConstraint: jejuCameraConstraint,
       ),
       children: [
         ...osmLayers(),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../theme.dart';
 
@@ -13,6 +14,10 @@ List<Widget> osmLayers() => [
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           // OSM 타일 서버는 앱을 알아볼 수 있는 이름을 요구합니다.
           userAgentPackageName: 'com.goldmagnet.jejuhanbakwi',
+          // 확대·축소할 때 새 타일이 서서히 나타나는(fadeIn) 동안 지도가 비어 보여서, 받는 즉시 보이게 합니다.
+          tileDisplay: const TileDisplay.instantaneous(),
+          // 화면 밖 타일을 미리 받지 않습니다. (휴대폰에서 확대할 때 받을 타일이 몰려 늦게 뜨는 것을 줄임)
+          panBuffer: 0,
         ),
     ];
 
@@ -27,6 +32,15 @@ const osmAttribution = Align(
       child: Text('© OpenStreetMap contributors', style: TextStyle(fontSize: 10, color: AppColors.ink)),
     ),
   ),
+);
+
+/// 지도 확대 범위. 너무 멀리 빼면 섬이 점이 되고, 19 넘게 당기면 OSM 타일이 없어 흐려집니다.
+const mapMinZoom = 8.0;
+const mapMaxZoom = 18.0;
+
+/// 제주 둘레 밖으로는 끌고 나가지 못하게 합니다. (빠르게 밀다 바다 한가운데서 지도를 잃지 않게)
+final jejuCameraConstraint = CameraConstraint.containCenter(
+  bounds: LatLngBounds(const LatLng(32.9, 125.9), const LatLng(33.9, 127.2)),
 );
 
 /// 회전은 막고 나머지(끌기·확대)는 허용합니다. 지도가 돌아가면 방향을 잃기 쉬워서입니다.

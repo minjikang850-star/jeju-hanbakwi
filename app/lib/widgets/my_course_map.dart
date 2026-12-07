@@ -13,6 +13,10 @@ import 'map_parts.dart';
 
 /// 나만의 바당길 지도 (웹의 MyCourseMap). 모든 장소를 종류별 색 점으로, 코스에 넣은 곳은 순서 번호 핀으로 그리고 선으로 잇습니다.
 /// 점이나 핀을 누르면 [onTap] — 화면이 지도 아래에 "코스에 넣기/빼기" 카드를 보여 줍니다.
+///
+/// 점(장소 수백 곳)은 위젯 하나씩이 아니라 CircleLayer 로 한 번에 그립니다. 점마다 위젯 · 말풍선(Tooltip) · 흐린 그림자를
+/// 두었더니 휴대폰에서 확대 · 축소할 때마다 수백 개를 다시 그려 지도가 끊기고 타일이 비어 보였습니다.
+/// 대신 지도를 누른 곳에서 가장 가까운 점(손가락 크기 안)을 찾아 [onTap] 을 부릅니다.
 class MyCourseMap extends StatefulWidget {
   const MyCourseMap({
     super.key,
@@ -71,11 +75,32 @@ class _MyCourseMapState extends State<MyCourseMap> {
     super.dispose();
   }
 
+  /// 손가락 끝 반지름(화면 픽셀). 점은 작아도 이 안이면 누른 것으로 봅니다.
+  static const _touchRadius = 22.0;
+
+  // 누른 곳에서 가장 가까운 점을 찾습니다. (하트 · 번호 핀은 자기 GestureDetector 가 먼저 받아서 여기로 오지 않음)
+  void _tapNearest(TapPosition tap, List<CoastPlace> dots) {
+    final at = tap.relative;
+    if (at == null) return;
+    final camera = _map.camera;
+    int? best;
+    var bestDistance = _touchRadius * _touchRadius;
+    for (final p in dots) {
+      final d = (camera.latLngToScreenOffset(LatLng(p.lat, p.lng)) - at).distanceSquared;
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = p.id;
+      }
+    }
+    if (best != null) widget.onTap(best);
+  }
+
   @override
   Widget build(BuildContext context) {
     final order = {for (var i = 0; i < widget.stops.length; i++) widget.stops[i].place.id: i + 1};
     final saved = widget.savedIds.toSet();
     final line = widget.roadPath ?? [for (final s in widget.stops) LatLng(s.place.lat, s.place.lng)];
+    final dots = [for (final p in widget.places) if (!order.containsKey(p.id) && !saved.contains(p.id)) p];
     return FlutterMap(
       mapController: _map,
       options: MapOptions(
@@ -83,6 +108,10 @@ class _MyCourseMapState extends State<MyCourseMap> {
         initialZoom: 9.5,
         initialCameraFit: widget.places.isEmpty ? null : _fitOf(widget.places),
         interactionOptions: mapInteraction,
+        minZoom: mapMinZoom,
+        maxZoom: mapMaxZoom,
+        cameraConstraint: jejuCameraConstraint,
+        onTap: (tap, _) => _tapNearest(tap, dots),
       ),
       children: [
         ...osmLayers(),
@@ -95,19 +124,27 @@ class _MyCourseMapState extends State<MyCourseMap> {
                 Polyline(points: line, color: AppColors.primary, strokeWidth: 4, pattern: StrokePattern.dashed(segments: const [8, 8])),
             ],
           ),
-        // 아직 고르지 않은 곳: 작은 점 (누르기 쉽게 둘레를 넉넉히)
-        MarkerLayer(
-          markers: [
-            for (final p in widget.places)
-              if (!order.containsKey(p.id) && !saved.contains(p.id))
-                Marker(
+        // 아직 고르지 않은 곳: 종류별 색 점. 흐린 그림자 대신 흰 테두리만 (그림자는 점마다 그리는 값이 커서)
+        CircleLayer(
+          circles: [
+            for (final p in dots)
+              if (p.id != widget.active)
+                CircleMarker(
                   point: LatLng(p.lat, p.lng),
-                  width: 28,
-                  height: 28,
-                  child: GestureDetector(
-                    onTap: () => widget.onTap(p.id),
-                    child: Tooltip(message: p.title, child: Center(child: _Dot(color: AppColors.category[mapCategoryOf(kind: p.kind, tags: p.tags)]!, active: widget.active == p.id))),
-                  ),
+                  radius: 8,
+                  color: AppColors.category[mapCategoryOf(kind: p.kind, tags: p.tags)]!,
+                  borderColor: Colors.white,
+                  borderStrokeWidth: 2,
+                ),
+            // 고른 점은 크게, 진한 테두리로 (다른 점보다 위에 그리려고 맨 뒤에)
+            for (final p in dots)
+              if (p.id == widget.active)
+                CircleMarker(
+                  point: LatLng(p.lat, p.lng),
+                  radius: 11,
+                  color: AppColors.category[mapCategoryOf(kind: p.kind, tags: p.tags)]!,
+                  borderColor: AppColors.ink,
+                  borderStrokeWidth: 3,
                 ),
           ],
         ),
@@ -154,28 +191,6 @@ class _MyCourseMapState extends State<MyCourseMap> {
         ),
         osmAttribution,
       ],
-    );
-  }
-}
-
-/// 아직 고르지 않은 장소의 점. 색은 장소 종류, 흰 테두리. 누른 점은 크게 하고 진한 테두리를 둘러 어디를 골랐는지 보이게.
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color, required this.active});
-  final Color color;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = active ? 22.0 : 16.0;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        border: Border.all(color: active ? AppColors.ink : Colors.white, width: active ? 3 : 2),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 4, offset: const Offset(0, 1))],
-      ),
     );
   }
 }
