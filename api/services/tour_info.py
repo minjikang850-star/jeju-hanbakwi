@@ -242,7 +242,7 @@ def to_fields(intro: dict, access: dict) -> dict:
     }
 
 
-EMPTY_FIELDS = {k: None for k in to_fields({}, {})}
+EMPTY_FIELDS = {**{k: None for k in to_fields({}, {})}, "shower": None}
 
 
 @lru_cache(maxsize=128)
@@ -258,6 +258,17 @@ def official_info(content_id: str, content_type: str) -> dict:
     }
 
 
+# 샤워장: TourAPI 에 없는 항목이라, 비짓제주 공식 페이지(편의시설 · 상세설명)에 샤워장 · 샤워실이 적힌 해수욕장만 옮겨 적습니다.
+# 적혀 있지 않은 곳은 넣지 않습니다. (없다는 뜻이 아니라 확인하지 못함)
+SHOWERS = {
+    3: "샤워장 · 탈의실 있음",            # 김녕 CONT_000000000500083 (상세설명)
+    4: "샤워실 · 탈의실 있음",            # 중문색달 CONT_000000000500604 (편의시설)
+    5: "탈의 및 샤워장 있음",             # 이호테우 CNTS_200000000007344 (편의시설)
+    34: "샤워실 있음 (온수 샤워 가능)",   # 금능 CONT_000000000500079 (상세설명)
+}
+SHOWER_SOURCE = "샤워장: 비짓제주 (2026-12-07 확인)"
+
+
 def place_info(place_id: int) -> dict:
     """응답 모양(TravelInfo). 장소가 DB 에 있는지는 주소(router)가 먼저 확인합니다."""
     info = _base_info(place_id)
@@ -266,6 +277,8 @@ def place_info(place_id: int) -> dict:
         hours, closed = FOOD_HOURS[place_id]
         source = info["source"] if info["source"] == KAKAO_SOURCE else f"{info['source']} · {FOOD_HOURS_SOURCE}"
         info = {**info, "status": "official", "source": source, "fields": {**info["fields"], "hours": hours, "closed": closed}}
+    if place_id in SHOWERS:
+        info = {**info, "source": f"{info['source']} · {SHOWER_SOURCE}", "fields": {**info["fields"], "shower": SHOWERS[place_id]}}
     return info
 
 

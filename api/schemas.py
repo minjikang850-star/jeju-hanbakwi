@@ -138,6 +138,12 @@ class TodayWeather(BaseModel):
     source_url: str
 
 
+class TodayWave(BaseModel):
+    min_m: float        # 섬 둘레 가장 낮은 파도
+    max_m: float        # 가장 높은 파도
+    level: Literal["calm", "moderate", "high", "rough"]
+
+
 class TodayTheme(BaseModel):
     key: str            # shelter · night · sunrise · sunset · swim · boat · walk · scenic
     title: str
@@ -152,6 +158,7 @@ class TodayPick(BaseModel):
     time_label: str     # 아침 · 낮 · 오후 · 해 질 녘 · 밤
     situation: str      # "지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s"
     weather: TodayWeather | None
+    wave: TodayWave | None
     theme: TodayTheme
     places: list[CoastPlace]
     sources: list[str]
@@ -165,6 +172,7 @@ class TravelFields(BaseModel):
     fee: str | None = None          # 입장료·이용료
     parking: str | None = None      # 주차 (장애인 주차 포함)
     restroom: str | None = None     # 화장실
+    shower: str | None = None       # 샤워장 (비짓제주에서 확인한 해수욕장만)
     pet: str | None = None          # 반려동물 동반
     stroller: str | None = None     # 유모차
     wheelchair: str | None = None   # 휠체어
@@ -313,6 +321,7 @@ class SeaArea(BaseModel):
     wave_level: Literal["calm", "moderate", "high", "rough"]
     water_temp_c: float
     water_feel: Literal["cold", "cool", "warm"]
+    observed: bool            # true: 기상청 관측값, false: Open-Meteo 예측값
     tide: SeaTide | None
 
 

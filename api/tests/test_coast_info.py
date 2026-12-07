@@ -7,6 +7,8 @@ from services import tour_info as tour
 REAL_TABLE = dict(tour.TOUR_PLACES)  # 가짜로 바꾸기 전 진짜 표
 
 # 가짜 FakeRepo 의 장소 번호(1~6)를 표에 넣어 시험합니다.
+REAL_SHOWERS = dict(tour.SHOWERS)  # 표 자체 확인용 (다른 테스트는 비워 둠)
+
 FAKE_TABLE = {3: ("126435", "12", "same"), 6: ("1013246", "38", "near")}
 
 ANSWERS = {
@@ -33,6 +35,7 @@ def fake_tour(monkeypatch):
     tour.official_info.cache_clear()
     calls = []
     monkeypatch.setattr(tour, "TOUR_PLACES", FAKE_TABLE)
+    monkeypatch.setattr(tour, "SHOWERS", {})  # 샤워장 표는 따로 확인
     monkeypatch.setattr(tour, "fetch_tour", lambda service, op, params: calls.append(op) or ANSWERS[op])
     yield calls
     tour.official_info.cache_clear()
@@ -54,6 +57,19 @@ def test_official_info_fields(client):
     # 공식 자료에 없는 칸은 지어내지 않고 None
     assert f["pet"] is None and f["fee"] is None and f["stroller"] is None
     assert body["source"] == "한국관광공사 관광정보(TourAPI)"
+
+
+def test_shower_from_visitjeju_table(client, monkeypatch):
+    # TourAPI 에 없는 샤워장은 비짓제주에서 확인한 표 값만, 출처를 덧붙여서
+    monkeypatch.setattr(tour, "SHOWERS", {3: "샤워실 · 탈의실 있음"})
+    body = client.get("/coast/3/info").json()
+    assert body["fields"]["shower"] == "샤워실 · 탈의실 있음"
+    assert body["source"] == "한국관광공사 관광정보(TourAPI) · 샤워장: 비짓제주 (2026-12-07 확인)"
+    assert client.get("/coast/6/info").json()["fields"]["shower"] is None  # 표에 없는 곳은 지어내지 않음
+
+
+def test_real_shower_table_is_well_formed():
+    assert REAL_SHOWERS and all(isinstance(pid, int) and "샤워" in text for pid, text in REAL_SHOWERS.items())
 
 
 def test_same_place_is_asked_once(client, fake_tour):

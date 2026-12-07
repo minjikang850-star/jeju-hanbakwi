@@ -65,11 +65,11 @@
 | GET | `/coast/meta` | - | 해안·포구 선택지(종류·권역) |
 | GET | `/coast` | - | 해안·포구 목록 (권역·종류·태그로 거르기) |
 | GET | `/coast/sun` | - | 제주의 그날 일출·일몰 시각 (한국천문연구원) |
-| GET | `/coast/sea` | - | 지금 바다 상태: 권역별 파도 높이 · 수온 · 물때 (Open-Meteo Marine) |
+| GET | `/coast/sea` | - | 지금 바다 상태: 권역별 파도 높이 · 수온(기상청 관측) · 물때(Open-Meteo 추정) |
 | GET | `/coast/today` | - | 오늘의 바당 추천: 지금 시각 · 계절 · 날씨 · 일출·일몰로 고른 주제와 장소 6곳 |
 | GET | `/coast/route` | - | 코스의 실제 도로 거리·시간과 경로 선 (`?ids=12,9,41&mode=car`) |
 | GET | `/coast/{id}` | - | 해안·포구 한 곳 (없으면 404) |
-| GET | `/coast/{id}/info` | - | 여행 정보: 운영시간·쉬는 날·입장료·주차·화장실·반려동물·유모차·휠체어 (한국관광공사) |
+| GET | `/coast/{id}/info` | - | 여행 정보: 운영시간·쉬는 날·입장료·주차·화장실·샤워장·반려동물·유모차·휠체어 (한국관광공사) |
 | GET | `/me/courses` | 필요 | 내가 만든 바당길(코스) 목록 |
 | POST | `/me/courses` | 필요 | 바당길 저장 (장소 번호 순서대로 1~10곳) |
 | DELETE | `/me/courses/{id}` | 필요 | 바당길 삭제 |
@@ -172,14 +172,16 @@
 ```json
 {
   "date": "2026-12-07", "season": "겨울", "time_label": "낮",
-  "situation": "지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s",
+  "situation": "지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s · 파도 1.0~1.4m",
   "weather": { "summary": "흐림", "temp": 12, "wind": 6.2, "rain": false, "source": "Open-Meteo", "source_url": "https://open-meteo.com/" },
+  "wave": { "min_m": 1.0, "max_m": 1.4, "level": "moderate" },
   "theme": { "key": "scenic", "title": "겨울 바다 절경 드라이브", "reason": "겨울 바다는 물빛이 더 짙어요. …", "tag": "지질·풍경" },
   "places": [ { "id": 7, "title": "성산일출봉", "...": "CoastPlace 모양" } ],
-  "sources": ["바당올레 장소 데이터", "날씨: Open-Meteo", "일출·일몰: 한국천문연구원"]
+  "sources": ["바당올레 장소 데이터", "날씨: Open-Meteo", "일출·일몰: 한국천문연구원", "파도: 기상청 해수욕장 관측"]
 }
 ```
 
+- `wave`: 섬 둘레 파도 높이(권역 4곳의 가장 낮은 · 높은 값, m)와 가장 높은 곳의 단계(`GET /coast/sea` 의 `wave_level` 과 같음). `GET /coast/sea` 와 같은 값(30분 기억)이고, 못 받으면 `null`.
 - `weather` 는 못 받으면 `null`. `places` 는 최대 6곳(태그가 맞는 곳이 없으면 빈 목록), 숨긴 곳은 빠짐.
 - 주제(위에서부터 먼저 맞는 것): 비 · 눈 또는 바람 10m/s 이상 → `shelter` / 일몰 40분 뒤 ~ 일출 1시간 전 → `night` / 일출 1시간 전 ~ 1시간 반 뒤 → `sunrise` / 일몰 2시간 반 전부터 → `sunset` / 낮: 여름(6~9월, 23℃ 이상) `swim`, 봄 `boat`, 가을 · 쌀쌀한 여름 `walk`, 겨울 `scenic`
 - 같은 날 같은 주제면 같은 곳이 나오고, 날마다 시작점을 돌려 다른 곳이 먼저 나옵니다.
@@ -203,6 +205,7 @@
     "fee": null,
     "parking": "가능 · 장애인 전용 주차구역 8대 …",
     "restroom": "장애인 화장실 있음",
+    "shower": null,
     "pet": null,
     "stroller": null,
     "wheelchair": "대여가능(1대/관리사무소)",
@@ -217,6 +220,7 @@
 
 - `source`: 값을 가져온 곳. 대부분 `"한국관광공사 관광정보(TourAPI)"` 이고, TourAPI 에 없는 맛집 7곳은 카카오맵 장소 정보에서 옮겨 적은 값이라 `"카카오맵 장소 정보 (2026-12-04 확인)"` 입니다 (`tour_info.py` 의 `KAKAO_PLACES`). 화면은 이 값을 그대로 출처로 보여 줍니다.
 - 맛집 76곳의 `hours` · `closed` 는 TourAPI 글 대신 `api/services/food_hours.py` 의 표 값입니다 (카카오맵 요일별 영업시간을 보고 한 모양으로 옮겨 적음). `hours` 모양은 `"09:30~20:30 (마지막 주문 20:00)"` — 마지막 주문 시각을 모르면 괄호를 빼고, 요일마다 다르면 `"화~금 10:00~19:00 · 토·일 10:00~18:00"`. `closed` 는 정기 휴무(없으면 `"매일 영업"`). 이때 `source` 끝에 `" · 운영시간·쉬는 날: 카카오맵 (2026-12-04 확인)"` 이 붙습니다.
+- `shower`(샤워장)는 TourAPI 에 없는 항목이라 비짓제주 공식 페이지에 샤워장 · 샤워실이 적힌 해수욕장(김녕 · 중문색달 · 이호테우 · 금능)만 `tour_info.py` 의 `SHOWERS` 표에서 넣습니다. 그 밖의 곳은 `null`(없다는 뜻이 아니라 확인 못 함). 넣은 곳은 `source` 끝에 `" · 샤워장: 비짓제주 (2026-12-07 확인)"` 이 붙습니다.
 - 기본 정보 표(웹·앱)는 `access`(길·출입구) · `transit`(대중교통)을 보여 주지 않습니다. 응답에는 그대로 있습니다(바당 도우미가 공식 정보를 답할 때 씀).
 - `status`: `official`(정보 있음) · `shops`(가게가 모인 거리라 가게마다 다름 — `fields` 는 모두 `null`) · `none`(공식 관광정보에 없는 곳).
 - `fields` 의 값은 공식 글을 그대로(태그만 지움) 담고, 공식 자료에 없으면 `null` — 화면은 "정보 없음" 으로 보여 주고 지어내지 않습니다.
@@ -429,7 +433,8 @@
 ### GET /coast/sea
 
 지금 제주 바다 상태(파도 높이 · 수온 · 물때)를 **권역 4곳**(제주시 · 동부 · 서귀포시 · 서부)별로 돌려줍니다. 오늘의 바당 카드와 장소 자세히 보기에서 씁니다.
-값은 **Open-Meteo Marine**(파도 · 수온 · 해수면 높이 예측 모델)에서 가져옵니다. 인증키가 필요 없습니다.
+파도 높이 · 수온은 **기상청 해수욕장 관측값**(공공데이터포털 "기상청_전국 해수욕장 날씨 조회서비스" 의 `getWhBuoyBeach` · `getTwBuoyBeach`, 키는 `KASI_API_KEY` 와 같은 계정 키)을 먼저 쓰고,
+못 받은 권역은 **Open-Meteo Marine** 예측값을 씁니다. 물때(해수면 높이)는 Open-Meteo 예측에서만 찾습니다. (기상청 물때는 해수욕장 개장 기간에만 값이 있음)
 
 응답:
 
@@ -443,16 +448,18 @@
       "wave_level": "moderate",
       "water_temp_c": 17.2,
       "water_feel": "cold",
+      "observed": true,
       "tide": { "now_m": 0.1, "trend": "rising", "next_high": "15:00", "next_low": "21:00" }
     }
   ],
   "updated": "2026-12-07T13:00",
-  "source": "Open-Meteo Marine",
+  "source": "기상청 해수욕장 관측 · Open-Meteo Marine",
   "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
   "tide_url": "https://www.khoa.go.kr/swtc/main.do"
 }
 ```
 
+- `observed`: `true` 면 파도 · 수온이 기상청 관측값(권역마다 해수욕장 2곳 중 높은 파도 · 평균 수온), `false` 면 Open-Meteo 예측값. `source` 는 실제로 쓴 곳만 적습니다.
 - `wave_level`: 파도 높이로 나눈 단계. `calm`(0.5m 미만) · `moderate`(1.5m 미만) · `high`(2.5m 미만) · `rough`(2.5m 이상). 화면 문구는 `brand.ts` / `brand.dart` 에서 고릅니다.
 - `water_feel`: 수온으로 나눈 느낌. `cold`(18℃ 미만) · `cool`(23℃ 미만) · `warm`(23℃ 이상).
 - `tide`: 시간별 해수면 높이에서 다음 만조 · 간조를 찾은 **추정값**입니다. 시각은 `"HH:MM"` 이고, 내일 안에 없으면 `null`. 정확한 물때는 `tide_url`(국립해양조사원 바다누리)에서 확인합니다.

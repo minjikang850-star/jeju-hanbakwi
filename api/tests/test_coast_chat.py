@@ -101,6 +101,7 @@ def test_course_needs_two_places(client, use_ai):
 
 def test_place_info_tool_gives_only_official_fields(client, use_ai, monkeypatch):
     fields = {**tour_service.EMPTY_FIELDS, "hours": "06:00~18:00", "parking": "가능"}
+    monkeypatch.setattr(tour_service, "SHOWERS", {})
     monkeypatch.setattr(tour_service, "TOUR_PLACES", {3: ("126435", "12", "same")})
     monkeypatch.setattr(tour_service, "official_info", lambda cid, ctype: {"official_title": "성산일출봉", "updated": None, "fields": fields})
     fake = use_ai(FakeAi({"reply": "06:00~18:00 이에요.", "place_ids": [3]}, tool_calls=[("get_place_info", {"place_id": 3})]))

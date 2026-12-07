@@ -18,9 +18,14 @@ def point(wave=1.02, temp=17.2):
     }
 
 
+def kma_down(operation, beach):
+    raise SeaUnavailable("꺼짐")
+
+
 @pytest.fixture(autouse=True)
-def fresh_cache():
+def fresh_cache(monkeypatch):
     sea_state.clear_cache()
+    monkeypatch.setattr(sea_state, "fetch_kma", kma_down)  # 기본은 기상청이 답하지 않는 것으로 (인터넷에 나가지 않게)
     yield
     sea_state.clear_cache()
 
@@ -50,6 +55,7 @@ def test_권역별_바다_상태(client, monkeypatch):
     assert first["tide"]["next_high"] == "15:00"
     assert east["wave_level"] == "rough" and east["water_feel"] == "warm"
     assert body["updated"] == "2026-12-07T13:00" and body["tide_url"].startswith("https://")
+    assert first["observed"] is False and body["source"] == "Open-Meteo Marine"
 
     client.get("/coast/sea")
     assert len(calls) == 1, "30분 안에는 다시 묻지 않음"
@@ -59,6 +65,45 @@ def test_모양이_틀린_권역만_빠짐(client, monkeypatch):
     monkeypatch.setattr(sea_state, "fetch_marine", lambda: [point(), {"current": {}}, point(), point()])
     areas = client.get("/coast/sea").json()["areas"]
     assert [a["area"] for a in areas] == ["제주시", "서귀포시", "서부"]
+
+
+def fake_kma(table):
+    """{(번호, wh|tw): 값} → fetch_kma 가짜. 표에 없으면 실패"""
+    def fetch(operation, beach):
+        field = "wh" if operation == "getWhBuoyBeach" else "tw"
+        if (beach, field) not in table:
+            raise SeaUnavailable("없음")
+        return {"beachNum": str(beach), "tm": "202612071412", field: str(table[(beach, field)])}
+    return fetch
+
+
+def test_기상청_관측값이_있으면_파도_수온을_덮어씀(client, monkeypatch):
+    # 제주시(17, 18): 두 곳 중 높은 파도 · 평균 수온 / 다른 권역은 관측이 없어 예측값 그대로
+    monkeypatch.setattr(sea_state, "fetch_kma", fake_kma({(17, "wh"): 0.4, (18, "wh"): 1.6, (17, "tw"): 18.0, (18, "tw"): 19.0}))
+    monkeypatch.setattr(sea_state, "fetch_marine", lambda: [point(), point(), point(), point()])
+    body = client.get("/coast/sea").json()
+    jeju, east = body["areas"][0], body["areas"][1]
+    assert (jeju["wave_height_m"], jeju["wave_level"], jeju["water_temp_c"], jeju["observed"]) == (1.6, "high", 18.5, True)
+    assert jeju["tide"]["next_high"] == "15:00", "물때는 예측에서 그대로"
+    assert (east["wave_height_m"], east["observed"]) == (1.0, False)
+    assert body["source"] == "기상청 해수욕장 관측 · Open-Meteo Marine"
+
+
+def test_예측이_꺼져도_기상청_관측값만으로(client, monkeypatch):
+    def marine_down():
+        raise SeaUnavailable("꺼짐")
+
+    monkeypatch.setattr(sea_state, "fetch_marine", marine_down)
+    monkeypatch.setattr(sea_state, "fetch_kma", fake_kma({(4, "wh"): 0.9, (4, "tw"): 19.1}))
+    body = client.get("/coast/sea").json()
+    assert [a["area"] for a in body["areas"]] == ["서부"]
+    assert body["areas"][0]["tide"] is None and body["areas"][0]["wave_period_s"] is None
+    assert body["source"] == "기상청 해수욕장 관측"
+
+
+def test_섬_둘레_파도():
+    state = {"areas": [{"wave_height_m": 0.4}, {"wave_height_m": 1.6}, {"wave_height_m": 1.0}]}
+    assert sea_state.island_wave(state) == {"min_m": 0.4, "max_m": 1.6, "level": "high"}
 
 
 def test_서비스가_답하지_않으면_503(client, monkeypatch):

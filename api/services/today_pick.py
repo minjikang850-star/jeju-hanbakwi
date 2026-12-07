@@ -13,7 +13,7 @@
 
 from datetime import date, datetime
 
-from services import sun_times, weather as weather_service
+from services import sea_state, sun_times, weather as weather_service
 
 PICK_COUNT = 6
 WINDY_MS = 10  # 이보다 세면 바닷가 걷기가 힘들어 "바람 피하기" 로
@@ -104,16 +104,24 @@ def pick_places(places: list[dict], tags: list[str], day: date, count: int = PIC
     return picked
 
 
-def describe(weather: dict | None, label: str, season: str) -> str:
-    """"지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s" 같은 한 줄"""
+def wave_text(wave: dict) -> str:
+    """{min 1.0, max 1.4} → "파도 1.0~1.4m" (같으면 하나만)"""
+    lo, hi = f"{wave['min_m']:.1f}", f"{wave['max_m']:.1f}"
+    return f"파도 {lo if lo == hi else f'{lo}~{hi}'}m"
+
+
+def describe(weather: dict | None, label: str, season: str, wave: dict | None = None) -> str:
+    """"지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s · 파도 1.0~1.4m" 같은 한 줄"""
     parts = [f"{season} {label}"]
     if weather:
         parts.append(f"{weather['summary']} {weather['temp']}℃")
         parts.append(f"바람 {weather['wind']:g}m/s")
+    if wave:
+        parts.append(wave_text(wave))
     return "지금 제주 · " + " · ".join(parts)
 
 
-def today_pick(repo, now: datetime, weather: dict | None, sun: dict | None) -> dict:
+def today_pick(repo, now: datetime, weather: dict | None, sun: dict | None, sea: dict | None = None) -> dict:
     key = choose_theme(now, weather, sun)
     theme = THEMES[key]
     sunrise, sunset = (_minutes(sun["sunrise"]), _minutes(sun["sunset"])) if sun else APPROX_SUN[now.month]
@@ -125,12 +133,16 @@ def today_pick(repo, now: datetime, weather: dict | None, sun: dict | None) -> d
         sources.append(f"날씨: {weather['source']}")
     if sun:
         sources.append("일출·일몰: 한국천문연구원")
+    wave = sea_state.island_wave(sea) if sea else None
+    if sea:
+        sources.append(f"파도: {sea['source'].split(' · ')[0]}")
     return {
         "date": now.date().isoformat(),
         "season": season,
         "time_label": label,
-        "situation": describe(weather, label, season),
+        "situation": describe(weather, label, season, wave),
         "weather": weather,
+        "wave": wave,
         "theme": {"key": key, "title": theme["title"], "reason": theme["reason"], "tag": theme["tag"]},
         "places": places,
         "sources": sources,
@@ -138,7 +150,7 @@ def today_pick(repo, now: datetime, weather: dict | None, sun: dict | None) -> d
 
 
 def today_now(repo, now: datetime | None = None) -> dict:
-    """주소가 부르는 함수: 지금 시각 · 날씨 · 일출·일몰을 모아 추천. 바깥 서비스가 실패하면 그 값 없이."""
+    """주소가 부르는 함수: 지금 시각 · 날씨 · 일출·일몰 · 파도를 모아 추천. 바깥 서비스가 실패하면 그 값 없이."""
     now = now or datetime.now(sun_times.KST)
     try:
         weather = weather_service.current_weather()
@@ -148,4 +160,8 @@ def today_now(repo, now: datetime | None = None) -> dict:
         sun = sun_times.sun_times(now.date())
     except sun_times.SunUnavailable:
         sun = None
-    return today_pick(repo, now, weather, sun)
+    try:
+        sea = sea_state.sea_state()
+    except sea_state.SeaUnavailable:
+        sea = None
+    return today_pick(repo, now, weather, sun, sea)

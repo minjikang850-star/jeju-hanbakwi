@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 import pytest
 
-from services import sun_times, today_pick as tp, weather as w
+from services import sea_state, sun_times, today_pick as tp, weather as w
 
 SUN = {"sunrise": "07:25", "sunset": "17:25"}
 CLEAR = {"summary": "맑음", "temp": 12, "wind": 3.0, "rain": False, "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
@@ -69,7 +69,8 @@ def outside(monkeypatch):
     """바깥 서비스: 날씨 · 일출·일몰을 가짜로"""
     w.clear_cache()
     sun_times.sun_times.cache_clear()
-    state = {"weather": dict(CLEAR), "sun": SUN, "weather_calls": 0}
+    SEA = {"areas": [{"wave_height_m": 0.4}, {"wave_height_m": 1.6}], "source": "기상청 해수욕장 관측 · Open-Meteo Marine"}
+    state = {"weather": dict(CLEAR), "sun": SUN, "weather_calls": 0, "sea": SEA}
 
     def fake_weather():
         state["weather_calls"] += 1
@@ -84,7 +85,13 @@ def outside(monkeypatch):
         return {"date": day.isoformat(), "location": "제주", **state["sun"], "source": "한국천문연구원", "source_url": "x"}
 
     monkeypatch.setattr(w, "fetch_open_meteo", fake_weather)
+    def fake_sea():
+        if state["sea"] is None:
+            raise sea_state.SeaUnavailable("꺼짐")
+        return state["sea"]
+
     monkeypatch.setattr(sun_times, "sun_times", fake_sun)
+    monkeypatch.setattr(sea_state, "sea_state", fake_sea)
     yield state
     w.clear_cache()
 
@@ -94,7 +101,9 @@ def test_today_endpoint(client, outside, monkeypatch):
     body = client.get("/coast/today").json()
     assert body["theme"]["key"] == "sunset" and body["theme"]["tag"] == "노을"
     assert body["time_label"] == "해 질 녘" and body["season"] == "겨울"
-    assert body["situation"] == "지금 제주 · 겨울 해 질 녘 · 맑음 12℃ · 바람 3m/s"
+    assert body["situation"] == "지금 제주 · 겨울 해 질 녘 · 맑음 12℃ · 바람 3m/s · 파도 0.4~1.6m"
+    assert body["wave"] == {"min_m": 0.4, "max_m": 1.6, "level": "high"}
+    assert "파도: 기상청 해수욕장 관측" in body["sources"]
     assert body["weather"]["summary"] == "맑음"
     assert {p["id"] for p in body["places"]} == {2, 4}       # 가짜 데이터에서 "노을" 태그인 곳
     assert "날씨: Open-Meteo" in body["sources"] and "일출·일몰: 한국천문연구원" in body["sources"]
@@ -103,11 +112,12 @@ def test_today_endpoint(client, outside, monkeypatch):
 def test_today_survives_outside_failures(client, outside, monkeypatch):
     outside["weather"] = None
     outside["sun"] = None
+    outside["sea"] = None
     monkeypatch.setattr(tp, "datetime", type("D", (), {"now": staticmethod(lambda tz=None: at(12, 12))}))
     response = client.get("/coast/today")
     assert response.status_code == 200
     body = response.json()
-    assert body["weather"] is None and body["theme"]["key"] == "scenic"
+    assert body["weather"] is None and body["wave"] is None and body["theme"]["key"] == "scenic"
     assert body["situation"] == "지금 제주 · 겨울 낮"
     assert body["sources"] == ["바당올레 장소 데이터"]
 
