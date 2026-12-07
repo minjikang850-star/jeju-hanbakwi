@@ -5,6 +5,7 @@ import { fromApiCoast, type ApiCoastPlace, type CoastPlace } from "./coast";
 import type { RoadLeg, TravelMode } from "./course";
 import type { ChatQuota, ChatReply, ChatTurn, KeyCheck } from "./chat";
 import type { SunTimes, TravelInfo } from "./place";
+import { fromApiToday, type ApiTodayPick, type TodayPick } from "./today";
 import type { MyCourse } from "./myCourse";
 import type { AdminFilter, AdminPlace, PlaceBody } from "./admin";
 import { collectPages, pageQuery, type Page } from "./paging";
@@ -58,6 +59,11 @@ export async function fetchCoastRoute(ids: number[], mode: TravelMode = "car"): 
 /** 오늘(한국 날짜) 제주 일출·일몰 — 한국천문연구원 공식 값 (docs/api.md 의 GET /coast/sun). 키가 없으면 503 → ApiError */
 export async function fetchSunTimes(): Promise<SunTimes> {
   return getJson<SunTimes>("/coast/sun");
+}
+
+/** 오늘의 바당 추천 — 지금 시각 · 계절 · 날씨로 서버가 고른 주제와 장소 (docs/api.md 의 GET /coast/today) */
+export async function fetchTodayPick(): Promise<TodayPick> {
+  return fromApiToday(await getJson<ApiTodayPick>("/coast/today"));
 }
 
 /** 장소 한 곳의 여행 정보 — 한국관광공사 공식 값 (docs/api.md 의 GET /coast/{id}/info). 못 받으면 ApiError */

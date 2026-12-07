@@ -1,7 +1,7 @@
 "use client";
 
 // 메인(/) = 해안·포구 화면. 여행 예약 사이트 첫 화면의 흐름을 따릅니다.
-// 사진 배너 + 검색 → 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
+// 사진 배너 + 검색 → 오늘의 바당 추천 → 일출·일몰 → 테마 배너 → 권역 사진 카드 → 해시태그 → 종류별 카드
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { AreaCards } from "@/components/AreaCards";
@@ -11,6 +11,7 @@ import { CoastHero } from "@/components/CoastHero";
 import { HaenyeoNote } from "@/components/HaenyeoStory";
 import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
+import { TodayPick } from "@/components/TodayPick";
 import { ChipRow } from "@/components/ChipRow";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
@@ -50,6 +51,14 @@ export function CoastMain() {
         onDraft={f.setDraft}
         onSearch={() => {
           f.search();
+          scrollToId("results");
+        }}
+      />
+
+      {/* 오늘의 바당 추천 — 시각 · 계절 · 날씨로 서버가 고른 주제. "더 보기"는 그 해시태그로 아래 목록을 거릅니다. */}
+      <TodayPick
+        onMore={(tag) => {
+          f.pickTag(tag);
           scrollToId("results");
         }}
       />
