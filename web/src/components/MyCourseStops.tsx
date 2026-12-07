@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ExternalLink, X } from "lucide-react";
 import { ModeIcon } from "./TravelModePicker";
 import { kakaoRouteUrl, type CourseLeg, type CourseStop, type TravelMode } from "@/lib/course";
 import { MY_COURSE_TEXT } from "@/lib/brand";
+import { STAY_CHOICES } from "@/lib/myCourse";
 
 type Props = {
   stops: CourseStop[];
@@ -14,12 +15,13 @@ type Props = {
   onSelect: (id: number) => void;
   onMove: (index: number, dir: -1 | 1) => void;
   onRemove: (id: number) => void;
+  onStay: (id: number, minutes: number) => void; // 머무는 시간 바꾸기
 };
 
 const iconBtn =
   "flex size-8 items-center justify-center rounded-pill border border-line bg-surface text-ink hover:bg-sand disabled:cursor-not-allowed disabled:opacity-30";
 
-export function MyCourseStops({ stops, legs, road, mode, active, onSelect, onMove, onRemove }: Props) {
+export function MyCourseStops({ stops, legs, road, mode, active, onSelect, onMove, onRemove, onStay }: Props) {
   return (
     <ol className="space-y-0">
       {stops.map((s, i) => {
@@ -39,9 +41,24 @@ export function MyCourseStops({ stops, legs, road, mode, active, onSelect, onMov
               <button type="button" onClick={() => onSelect(s.place.id)} className="min-w-0 flex-1 text-left">
                 <span className="block truncate font-bold">{s.place.title}</span>
                 <span className="block text-xs text-muted">
-                  {s.time} 도착 · {s.place.kind} · {s.minutes}분 머무르기
+                  {s.time} 도착 · {s.place.kind}
                 </span>
               </button>
+              {/* 머무는 시간: 바꾸면 뒤 장소들의 도착 시각이 함께 바뀝니다 */}
+              <select
+                value={s.minutes}
+                onChange={(e) => onStay(s.place.id, Number(e.target.value))}
+                aria-label={MY_COURSE_TEXT.stayLabel(s.place.title)}
+                className="shrink-0 rounded-pill border border-line bg-surface px-2 py-1 text-xs font-semibold"
+              >
+                {[...new Set([...STAY_CHOICES, s.minutes])]
+                  .sort((a, b) => a - b)
+                  .map((m) => (
+                    <option key={m} value={m}>
+                      {MY_COURSE_TEXT.stayUnit(m)}
+                    </option>
+                  ))}
+              </select>
               <div className="flex shrink-0 gap-1">
                 <button type="button" onClick={() => onMove(i, -1)} disabled={i === 0} className={iconBtn} aria-label={`${s.place.title} ${MY_COURSE_TEXT.up}`}>
                   <ArrowUp size={15} aria-hidden="true" />

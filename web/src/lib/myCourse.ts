@@ -13,6 +13,29 @@ export const MY_TITLE_MAX = 40;
 /** 머무는 시간 어림(분). 예상 소요시간 = 이동 + 머무는 시간 */
 export const STAY_MINUTES: Record<CoastKind, number> = { 해변: 60, "해안 명소": 60, 포구: 40, 맛집: 60 };
 
+/**
+ * 시간표 다듬기: 출발 시각(자정부터 분)과 장소마다 바꾼 머무는 시간(장소 번호 → 분).
+ * 바꾸지 않은 곳은 STAY_MINUTES 어림을 씁니다. 이 화면에서만 쓰고 서버에는 저장하지 않습니다.
+ */
+export type Timetable = { start: number; stays: Record<number, number> };
+export const DEFAULT_TIMETABLE: Timetable = { start: START_MINUTES, stays: {} };
+/** 출발 시각 고르기: 오전 6시 ~ 오후 2시, 30분 간격 */
+export const START_CHOICES = Array.from({ length: 17 }, (_, i) => 6 * 60 + i * 30);
+/** 머무는 시간 고르기(분) */
+export const STAY_CHOICES = [20, 30, 40, 60, 90, 120, 180];
+
+export function stayOf(place: CoastPlace, timetable: Timetable): number {
+  return timetable.stays[place.id] ?? STAY_MINUTES[place.kind];
+}
+
+/** 한 곳의 머무는 시간을 바꿉니다. 종류별 어림과 같으면 바꾼 기록을 지웁니다. */
+export function setStay(timetable: Timetable, place: CoastPlace, minutes: number): Timetable {
+  const stays = { ...timetable.stays };
+  if (minutes === STAY_MINUTES[place.kind]) delete stays[place.id];
+  else stays[place.id] = minutes;
+  return { ...timetable, stays };
+}
+
 /** 끝에 더합니다. 이미 있거나 꽉 찼으면 그대로. */
 export function addStop(ids: number[], id: number): number[] {
   if (ids.includes(id) || ids.length >= MY_COURSE_MAX) return ids;
@@ -81,18 +104,24 @@ export function sortNearest(places: CoastPlace[], ids: number[]): number[] {
 }
 
 /**
- * 고른 순서대로 일정을 만듭니다. 오전 9시 출발, 장소마다 STAY_MINUTES 머묾.
+ * 고른 순서대로 일정을 만듭니다. 시간표(출발 시각 · 머무는 시간)를 따르고, 기본은 오전 9시 출발 · 장소마다 STAY_MINUTES 머묾.
  * 이동은 직선 어림(moveMinutes)이고, 도로 구간(legs)이 순서와 맞으면 실제 도로 값으로 바꿉니다.
  */
-export function buildMyCourse(places: CoastPlace[], ids: number[], legs: RoadLeg[] | null = null, mode: TravelMode = "car"): Course {
+export function buildMyCourse(
+  places: CoastPlace[],
+  ids: number[],
+  legs: RoadLeg[] | null = null,
+  mode: TravelMode = "car",
+  timetable: Timetable = DEFAULT_TIMETABLE,
+): Course {
   const byId = new Map(places.map((p) => [p.id, p]));
   const picked = ids.map((id) => byId.get(id)).filter((p): p is CoastPlace => Boolean(p));
-  let clock = START_MINUTES;
+  let clock = timetable.start;
   const stops: CourseStop[] = picked.map((place, i) => {
     const after = picked[i + 1];
     const km = after ? distanceKm(place, after) : 0;
     const next = after ? { km, minutes: moveMinutes(km, mode) } : null;
-    const stay = STAY_MINUTES[place.kind];
+    const stay = stayOf(place, timetable);
     const stop: CourseStop = { time: formatTime(clock), label: place.kind, minutes: stay, place, next };
     clock += stay + (next?.minutes ?? 0);
     return stop;
