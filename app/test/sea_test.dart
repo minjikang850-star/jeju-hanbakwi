@@ -7,15 +7,6 @@ import 'support.dart';
 void main() {
   final sea = SeaState.fromJson(seaJson);
 
-  test('지금 바다: 권역 여러 곳을 범위 한 줄로, 단계는 가장 거친 곳 (웹 sea.test.ts 와 같은 규칙)', () {
-    final s = seaSummary(sea.areas)!;
-    expect(s.wave, '1.0~2.6m');
-    expect(s.temp, '17~20℃');
-    expect(s.level, 'rough');
-    expect(seaSummary(sea.areas.take(1).toList())!.wave, '1.0m');
-    expect(seaSummary(const []), isNull);
-  });
-
   test('장소 권역 찾기 · 물때 한 줄 · 기준 시각 · 맛집 숨김', () {
     expect(seaOfArea(sea, '동부')!.waveHeightM, 2.6);
     expect(seaOfArea(null, '동부'), isNull);

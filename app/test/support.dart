@@ -70,7 +70,7 @@ const seaJson = {
 
 /// GET /coast/today 의 답 (docs/api.md). 장소는 시험용 데이터의 맛집 두 곳 (비·바람 주제).
 /// 위젯 테스트가 인터넷에 나가지 않게 사진 주소는 뺍니다.
-Map<String, dynamic> todayJson({bool weather = true}) {
+Map<String, dynamic> todayJson({bool weather = true, bool wave = true}) {
   final food = [
     for (final p in sampleCoastJson().where((p) => p['kind'] == '맛집').take(2)) {...p, 'image_url': null},
   ];
@@ -82,6 +82,7 @@ Map<String, dynamic> todayJson({bool weather = true}) {
     'weather': weather
         ? {'summary': '이슬비', 'temp': 20, 'wind': 6.4, 'rain': true, 'source': 'Open-Meteo', 'source_url': 'https://open-meteo.com/'}
         : null,
+    'wave': wave ? {'min_m': 1.0, 'max_m': 1.6, 'level': 'high'} : null,
     'theme': {'key': 'shelter', 'title': '비·바람 피해 즐기는 바다', 'reason': '바닷가를 걷기 어려운 날이에요.', 'tag': '카페'},
     'places': food,
     'sources': ['바당올레 장소 데이터', '날씨: Open-Meteo'],
@@ -98,6 +99,7 @@ Map<String, dynamic> infoJson(int id) => {
         'hours': '07:00~19:00',
         'closed': '매월 첫째 주 월요일',
         'parking': '가능',
+        'shower': '샤워실 · 탈의실 있음',
         'access': '경사로 있음', // 기본 정보 표에서는 보여 주지 않는 칸
         'transit': '성산일출봉입구 정류장',
         'contact': '064-783-0959',

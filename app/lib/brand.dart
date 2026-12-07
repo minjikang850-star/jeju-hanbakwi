@@ -143,6 +143,7 @@ class PlaceText {
     'fee': '입장료',
     'parking': '주차',
     'restroom': '화장실',
+    'shower': '샤워장',
     'pet': '반려동물',
     'stroller': '유모차',
     'wheelchair': '휠체어',
@@ -353,7 +354,6 @@ class TodayText {
 
 /// 지금 바다 상태 (GET /coast/sea). 단계 코드 → 문구. 웹 brand.ts 의 SEA_TEXT 와 같음
 class SeaText {
-  static const heading = '지금 제주 바다';
   static String placeHeading(String area) => '$area 바다 지금';
   static const wave = '파도';
   static const temp = '수온';
@@ -369,8 +369,7 @@ class SeaText {
   static const high = '만조';
   static const low = '간조';
   static const tideUnknown = '물때는 국립해양조사원 바다누리에서 확인하세요.';
-  static const loading = '지금 바다 상태를 불러오는 중이에요...';
-  static String source(String time) => '$time 기준 · Open-Meteo 예측값 (물때는 추정)';
+  static String source(String time, String from) => '$time 기준 · $from (물때는 예측 추정)';
   static const tideLink = '공식 물때 보기';
 }
 

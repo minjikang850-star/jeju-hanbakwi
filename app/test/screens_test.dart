@@ -149,6 +149,7 @@ void main() {
     // 기본 정보: 위도·경도 줄은 없고, 서버가 준 운영시간·쉬는 날과 출처가 보인다
     expect(findText('위치'), findsNothing);
     expect(findText('07:00~19:00'), findsOneWidget);
+    expect(findText('샤워실 · 탈의실 있음'), findsOneWidget, reason: '기본 정보에 샤워장');
     expect(findText('매월 첫째 주 월요일'), findsOneWidget);
     expect(findText('입장료'), findsNothing); // 없는 칸은 줄째 뺀다
     expect(findText('길·출입구'), findsNothing); // 서버가 줘도 기본 정보 표에는 넣지 않는 칸
@@ -160,19 +161,10 @@ void main() {
     expect(findText('우도 잠수함'), findsOneWidget);
   });
 
-  testWidgets('메인: 지금 제주 바다 — 권역 4곳 파도 · 수온 · 가장 거친 곳 안내', (tester) async {
+  testWidgets('메인: 지금 제주 바다 배너는 없고, 오늘의 추천 칩에 바람 옆 파도', (tester) async {
     await pumpApp(tester, FakeApi(places: placesWithoutPhotos()));
-    expect(findText(SeaText.heading), findsOneWidget);
-    expect(findText('파도 1.0~2.6m · 수온 17~20℃'), findsOneWidget);
-    expect(findText('2.6m · 19℃'), findsOneWidget, reason: '동부 칸');
-    expect(findText(SeaText.levelTip['rough']!), findsOneWidget, reason: '가장 거친 곳 기준 안내');
-    expect(findText(SeaText.level['rough']!), findsOneWidget);
-  });
-
-  testWidgets('메인: 바다 상태를 못 받으면 그 칸만 숨김', (tester) async {
-    await pumpApp(tester, FakeApi(places: placesWithoutPhotos())..failSea = true);
-    expect(findText(SeaText.heading), findsNothing);
-    expect(findText(CoastText.title), findsOneWidget, reason: '메인의 나머지는 그대로');
+    expect(findText('지금 제주 바다'), findsNothing);
+    expect(findText('파도 1.0~1.6m'), findsOneWidget);
   });
 
   testWidgets('상세: 바닷가는 그 권역 바다(파도 · 수온 · 물때), 맛집은 숨김', (tester) async {

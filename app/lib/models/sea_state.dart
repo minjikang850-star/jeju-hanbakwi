@@ -46,14 +46,16 @@ class SeaArea {
 class SeaState {
   final List<SeaArea> areas;
   final String updated; // "2026-12-07T14:00"
+  final String source; // "기상청 해수욕장 관측 · Open-Meteo Marine" (실제로 쓴 곳만)
   final String sourceUrl;
   final String tideUrl; // 공식 물때 (국립해양조사원 바다누리)
 
-  const SeaState({required this.areas, required this.updated, required this.sourceUrl, required this.tideUrl});
+  const SeaState({required this.areas, required this.updated, required this.source, required this.sourceUrl, required this.tideUrl});
 
   factory SeaState.fromJson(Map<String, dynamic> json) => SeaState(
         areas: [for (final a in json['areas'] as List) SeaArea.fromJson(a as Map<String, dynamic>)],
         updated: json['updated'] as String,
+        source: json['source'] as String,
         sourceUrl: json['source_url'] as String,
         tideUrl: json['tide_url'] as String,
       );

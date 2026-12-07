@@ -42,8 +42,9 @@ void main() {
     final pick = TodayPick.fromJson(todayJson());
     expect(pick.title, '비·바람 피해 즐기는 바다');
     expect(pick.places, hasLength(2));
-    expect(pick.chips, ['겨울 낮', '이슬비 20℃', '바람 6.4m/s']);
-    expect(TodayPick.fromJson(todayJson(weather: false)).chips, ['겨울 낮']);
+    expect(pick.chips, ['겨울 낮', '이슬비 20℃', '바람 6.4m/s', '파도 1.0~1.6m'], reason: '바람 옆에 파도');
+    expect(TodayPick.fromJson(todayJson(weather: false, wave: false)).chips, ['겨울 낮']);
+    expect(TodayPick.fromJson(todayJson(weather: false)).chips, ['겨울 낮', '파도 1.0~1.6m']);
   });
 
   test('카드 사진: 추천에 바다가 있으면 바다 사진, 없으면 추천 장소 사진 중 하나, 아무도 없으면 없음', () {

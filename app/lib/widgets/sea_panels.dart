@@ -1,107 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
-import '../controllers/load_status.dart';
 import '../logic/keep_all.dart';
 import '../logic/sea.dart';
 import '../models/sea_state.dart';
 import '../theme.dart';
 import 'external_link.dart';
 
-// 바다 값은 서버(GET /coast/sea)가 받아 온 예측값만 씁니다. 못 받으면 칸을 통째로 숨깁니다. (웹 SeaToday · PlaceSeaInfo 와 같음)
-
-/// 메인 "오늘의 제주" 상자 맨 아래 "지금 제주 바다": 권역 4곳의 파도 · 수온 + 한 줄 안내 + 공식 물때 링크
-class SeaTodayPanel extends StatelessWidget {
-  const SeaTodayPanel({super.key, required this.sea, required this.status});
-  final SeaState? sea;
-  final LoadStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = sea;
-    final summary = s == null ? null : seaSummary(s.areas);
-    if (status == LoadStatus.error || (status == LoadStatus.ready && summary == null)) return const SizedBox.shrink();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.05),
-        border: const Border(top: BorderSide(color: AppColors.line)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 2,
-              children: [
-                const Icon(Icons.waves, size: 20, color: AppColors.primary),
-                const Text(SeaText.heading, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                if (summary != null)
-                  Text('${SeaText.wave} ${summary.wave} · ${SeaText.temp} ${summary.temp}',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink))
-                else
-                  Text(keepAll(SeaText.loading), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              ],
-            ),
-            if (s != null && summary != null) ...[
-              const SizedBox(height: 8),
-              LayoutBuilder(builder: (context, box) {
-                // 넓으면 4칸 한 줄, 휴대폰은 2칸씩 두 줄
-                final perRow = box.maxWidth >= 600 ? 4 : 2;
-                final w = (box.maxWidth - 8 * (perRow - 1)) / perRow;
-                return Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [for (final a in s.areas) SizedBox(width: w, child: _AreaTile(area: a))],
-                );
-              }),
-              const SizedBox(height: 8),
-              Text(keepAll(SeaText.levelTip[summary.level] ?? ''), style: const TextStyle(fontSize: 12, color: AppColors.ink)),
-              const SizedBox(height: 2),
-              Text(keepAll(SeaText.source(updatedTime(s.updated))), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              LinkText(label: SeaText.tideLink, url: s.tideUrl),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AreaTile extends StatelessWidget {
-  const _AreaTile({required this.area});
-  final SeaArea area;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(area.area, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.muted)),
-              ),
-              SeaLevelTag(level: area.waveLevel),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text('${area.waveHeightM.toStringAsFixed(1)}m · ${area.waterTempC.round()}℃',
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink)),
-        ],
-      ),
-    );
-  }
-}
+// 바다 값은 서버(GET /coast/sea)가 받아 온 값(기상청 관측 · Open-Meteo 예측)만 씁니다. 못 받으면 칸을 통째로 숨깁니다. (웹 PlaceSeaInfo 와 같음)
 
 /// 파도 단계 이름표. 잔잔 · 보통은 바다색, 높음은 돌색, 거침은 눈에 띄는 빨강
 class SeaLevelTag extends StatelessWidget {
@@ -168,7 +74,7 @@ class PlaceSeaInfo extends StatelessWidget {
               const SizedBox(height: 4),
               Text(keepAll(SeaText.levelTip[here.waveLevel] ?? ''), style: const TextStyle(fontSize: 14, color: AppColors.ink)),
               const SizedBox(height: 2),
-              Text(keepAll(SeaText.source(updatedTime(s.updated))), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(keepAll(SeaText.source(updatedTime(s.updated), s.source)), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               LinkText(label: SeaText.tideLink, url: s.tideUrl),
             ],
           ),

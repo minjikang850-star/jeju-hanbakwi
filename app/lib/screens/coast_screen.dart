@@ -4,7 +4,6 @@ import '../app_scope.dart';
 import '../brand.dart';
 import '../controllers/coast_controller.dart';
 import '../controllers/load_status.dart';
-import '../controllers/sea_controller.dart';
 import '../controllers/sun_controller.dart';
 import '../controllers/today_controller.dart';
 import '../logic/coast_filter.dart';
@@ -17,7 +16,6 @@ import '../widgets/coast_hero.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/state_views.dart';
 import '../widgets/story_widgets.dart';
-import '../widgets/sea_panels.dart';
 import '../widgets/sun_panels.dart';
 import '../widgets/tag_chips.dart';
 import '../widgets/today_card.dart';
@@ -38,7 +36,6 @@ class CoastScreen extends StatefulWidget {
 class _CoastScreenState extends State<CoastScreen> {
   late final CoastController _coast;
   late final SunController _sun;
-  late final SeaController _sea;
   late final TodayController _today;
   final _search = TextEditingController();
 
@@ -52,7 +49,6 @@ class _CoastScreenState extends State<CoastScreen> {
     final api = AppScope.of(context).api;
     _coast = CoastController(api: api)..load();
     _sun = SunController(api: api)..load();
-    _sea = SeaController(api: api)..load();
     _today = TodayController(api: api)..load();
   }
 
@@ -60,7 +56,6 @@ class _CoastScreenState extends State<CoastScreen> {
   void dispose() {
     _coast.dispose();
     _sun.dispose();
-    _sea.dispose();
     _today.dispose();
     _search.dispose();
     super.dispose();
@@ -82,7 +77,7 @@ class _CoastScreenState extends State<CoastScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListenableBuilder(
-        listenable: Listenable.merge([_coast, _sun, _sea, _today]),
+        listenable: Listenable.merge([_coast, _sun, _today]),
         builder: (context, _) {
           final c = _coast;
           // 카드가 많지 않아(50곳 미만) 한 번에 그립니다. 그래야 아래 섹션으로 바로 내려갈 수 있습니다.
@@ -101,27 +96,21 @@ class _CoastScreenState extends State<CoastScreen> {
                     },
                   ),
                   const SizedBox(height: 20),
-                  // 오늘의 바당 추천 + 오늘 제주 일출·일몰 + 지금 바다 — 한 상자로 붙이고 같은 바다색으로 맞춥니다. (웹과 같음)
+                  // 오늘의 바당 추천 + 오늘 제주 일출·일몰 — 한 상자로 붙이고 같은 바다색으로 맞춥니다. (웹과 같음)
                   // 추천은 사진 카드 하나만(누르면 추천 장소 화면), 일출·일몰은 누르면 그 명소만 거릅니다.
                   TodayCard(
                     pick: _today.pick,
                     status: _today.status,
                     onRetry: _today.load,
                     onOpen: (pick) => TodayScreen.open(context, pick: pick, all: c.places),
-                    footer: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SunTodayPanel(
-                          times: _sun.times,
-                          status: _sun.status,
-                          attached: true,
-                          onPick: (tag) {
-                            c.pickTag(tag);
-                            _scrollTo(_resultsKey);
-                          },
-                        ),
-                        SeaTodayPanel(sea: _sea.sea, status: _sea.status),
-                      ],
+                    footer: SunTodayPanel(
+                      times: _sun.times,
+                      status: _sun.status,
+                      attached: true,
+                      onPick: (tag) {
+                        c.pickTag(tag);
+                        _scrollTo(_resultsKey);
+                      },
                     ),
                   ),
                   const SizedBox(height: 32),
