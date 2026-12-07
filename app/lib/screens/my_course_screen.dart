@@ -445,6 +445,22 @@ class _Mine extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          // 시간표 다듬기: 출발 시각 (머무는 시간은 장소 줄마다)
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            children: [
+              const Text(MyCourseText.startLabel, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              DropdownButton<int>(
+                value: c.timetable.start,
+                isDense: true,
+                items: [for (final m in startChoices) DropdownMenuItem(value: m, child: Text(formatTime(m)))],
+                onChanged: (m) => m == null ? null : c.setStart(m),
+              ),
+              if (c.timetableChanged) TextButton(onPressed: c.resetTimetable, child: const Text(MyCourseText.resetTimetable)),
+            ],
+          ),
+          const SizedBox(height: 8),
           // 가까운 순서로 정리: 3곳 이상일 때만 의미가 있어 그 전에는 누를 수 없음
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -570,7 +586,36 @@ class _StopRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(place.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text(keepAll('${stop.time} 도착 · ${place.kind} · ${stop.minutes}분 머무르기'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(keepAll('${stop.time} 도착 · ${place.kind} · '), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      ),
+                      // 머무는 시간: 누르면 고르기. 바꾸면 뒤 장소들의 도착 시각이 함께 바뀝니다
+                      PopupMenuButton<int>(
+                        tooltip: MyCourseText.stayLabel(place.title),
+                        initialValue: stop.minutes,
+                        onSelected: (m) => c.changeStay(place.id, m),
+                        itemBuilder: (context) => [
+                          for (final m in {...stayChoices, stop.minutes}.toList()..sort())
+                            PopupMenuItem(value: m, child: Text(MyCourseText.stayUnit(m))),
+                        ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                MyCourseText.stayUnit(stop.minutes),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                              ),
+                              const Icon(Icons.arrow_drop_down, size: 16, color: AppColors.primary),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

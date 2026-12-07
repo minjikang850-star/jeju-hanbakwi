@@ -248,7 +248,11 @@ class MyCourseText {
   static const drive = '이동 시간';
   static const stay = '머무는 시간';
   static const total = '예상 소요시간';
-  static const stayNote = '오전 9시에 출발해 해변·명소·맛집은 1시간, 포구는 40분 머문다고 어림했어요.';
+  static const stayNote = '처음에는 오전 9시 출발, 해변·명소·맛집 1시간 · 포구 40분 머무는 것으로 어림했어요. 출발 시각과 머무는 시간은 바꿀 수 있어요.';
+  static const startLabel = '출발 시각';
+  static String stayLabel(String title) => '$title 머무는 시간';
+  static String stayUnit(int m) => m >= 60 && m % 60 == 0 ? '${m ~/ 60}시간' : m > 60 ? '${m ~/ 60}시간 ${m % 60}분' : '$m분';
+  static const resetTimetable = '시간표 처음대로';
   static const titleLabel = '코스 이름';
   static const titlePlaceholder = '예: 동쪽 바다 하루';
   static const defaultTitle = '나만의 바당길';

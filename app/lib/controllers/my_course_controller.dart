@@ -76,7 +76,28 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
   bool get full => ids.length >= myCourseMax;
 
   /// 보여 줄 코스: 도로 정보가 있으면 그 거리·시간으로, 없으면 직선 어림.
-  Course get course => buildMyCourse(places, ids, _route?.legs, mode);
+  Course get course => buildMyCourse(places, ids, _route?.legs, mode, timetable);
+
+  /// 시간표 다듬기 (출발 시각 · 장소별 머무는 시간). 이 화면에서만 쓰고 서버에는 저장하지 않음
+  Timetable timetable = defaultTimetable;
+  bool get timetableChanged => timetable.start != defaultTimetable.start || timetable.stays.isNotEmpty;
+
+  void setStart(int start) {
+    timetable = (start: start, stays: timetable.stays);
+    notifyListeners();
+  }
+
+  void changeStay(int placeId, int minutes) {
+    for (final p in places) {
+      if (p.id == placeId) timetable = setStay(timetable, p, minutes);
+    }
+    notifyListeners();
+  }
+
+  void resetTimetable() {
+    timetable = defaultTimetable;
+    notifyListeners();
+  }
 
   /// 이동수단 (car · transit · walk)
   String mode = 'car';
@@ -123,6 +144,7 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
 
   void clear() {
     title = '';
+    timetable = defaultTimetable;
     _change([]);
   }
 

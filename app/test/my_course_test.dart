@@ -11,6 +11,38 @@ import 'support.dart';
 void main() {
   final places = samplePlaces();
 
+  group('시간표 다듬기 (웹 myCourse.test.ts 와 같은 예)', () {
+    final a = places[0], b = places[6];
+
+    test('출발 시각을 바꾸면 모든 도착 시각이 함께 밀린다', () {
+      final base = buildMyCourse(places, [a.id, b.id]);
+      final late = buildMyCourse(places, [a.id, b.id], null, 'car', (start: 10 * 60 + 30, stays: const {}));
+      expect(late.stops[0].time, '10:30');
+      expect(toMinutes(late.stops[1].time) - toMinutes(base.stops[1].time), 90);
+    });
+
+    test('한 곳만 오래 머무르면 그 뒤만 늦어지고, 어림과 같은 값으로 되돌리면 기록이 지워진다', () {
+      final tt = setStay(defaultTimetable, a, 120);
+      final course = buildMyCourse(places, [a.id, b.id], null, 'car', tt);
+      final base = buildMyCourse(places, [a.id, b.id]);
+      expect(course.stops[0].minutes, 120);
+      expect(course.stops[0].time, base.stops[0].time);
+      expect(toMinutes(course.stops[1].time) - toMinutes(base.stops[1].time), 120 - stayMinutes[a.kind]!);
+      expect(setStay(tt, a, stayMinutes[a.kind]!).stays, isEmpty);
+    });
+
+    test('도로 구간을 받아도 바꾼 시간표를 따른다', () {
+      final course = buildMyCourse(places, [a.id, b.id], [RoadLeg(fromId: a.id, toId: b.id, km: 10.0, minutes: 20)], 'car', (start: 8 * 60, stays: {a.id: 30}));
+      expect(course.isRoad, isTrue);
+      expect(course.stops[0].time, '08:00');
+      expect(course.stops[0].minutes, 30);
+    });
+
+    test('머무는 시간 글자', () {
+      expect([20, 60, 90, 120].map(MyCourseText.stayUnit), ['20분', '1시간', '1시간 30분', '2시간']);
+    });
+  });
+
   group('가까운 순서로 정리 (sortNearest, 웹과 같은 예)', () {
     // 서쪽 → 동쪽으로 늘어선 가짜 장소 5곳 (경도만 다름)
     final line = [

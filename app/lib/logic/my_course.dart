@@ -12,6 +12,30 @@ const myTitleMax = 40;
 /// 머무는 시간 어림(분). 예상 소요시간 = 이동 + 머무는 시간
 const stayMinutes = {'해변': 60, '해안 명소': 60, '포구': 40, '맛집': 60};
 
+/// 시간표 다듬기: 출발 시각(자정부터 분)과 장소마다 바꾼 머무는 시간(장소 번호 → 분). 웹 Timetable 과 같음.
+/// 바꾸지 않은 곳은 stayMinutes 어림을 씁니다. 이 화면에서만 쓰고 서버에는 저장하지 않습니다.
+typedef Timetable = ({int start, Map<int, int> stays});
+const Timetable defaultTimetable = (start: startMinutes, stays: <int, int>{});
+
+/// 출발 시각 고르기: 오전 6시 ~ 오후 2시, 30분 간격
+final startChoices = [for (var i = 0; i < 17; i++) 6 * 60 + i * 30];
+
+/// 머무는 시간 고르기(분)
+const stayChoices = [20, 30, 40, 60, 90, 120, 180];
+
+int stayOf(CoastPlace place, Timetable timetable) => timetable.stays[place.id] ?? stayMinutes[place.kind] ?? 60;
+
+/// 한 곳의 머무는 시간을 바꿉니다. 종류별 어림과 같으면 바꾼 기록을 지웁니다.
+Timetable setStay(Timetable timetable, CoastPlace place, int minutes) {
+  final stays = {...timetable.stays};
+  if (minutes == (stayMinutes[place.kind] ?? 60)) {
+    stays.remove(place.id);
+  } else {
+    stays[place.id] = minutes;
+  }
+  return (start: timetable.start, stays: stays);
+}
+
 /// 끝에 더합니다. 이미 있거나 꽉 찼으면 그대로.
 List<int> addStop(List<int> ids, int id) => ids.contains(id) || ids.length >= myCourseMax ? ids : [...ids, id];
 
@@ -80,17 +104,17 @@ List<int> sortNearest(List<CoastPlace> places, List<int> ids) {
   return pathKm(places, order) < pathKm(places, ids) ? order : ids;
 }
 
-Course buildMyCourse(List<CoastPlace> places, List<int> ids, [List<RoadLeg>? legs, String mode = 'car']) {
+Course buildMyCourse(List<CoastPlace> places, List<int> ids, [List<RoadLeg>? legs, String mode = 'car', Timetable timetable = defaultTimetable]) {
   final byId = {for (final p in places) p.id: p};
   final picked = [for (final id in ids) if (byId[id] != null) byId[id]!];
-  var clock = startMinutes;
+  var clock = timetable.start;
   final stops = <CourseStop>[];
   for (var i = 0; i < picked.length; i++) {
     final place = picked[i];
     final after = i + 1 < picked.length ? picked[i + 1] : null;
     final km = after == null ? 0.0 : distanceKm(place, after);
     final NextMove? next = after == null ? null : (km: km, minutes: moveMinutes(km, mode));
-    final stay = stayMinutes[place.kind] ?? 60;
+    final stay = stayOf(place, timetable);
     stops.add(CourseStop(time: formatTime(clock), label: place.kind, minutes: stay, place: place, next: next));
     clock += stay + (next?.minutes ?? 0);
   }

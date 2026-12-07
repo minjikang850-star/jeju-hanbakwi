@@ -37,6 +37,27 @@ void main() {
     expect(c.sortNote, isNull);
   });
 
+  test('시간표 다듬기: 출발 시각 · 머무는 시간을 바꾸면 도착 시각이 다시 계산, 모두 비우면 처음대로', () async {
+    final c = make(FakeApi(), FakeAuth(loggedIn: false));
+    await c.load();
+    final ids = [c.places[0].id, c.places[6].id];
+    for (final id in ids) {
+      c.add(id);
+    }
+    final before = c.course.stops[1].time;
+    c.setStart(10 * 60);
+    expect(c.course.stops.first.time, '10:00');
+    expect(c.timetableChanged, isTrue);
+    c.changeStay(ids[0], 180);
+    expect(c.course.stops.first.minutes, 180);
+    expect(c.course.stops[1].time, isNot(before));
+    c.resetTimetable();
+    expect(c.course.stops[1].time, before);
+    c.setStart(7 * 60);
+    c.clear();
+    expect(c.timetableChanged, isFalse);
+  });
+
   test('고르면 직선 어림 → 도로 기준, 순서를 바꾸면 다시 묻는다', () async {
     final api = FakeApi();
     final c = make(api, FakeAuth(loggedIn: false));
