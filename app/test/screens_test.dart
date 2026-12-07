@@ -279,6 +279,36 @@ void main() {
     expect(api.routeCalls, hasLength(3));
   });
 
+  testWidgets('나만의 바당길 탭: 장소를 고르면 지도 아래에 정보 카드(소개 · 넣기 · 자세히 보기)', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos());
+    await pumpApp(tester, api);
+    await tester.tap(find.text(MyCourseText.short));
+    await tester.pumpAndSettle();
+    expect(find.text('해안 절경'), findsWidgets, reason: '지도 아래 점 색 설명');
+
+    final page = find.byType(Scrollable).first;
+    final search = find.widgetWithText(TextField, MyCourseText.searchPlaceholder);
+    await tester.scrollUntilVisible(search, 200, scrollable: page);
+    await tester.enterText(search, '성산일출봉');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, '성산일출봉'));
+    await tester.pumpAndSettle();
+
+    final seongsan = placeByTitle(api.places, '성산일출봉');
+    final detail = find.widgetWithText(TextButton, MyCourseText.detail);
+    await tester.scrollUntilVisible(detail, -200, scrollable: page);
+    expect(find.text(seongsan.oneLiner), findsOneWidget, reason: '누른 곳의 한 줄 소개');
+    // 정보 카드의 "코스에 넣기" (찾기 결과 줄의 버튼보다 위에 있는 첫 번째)
+    await tester.tap(find.widgetWithText(FilledButton, MyCourseText.add).first);
+    await tester.pumpAndSettle();
+    expect(find.text('1. 성산일출봉'), findsWidgets, reason: '넣으면 카드 이름 앞에 순서');
+    expect(find.widgetWithText(OutlinedButton, MyCourseText.remove), findsOneWidget);
+
+    await tester.tap(detail);
+    await tester.pumpAndSettle();
+    expect(find.text(PlaceText.basicHeading), findsOneWidget, reason: '자세히 보기 → 장소 상세');
+  });
+
   testWidgets('나만의 바당길 탭: 찾아서 넣고, 순서 바꾸고, 합계 · 저장 · 저장한 목록', (tester) async {
     final api = FakeApi(places: placesWithoutPhotos());
     await pumpApp(tester, api);

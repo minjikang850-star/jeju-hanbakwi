@@ -7,16 +7,20 @@ import '../config.dart';
 import '../controllers/load_status.dart';
 import '../controllers/my_course_controller.dart';
 import '../controllers/saved_places_controller.dart';
+import '../logic/coast_filter.dart';
 import '../logic/course.dart';
+import '../logic/map_category.dart';
 import '../logic/my_course.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
+import '../widgets/coast_photo.dart';
 import '../widgets/external_link.dart';
 import '../widgets/footer_note.dart';
 import '../widgets/map_parts.dart';
 import '../widgets/my_course_map.dart';
 import '../widgets/state_views.dart';
 import '../widgets/travel_mode_picker.dart';
+import 'place_detail_screen.dart';
 
 /// "나만의 바당길 만들기" (웹의 /coast/my). 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
 /// 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 공유 링크를 복사합니다.
@@ -158,8 +162,10 @@ class _Picker extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
+        const MapLegend(),
+        const SizedBox(height: 4),
         const Text(MyCourseText.mapHint, style: TextStyle(fontSize: 12, color: AppColors.muted)),
-        if (tapped != null) ...[const SizedBox(height: 8), _TappedCard(c: c, place: tapped)],
+        if (tapped != null) ...[const SizedBox(height: 8), _TappedCard(c: c, saved: saved, place: tapped)],
         const SizedBox(height: 12),
         _SavedPlaces(c: c, saved: saved),
         const SizedBox(height: 16),
@@ -277,35 +283,89 @@ class _ResultRow extends StatelessWidget {
   }
 }
 
-/// 지도에서 누른 장소: 이름 · 종류 · 주소와 넣기/빼기
+/// 지도에서 누른 장소 (웹의 지도 말풍선): 사진 · 종류 · 이름 · 소개 · 해시태그와 넣기/빼기 · 자세히 보기.
+/// 휴대폰 지도는 작아서 말풍선 대신 지도 바로 아래에 카드로 보여 줍니다.
 class _TappedCard extends StatelessWidget {
-  const _TappedCard({required this.c, required this.place});
+  const _TappedCard({required this.c, required this.saved, required this.place});
   final MyCourseController c;
+  final SavedPlacesController saved;
   final CoastPlace place;
 
   @override
   Widget build(BuildContext context) {
     final no = c.ids.indexOf(place.id);
+    final color = AppColors.category[mapCategoryOf(kind: place.kind, tags: place.tags)]!;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-        child: Row(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(no >= 0 ? '${no + 1}. ${place.title}' : place.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  Text('${place.kind} · ${place.address}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                ],
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(width: 84, height: 84, child: CoastPhoto(place: place, iconSize: 28)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${badgeOf(kind: place.kind, tags: place.tags)} · ${place.area}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                            ),
+                          ),
+                          if (saved.isSaved(place.id))
+                            const Text('  ♥ ${SavedText.heading}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.heart)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        no >= 0 ? '${no + 1}. ${place.title}' : place.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                      ),
+                      if (place.oneLiner.isNotEmpty)
+                        Text(place.oneLiner, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted)),
+                      if (place.tags.isNotEmpty)
+                        Text(
+                          place.tags.take(3).map((t) => '#$t').join(' '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: AppColors.secondary),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            if (no >= 0)
-              OutlinedButton(onPressed: () => c.remove(place.id), child: const Text(MyCourseText.remove))
-            else if (c.full)
-              const Text(MyCourseText.full, style: TextStyle(fontSize: 12, color: AppColors.secondary))
-            else
-              _addButton(c, place),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                if (no >= 0)
+                  OutlinedButton(onPressed: () => c.remove(place.id), child: const Text(MyCourseText.remove))
+                else if (c.full)
+                  const Flexible(child: Text(MyCourseText.full, style: TextStyle(fontSize: 12, color: AppColors.secondary)))
+                else
+                  _addButton(c, place),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => PlaceDetailScreen.open(context, place: place, all: c.places),
+                  child: const Text(MyCourseText.detail),
+                ),
+              ],
+            ),
           ],
         ),
       ),

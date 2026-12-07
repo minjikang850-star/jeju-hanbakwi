@@ -223,7 +223,9 @@ class MyCourseText {
   static const eyebrow = '내가 고른 바다로 잇는 하루';
   static const title = '나만의 바당길 만들기';
   static const subtitle = '지도나 검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꿔 보세요. 이동거리와 예상 소요시간을 바로 계산해 드려요.';
-  static const mapHint = '점에 커서를 올리면 장소 이름이 보이고, 누르면 코스에 넣거나 뺄 수 있어요. 마우스 휠로 확대·축소해요.';
+  static const mapHint = "점을 누르면 지도 아래에 장소 정보와 '코스에 넣기' 버튼이 나와요. 점 색은 장소 종류예요.";
+  static const legendLabel = '지도 점 색';
+  static const detail = '자세히 보기';
   static const searchLabel = '장소 찾기';
   static const searchPlaceholder = '이름이나 동네로 찾기 (예: 함덕, 포구, 횟집)';
   static const add = '코스에 넣기';

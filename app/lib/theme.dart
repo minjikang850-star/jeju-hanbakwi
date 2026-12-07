@@ -13,6 +13,17 @@ class AppColors {
   static const line = Color(0xFFE8E3D7); // sand beige: 테두리
   static const sand = Color(0xFFF7F5EF); // warm ivory: 페이지 바탕
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
+  static const heart = Color(0xFFE11D48); // 찜(♥): 지도 · 버튼에서 한눈에 보이는 진한 빨강
+
+  /// 나만의 바당길 지도의 점 색 — 장소 종류(logic/map_category.dart)마다 하나. 하트 빨강과 겹치지 않게 골랐습니다.
+  static const category = {
+    'water': Color(0xFF1E88C8), // 물놀이
+    'boat': Color(0xFF6A4FC0), // 배 타기
+    'cliff': Color(0xFF2E8B57), // 해안 절경
+    'port': primary, // 포구·이야기
+    'food': secondary, // 맛집
+    'cafe': Color(0xFFD08A12), // 카페
+  };
 }
 
 class AppRadius {

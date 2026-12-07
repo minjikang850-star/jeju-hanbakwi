@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../brand.dart';
 import '../logic/course.dart';
+import '../logic/map_category.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
 import 'map_parts.dart';
 
-/// 나만의 바당길 지도 (웹의 MyCourseMap). 모든 장소를 작은 점으로, 코스에 넣은 곳은 순서 번호 핀으로 그리고 선으로 잇습니다.
+/// 나만의 바당길 지도 (웹의 MyCourseMap). 모든 장소를 종류별 색 점으로, 코스에 넣은 곳은 순서 번호 핀으로 그리고 선으로 잇습니다.
 /// 점이나 핀을 누르면 [onTap] — 화면이 지도 아래에 "코스에 넣기/빼기" 카드를 보여 줍니다.
 class MyCourseMap extends StatefulWidget {
   const MyCourseMap({
@@ -104,7 +106,7 @@ class _MyCourseMapState extends State<MyCourseMap> {
                   height: 28,
                   child: GestureDetector(
                     onTap: () => widget.onTap(p.id),
-                    child: Tooltip(message: p.title, child: Center(child: _Dot(meal: p.kind == '맛집', active: widget.active == p.id))),
+                    child: Tooltip(message: p.title, child: Center(child: _Dot(color: AppColors.category[mapCategoryOf(kind: p.kind, tags: p.tags)]!, active: widget.active == p.id))),
                   ),
                 ),
           ],
@@ -116,8 +118,8 @@ class _MyCourseMapState extends State<MyCourseMap> {
               if (!order.containsKey(p.id) && saved.contains(p.id))
                 Marker(
                   point: LatLng(p.lat, p.lng),
-                  width: 30,
-                  height: 30,
+                  width: 38,
+                  height: 38,
                   child: GestureDetector(
                     onTap: () => widget.onTap(p.id),
                     child: Tooltip(message: '♥ ${p.title}', child: Center(child: _Heart(active: widget.active == p.id))),
@@ -156,46 +158,71 @@ class _MyCourseMapState extends State<MyCourseMap> {
   }
 }
 
-/// 아직 고르지 않은 장소의 작은 점. 구경할 곳 = primary, 맛집 = secondary 테두리, 고른 점은 ink 로 채움.
+/// 아직 고르지 않은 장소의 점. 색은 장소 종류, 흰 테두리. 누른 점은 크게 하고 진한 테두리를 둘러 어디를 골랐는지 보이게.
 class _Dot extends StatelessWidget {
-  const _Dot({required this.meal, required this.active});
-  final bool meal;
+  const _Dot({required this.color, required this.active});
+  final Color color;
   final bool active;
 
   @override
   Widget build(BuildContext context) {
-    final size = active ? 20.0 : 16.0;
+    final size = active ? 22.0 : 16.0;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: active ? AppColors.ink : Colors.white,
+        color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: meal ? AppColors.secondary : AppColors.primary, width: 3),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 1))],
+        border: Border.all(color: active ? AppColors.ink : Colors.white, width: active ? 3 : 2),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 4, offset: const Offset(0, 1))],
       ),
     );
   }
 }
 
-/// 찜한 곳의 하트 표시. 고른 하트는 조금 크게.
+/// 찜한 곳의 하트. 동그라미 없이 하트 모양만, 진한 빨강으로. 흰 하트를 뒤에 조금 크게 깔아 테두리처럼 보이게 합니다.
 class _Heart extends StatelessWidget {
   const _Heart({required this.active});
   final bool active;
 
   @override
   Widget build(BuildContext context) {
-    final size = active ? 30.0 : 26.0;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: active ? Border.all(color: AppColors.ink, width: 2) : null,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 5, offset: const Offset(0, 1))],
+    final size = active ? 32.0 : 26.0;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Icon(Icons.favorite, size: size + 4, color: Colors.white, shadows: const [Shadow(color: Color(0x73000000), blurRadius: 3, offset: Offset(0, 1))]),
+        Icon(Icons.favorite, size: size, color: AppColors.heart),
+      ],
+    );
+  }
+}
+
+/// 지도 아래 점 색 설명 (웹의 MapLegend)
+class MapLegend extends StatelessWidget {
+  const MapLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(fontSize: 12, color: AppColors.muted);
+    return Semantics(
+      label: MyCourseText.legendLabel,
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 4,
+        children: [
+          for (final c in mapCategories)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.category[c.key], shape: BoxShape.circle)),
+                const SizedBox(width: 4),
+                Text(c.label, style: style),
+              ],
+            ),
+          const Text('♥ ${SavedText.heading}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.heart)),
+        ],
       ),
-      child: Icon(Icons.favorite, size: size * 0.6, color: AppColors.secondary),
     );
   }
 }

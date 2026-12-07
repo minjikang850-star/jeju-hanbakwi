@@ -322,14 +322,14 @@ class _SaveHeart extends StatelessWidget {
             on
                 ? FilledButton.icon(
                     onPressed: () => saved.toggle(placeId),
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.secondary, visualDensity: VisualDensity.compact),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.heart, visualDensity: VisualDensity.compact),
                     icon: const Icon(Icons.favorite, size: 18),
                     label: Text(label),
                   )
                 : OutlinedButton.icon(
                     onPressed: saved.auth.configured || saved.loggedIn ? () => saved.toggle(placeId) : null,
                     style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                    icon: const Icon(Icons.favorite_border, size: 18, color: AppColors.secondary),
+                    icon: const Icon(Icons.favorite_border, size: 18, color: AppColors.heart),
                     label: Text(label),
                   ),
             if (saved.error != null)
