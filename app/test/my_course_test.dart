@@ -16,30 +16,17 @@ void main() {
 
     test('출발 시각을 바꾸면 모든 도착 시각이 함께 밀린다', () {
       final base = buildMyCourse(places, [a.id, b.id]);
-      final late = buildMyCourse(places, [a.id, b.id], null, 'car', (start: 10 * 60 + 30, stays: const {}));
+      final late = buildMyCourse(places, [a.id, b.id], null, 'car', 10 * 60 + 30);
       expect(late.stops[0].time, '10:30');
       expect(toMinutes(late.stops[1].time) - toMinutes(base.stops[1].time), 90);
     });
 
-    test('한 곳만 오래 머무르면 그 뒤만 늦어지고, 어림과 같은 값으로 되돌리면 기록이 지워진다', () {
-      final tt = setStay(defaultTimetable, a, 120);
-      final course = buildMyCourse(places, [a.id, b.id], null, 'car', tt);
-      final base = buildMyCourse(places, [a.id, b.id]);
-      expect(course.stops[0].minutes, 120);
-      expect(course.stops[0].time, base.stops[0].time);
-      expect(toMinutes(course.stops[1].time) - toMinutes(base.stops[1].time), 120 - stayMinutes[a.kind]!);
-      expect(setStay(tt, a, stayMinutes[a.kind]!).stays, isEmpty);
-    });
-
-    test('도로 구간을 받아도 바꾼 시간표를 따른다', () {
-      final course = buildMyCourse(places, [a.id, b.id], [RoadLeg(fromId: a.id, toId: b.id, km: 10.0, minutes: 20)], 'car', (start: 8 * 60, stays: {a.id: 30}));
+    test('도로 구간을 받아도 고른 출발 시각을 따르고, 머무는 시간은 종류별 어림 그대로', () {
+      final course = buildMyCourse(places, [a.id, b.id], [RoadLeg(fromId: a.id, toId: b.id, km: 10.0, minutes: 20)], 'car', 8 * 60);
       expect(course.isRoad, isTrue);
       expect(course.stops[0].time, '08:00');
-      expect(course.stops[0].minutes, 30);
-    });
-
-    test('머무는 시간 글자', () {
-      expect([20, 60, 90, 120].map(MyCourseText.stayUnit), ['20분', '1시간', '1시간 30분', '2시간']);
+      expect(course.stops[0].minutes, stayMinutes[a.kind]);
+      expect(toMinutes(course.stops[1].time), 8 * 60 + stayMinutes[a.kind]! + 20);
     });
   });
 

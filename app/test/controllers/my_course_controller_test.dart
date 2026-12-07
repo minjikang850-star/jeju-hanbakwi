@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/controllers/load_status.dart';
 import 'package:jeju_hanbakwi/controllers/my_course_controller.dart';
+import 'package:jeju_hanbakwi/logic/course.dart';
 
 import 'package:jeju_hanbakwi/models/my_course.dart';
 
@@ -37,7 +38,7 @@ void main() {
     expect(c.sortNote, isNull);
   });
 
-  test('시간표 다듬기: 출발 시각 · 머무는 시간을 바꾸면 도착 시각이 다시 계산, 모두 비우면 처음대로', () async {
+  test('출발 시각을 바꾸면 도착 시각이 다시 계산, 모두 비우면 처음대로', () async {
     final c = make(FakeApi(), FakeAuth(loggedIn: false));
     await c.load();
     final ids = [c.places[0].id, c.places[6].id];
@@ -47,15 +48,9 @@ void main() {
     final before = c.course.stops[1].time;
     c.setStart(10 * 60);
     expect(c.course.stops.first.time, '10:00');
-    expect(c.timetableChanged, isTrue);
-    c.changeStay(ids[0], 180);
-    expect(c.course.stops.first.minutes, 180);
     expect(c.course.stops[1].time, isNot(before));
-    c.resetTimetable();
-    expect(c.course.stops[1].time, before);
-    c.setStart(7 * 60);
     c.clear();
-    expect(c.timetableChanged, isFalse);
+    expect(c.start, startMinutes);
   });
 
   test('고르면 직선 어림 → 도로 기준, 순서를 바꾸면 다시 묻는다', () async {

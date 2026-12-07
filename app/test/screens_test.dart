@@ -8,7 +8,6 @@ import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/sea_state.dart';
 import 'package:jeju_hanbakwi/screens/place_detail_screen.dart';
 import 'package:jeju_hanbakwi/screens/today_screen.dart';
-import 'package:jeju_hanbakwi/logic/keep_all.dart';
 import 'package:jeju_hanbakwi/logic/official.dart';
 import 'package:jeju_hanbakwi/widgets/card_grid.dart';
 import 'package:jeju_hanbakwi/widgets/coast_card.dart';
@@ -379,7 +378,7 @@ void main() {
     expect(findText(MyCourseText.saved), findsOneWidget);
   });
 
-  testWidgets('나만의 바당길 탭: 시간표 다듬기 — 출발 시각 · 머무는 시간을 고르면 도착 시각이 바뀜', (tester) async {
+  testWidgets('나만의 바당길 탭: 출발 시각을 고르면 도착 시각이 바뀌고, 머무는 시간 고르기는 없음', (tester) async {
     final api = FakeApi(places: placesWithoutPhotos());
     await pumpApp(tester, api);
     await tester.tap(findText(MyCourseText.short));
@@ -402,24 +401,9 @@ void main() {
     await tester.tap(find.text('10:30').last);
     await tester.pumpAndSettle();
     expect(findTextContaining('10:30 도착'), findsOneWidget);
-    expect(findText(MyCourseText.resetTimetable), findsOneWidget);
-
-    // 첫 곳 머무는 시간 1시간 → 3시간: 둘째 도착이 2시간 늦어짐
-    final second = tester.widgetList<Text>(find.byType(Text)).map((t) => (t.data ?? '').replaceAll(wordJoiner, '')).firstWhere((t) => t.contains('도착') && !t.contains('10:30'));
-    await tester.tap(find.byTooltip(MyCourseText.stayLabel('함덕해수욕장')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(MyCourseText.stayUnit(180)).last);
-    await tester.pumpAndSettle();
-    expect(findText(MyCourseText.stayUnit(180)), findsOneWidget);
-    final hhmm = RegExp(r'(\d\d):(\d\d)').firstMatch(second.replaceAll(wordJoiner, ''))!;
-    final later = (int.parse(hhmm[1]!) * 60 + int.parse(hhmm[2]!) + 120);
-    final want = '${(later ~/ 60).toString().padLeft(2, '0')}:${(later % 60).toString().padLeft(2, '0')} 도착';
-    expect(findTextContaining(want), findsOneWidget);
-
-    // 처음대로
-    await tester.tap(findText(MyCourseText.resetTimetable));
-    await tester.pumpAndSettle();
-    expect(findTextContaining('09:00 도착'), findsOneWidget);
+    // 머무는 시간은 종류별 어림 글자로만 (고르기 없음)
+    expect(findTextContaining('10:30 도착 · 해변 · 60분 머무르기'), findsOneWidget);
+    expect(find.byType(PopupMenuButton<int>), findsNothing);
   });
 
   testWidgets('장소 상세: 하트로 찜 → 나만의 바당길에 추가하기 → 그 곳이 코스에, 찜한 곳 줄', (tester) async {
