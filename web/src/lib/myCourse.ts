@@ -32,6 +32,54 @@ export function moveStop(ids: number[], index: number, dir: -1 | 1): number[] {
   return next;
 }
 
+/** 들르는 순서대로 이은 직선 거리 합(km). 없는 번호는 건너뜀 */
+export function pathKm(places: CoastPlace[], ids: number[]): number {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const route = ids.map((id) => byId.get(id)).filter((p): p is CoastPlace => p !== undefined);
+  let km = 0;
+  for (let i = 1; i < route.length; i++) km += distanceKm(route[i - 1], route[i]);
+  return Math.round(km * 10) / 10;
+}
+
+/**
+ * "가까운 순서로 정리": 첫 장소(출발)는 그대로 두고, 나머지를 직선 거리 합이 짧아지게 바꿉니다.
+ * 1) 지금 자리에서 가장 가까운 곳을 차례로 고르고(가까운 이웃), 2) 두 구간을 뒤집어 더 짧아지면 바꾸기(2-opt)를 되풀이합니다.
+ * 10곳 이하라 금방 끝나고, 결과가 원래보다 길면 원래 순서를 그대로 돌려줍니다.
+ */
+export function sortNearest(places: CoastPlace[], ids: number[]): number[] {
+  if (ids.length < 3) return ids;
+  const byId = new Map(places.map((p) => [p.id, p]));
+  if (ids.some((id) => !byId.has(id))) return ids;
+  const d = (x: number, y: number) => distanceKm(byId.get(x)!, byId.get(y)!);
+
+  // 1) 가까운 이웃
+  const order = [ids[0]];
+  const left = ids.slice(1);
+  while (left.length > 0) {
+    const here = order[order.length - 1];
+    let best = 0;
+    for (let i = 1; i < left.length; i++) if (d(here, left[i]) < d(here, left[best])) best = i;
+    order.push(...left.splice(best, 1));
+  }
+
+  // 2) 2-opt: i..j 구간을 뒤집어 짧아지면 바꿈 (출발점 0 은 고정, 끝은 열려 있음)
+  let improved = true;
+  while (improved) {
+    improved = false;
+    for (let i = 1; i < order.length - 1; i++) {
+      for (let j = i + 1; j < order.length; j++) {
+        const before = d(order[i - 1], order[i]) + (j + 1 < order.length ? d(order[j], order[j + 1]) : 0);
+        const after = d(order[i - 1], order[j]) + (j + 1 < order.length ? d(order[i], order[j + 1]) : 0);
+        if (after < before - 0.05) {
+          order.splice(i, j - i + 1, ...order.slice(i, j + 1).reverse());
+          improved = true;
+        }
+      }
+    }
+  }
+  return pathKm(places, order) < pathKm(places, ids) ? order : ids;
+}
+
 /**
  * 고른 순서대로 일정을 만듭니다. 오전 9시 출발, 장소마다 STAY_MINUTES 머묾.
  * 이동은 직선 어림(moveMinutes)이고, 도로 구간(legs)이 순서와 맞으면 실제 도로 값으로 바꿉니다.

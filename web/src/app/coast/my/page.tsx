@@ -3,7 +3,7 @@
 // "나만의 바당길 만들기". 지도·검색에서 가고 싶은 곳을 골라 코스에 넣고, 순서를 바꾸고,
 // 이동거리·예상 소요시간을 보고, 저장(로그인)하거나 링크로 공유합니다.
 import { useMemo, useState } from "react";
-import { Check, Clock, Hourglass, MapPin, Plus, Route, Share2, Trash2 } from "lucide-react";
+import { Check, Clock, Hourglass, MapPin, Plus, Route, Share2, Shuffle, Trash2 } from "lucide-react";
 import { ChipRow } from "@/components/ChipRow";
 import { MapLegend } from "@/components/MapLegend";
 import { MyCourseMapView } from "@/components/MyCourseMapView";
@@ -126,6 +126,16 @@ export default function MyCoursePage() {
                 <p className={`text-xs ${c.roadStatus === "error" ? "font-semibold text-secondary" : "text-muted"}`}>
                   {T.stayNote} {COURSE_TEXT.roadNote[c.roadStatus]} {TRAVEL_TEXT.note[c.mode]}
                 </p>
+                {/* 가까운 순서로 정리: 3곳 이상일 때만 의미가 있어 그 전에는 누를 수 없음 */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <button type="button" onClick={c.sortNear} disabled={stops.length < 3} className={btnOutline}>
+                    <Shuffle size={15} aria-hidden="true" />
+                    {T.sortNear}
+                  </button>
+                  <p role="status" className={`text-xs ${c.sortNote ? "font-semibold text-primary" : "text-muted"}`}>
+                    {c.sortNote ?? T.sortHint}
+                  </p>
+                </div>
                 <MyCourseStops
                   stops={stops}
                   legs={legs}

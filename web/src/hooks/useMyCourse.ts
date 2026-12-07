@@ -12,9 +12,11 @@ import {
   buildMyCourse,
   loadDraft,
   moveStop,
+  pathKm,
   parseAdd,
   parseShared,
   removeStop,
+  sortNearest,
   saveDraft,
   sharePath,
   type MyCourse,
@@ -33,6 +35,7 @@ export function useMyCourse() {
   const savedPlaces = useSavedPlaces(); // 찜한 곳(♥) — 지도에 하트로
   const [ids, setIds] = useState<number[]>([]);
   const [title, setTitle] = useState("");
+  const [sortNote, setSortNote] = useState<string | null>(null);
   const [mode, setMode] = useState<TravelMode>("car"); // 이동수단 (자차 · 대중교통 · 도보)
   const [shared, setShared] = useState(false); // 공유 링크로 들어왔는지 (안내 한 줄)
   const [loaded, setLoaded] = useState(false); // 주소의 코스를 한 번 읽었는지
@@ -120,12 +123,20 @@ export function useMyCourse() {
   const change = (next: number[]) => {
     setIds(next);
     setMessage(null);
+    setSortNote(null);
     saveDraft(window.localStorage, next);
   };
   const toggle = (id: number) => change(ids.includes(id) ? removeStop(ids, id) : addStop(ids, id));
   const add = (id: number) => change(addStop(ids, id));
   const remove = (id: number) => change(removeStop(ids, id));
   const move = (index: number, dir: -1 | 1) => change(moveStop(ids, index, dir));
+  // 가까운 순서로 정리: 바꾼 뒤 얼마나 줄었는지 한 줄로 알려 줍니다 (다른 고치기를 하면 지움)
+  const sortNear = () => {
+    const next = sortNearest(places, ids);
+    const before = pathKm(places, ids);
+    change(next);
+    setSortNote(next === ids ? MY_COURSE_TEXT.alreadySorted : MY_COURSE_TEXT.sorted(before, pathKm(places, next)));
+  };
   const clear = () => {
     change([]);
     setTitle("");
@@ -212,6 +223,8 @@ export function useMyCourse() {
     add,
     remove,
     move,
+    sortNear,
+    sortNote,
     clear,
     save,
     saving,

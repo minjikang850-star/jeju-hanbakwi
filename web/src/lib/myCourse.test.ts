@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCoastPlaces } from "./coast";
 import { distanceKm, summarizeCourse, toMinutes } from "./course";
-import { addStop, buildMyCourse, loadDraft, moveStop, MY_COURSE_MAX, MY_DRAFT_STORAGE, parseAdd, parseShared, removeStop, saveDraft, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
+import { addStop, buildMyCourse, loadDraft, moveStop, MY_COURSE_MAX, MY_DRAFT_STORAGE, parseAdd, parseShared, pathKm, removeStop, sortNearest, saveDraft, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
 
 const places = loadCoastPlaces();
 const [a, b, c] = [places[0], places[6], places[77]];
@@ -21,6 +21,38 @@ describe("고르기 · 빼기 · 순서 바꾸기", () => {
     expect(moveStop([1, 2, 3], 0, 1)).toEqual([2, 1, 3]);
     expect(moveStop([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
     expect(moveStop([1, 2, 3], 2, 1)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("가까운 순서로 정리 (sortNearest)", () => {
+  // 서쪽 → 동쪽으로 늘어선 가짜 장소 5곳 (경도만 다름)
+  const line = [126.2, 126.4, 126.6, 126.8, 127.0].map((lng, i) => ({ ...places[0], id: 900 + i, lat: 33.4, lng }));
+
+  it("첫 장소는 그대로, 나머지는 가까운 순서 — 왔다 갔다 하던 길이 짧아진다", () => {
+    const zigzag = [900, 904, 901, 903, 902];
+    const sorted = sortNearest(line, zigzag);
+    expect(sorted).toEqual([900, 901, 902, 903, 904]);
+    expect(pathKm(line, sorted)).toBeLessThan(pathKm(line, zigzag));
+  });
+
+  it("가운데에서 출발해도 출발점은 지키고, 한쪽을 다 돈 뒤 반대쪽으로", () => {
+    const sorted = sortNearest(line, [902, 900, 904, 901, 903]);
+    expect(sorted[0]).toBe(902);
+    expect(pathKm(line, sorted)).toBeCloseTo(pathKm(line, [902, 901, 900, 903, 904]), 0);
+  });
+
+  it("이미 가까운 순서 · 2곳 이하 · 없는 번호면 원래 배열 그대로 (같은 배열)", () => {
+    const already = [900, 901, 902, 903];
+    expect(sortNearest(line, already)).toBe(already);
+    const two = [904, 900];
+    expect(sortNearest(line, two)).toBe(two);
+    const unknown = [900, 1, 902];
+    expect(sortNearest(line, unknown)).toBe(unknown);
+  });
+
+  it("실제 데이터 10곳도 원래보다 길어지지 않음", () => {
+    const ids = places.slice(0, 10).map((p) => p.id).reverse();
+    expect(pathKm(places, sortNearest(places, ids))).toBeLessThanOrEqual(pathKm(places, ids));
   });
 });
 
