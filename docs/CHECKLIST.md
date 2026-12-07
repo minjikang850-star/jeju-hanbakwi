@@ -397,7 +397,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 |---|---|---|
 | 로고 그림 · 두 줄 문구를 상단에 (발자국 아이콘 대신) | ✅ `components/BrandLogo.tsx`, PC · 휴대폰(375px) 상단 화면 확인 | ✅ `widgets/island_mark.dart`(그림 파일 · 패키지 없이 같은 좌표로 그림) + `BrandLogo`, 앱 웹 빌드 휴대폰(390px) 상단 · 넓은 화면 왼쪽 메뉴 확인 |
 | lint · tsc · test(150) · build / flutter analyze · test(195) | ✅ | ✅ 새 경고 없음 · 확인 뒤 env.json 빌드로 되돌림 |
-| 운영 배포 | ⏳ 아직 | ⏳ 앱 빌드로만 반영 |
+| 운영 배포 (jeju-hanbakwi-web-five) | ✅ 2026-12-07 — /, /coast/my, /coast/course, /coast/1 200, 운영 화면 상단에 섬 로고 + 두 줄 문구 확인 | ⏳ 앱 빌드로만 반영 (앱 웹 빌드는 Vercel 프로젝트 없음) |
 
 ### my-jeju — 앱 지도 확대·축소 때 끊기고 지도가 비는 현상 (2026-12-07)
 
