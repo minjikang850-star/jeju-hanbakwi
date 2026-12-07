@@ -9,6 +9,7 @@ import { ApiError, deleteMyCourse, fetchMyCourses, saveMyCourse } from "@/lib/ap
 import { summarizeCourse, type TravelMode } from "@/lib/course";
 import { addStop, buildMyCourse, moveStop, parseAdd, parseShared, removeStop, sharePath, type MyCourse } from "@/lib/myCourse";
 import { MY_COURSE_TEXT } from "@/lib/brand";
+import { appendPage } from "@/lib/paging";
 import { useCoastPlaces } from "./useCoastPlaces";
 import { useRoadRoute } from "./useRoadRoute";
 import { useSavedPlaces } from "./useSavedPlaces";
@@ -30,6 +31,8 @@ export function useMyCourse() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<MyCourse[]>([]);
   const [savedStatus, setSavedStatus] = useState<SavedStatus>("idle");
+  const [savedNext, setSavedNext] = useState<number | null>(null); // 커서 페이징: 다음 묶음 (null 이면 끝)
+  const [savedMoreBusy, setSavedMoreBusy] = useState(false);
 
   // 장소 목록이 오면 주소의 ?ids=…&title=… 를 한 번 읽습니다. (없는 번호는 parseShared 가 뺌)
   useEffect(() => {
@@ -66,12 +69,28 @@ export function useMyCourse() {
     if (!token) return;
     setSavedStatus("loading");
     fetchMyCourses(token)
-      .then((items) => {
-        setSaved(items);
+      .then((page) => {
+        setSaved(page.items);
+        setSavedNext(page.next_cursor);
         setSavedStatus("ready");
       })
       .catch(() => setSavedStatus("error"));
   }, [token]);
+
+  // "더 보기": 앞 묶음의 next_cursor 다음부터 받아 뒤에 붙입니다.
+  async function loadMoreSaved() {
+    if (!token || savedNext === null || savedMoreBusy) return;
+    setSavedMoreBusy(true);
+    try {
+      const page = await fetchMyCourses(token, savedNext);
+      setSaved((list) => appendPage(list, page.items, (c) => c.id));
+      setSavedNext(page.next_cursor);
+    } catch (e) {
+      setMessage({ text: e instanceof ApiError ? e.message : MY_COURSE_TEXT.savedError, error: true });
+    } finally {
+      setSavedMoreBusy(false);
+    }
+  }
   useEffect(() => {
     // 토큰이 생기면(로그인) 서버에서 목록을 불러오는 일이라 effect 에서 부릅니다.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -182,6 +201,9 @@ export function useMyCourse() {
     saved,
     savedStatus,
     loadSaved,
+    savedHasMore: savedNext !== null,
+    savedMoreBusy,
+    loadMoreSaved,
     open,
     removeSaved,
     savedPlaces,

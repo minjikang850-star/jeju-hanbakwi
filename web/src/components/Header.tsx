@@ -3,8 +3,10 @@
 // 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 4개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Footprints, MapPinPlusInside, MessageCircle, Route, Waves, type LucideIcon } from "lucide-react";
-import { BRAND, NAV_ITEMS } from "@/lib/brand";
+import { Footprints, MapPinPlusInside, MessageCircle, Route, ShieldCheck, Waves, type LucideIcon } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { ADMIN_TEXT, BRAND, NAV_ITEMS } from "@/lib/brand";
 
 const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
   waves: Waves,
@@ -28,6 +30,8 @@ function activeHref(pathname: string) {
 export function Header() {
   const pathname = usePathname();
   const current = activeHref(pathname);
+  // 관리자 링크는 서버가 관리자라고 답한 사람에게만 보입니다. (막는 일은 서버가 함)
+  const isAdmin = useIsAdmin(useAuth().token).state === "yes";
 
   return (
     <>
@@ -40,6 +44,16 @@ export function Header() {
             </span>
             {BRAND.name}
           </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+              className="ml-auto mr-2 inline-flex items-center gap-1 rounded-pill border border-line px-3 py-1.5 text-xs font-bold text-ink hover:bg-sand md:order-last md:ml-2 md:mr-0"
+            >
+              <ShieldCheck size={14} aria-hidden="true" />
+              {ADMIN_TEXT.link}
+            </Link>
+          )}
           {/* 넓은 화면에서만 보이는 상단 메뉴 */}
           <nav aria-label="주요 메뉴" className="hidden gap-1 md:flex">
             {NAV_ITEMS.map((item) => {

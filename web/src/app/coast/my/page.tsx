@@ -266,6 +266,11 @@ function SavedList({ c }: { c: ReturnType<typeof useMyCourse> }) {
           ))}
         </ul>
       )}
+      {c.savedStatus === "ready" && c.savedHasMore && (
+        <button type="button" onClick={c.loadMoreSaved} disabled={c.savedMoreBusy} className="w-full rounded-pill border border-line py-2 text-sm font-bold hover:bg-sand disabled:opacity-50">
+          {c.savedMoreBusy ? T.savedMoreLoading : T.savedMore}
+        </button>
+      )}
     </div>
   );
 }

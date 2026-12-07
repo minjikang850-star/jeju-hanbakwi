@@ -6,6 +6,8 @@ import type { RoadLeg, TravelMode } from "./course";
 import type { ChatQuota, ChatReply, ChatTurn, KeyCheck } from "./chat";
 import type { SunTimes, TravelInfo } from "./place";
 import type { MyCourse } from "./myCourse";
+import type { AdminFilter, AdminPlace, PlaceBody } from "./admin";
+import { collectPages, pageQuery, type Page } from "./paging";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 
@@ -110,10 +112,9 @@ export async function checkAiKey(token: string, aiKey: string): Promise<KeyCheck
 
 // ---------- 나만의 바당길 (로그인 필요, docs/api.md 의 /me/courses) ----------
 
-/** 내가 저장한 바당길. 새로 저장한 것이 먼저 */
-export async function fetchMyCourses(token: string): Promise<MyCourse[]> {
-  const data = await sendWithAuth<{ items: MyCourse[] }>("/me/courses", { token });
-  return data.items;
+/** 내가 저장한 바당길 한 묶음. 새로 저장한 것이 먼저. cursor 는 앞 묶음의 next_cursor (커서 페이징) */
+export async function fetchMyCourses(token: string, cursor: number | null = null): Promise<Page<MyCourse>> {
+  return sendWithAuth<Page<MyCourse>>(`/me/courses${pageQuery({ cursor, size: 20 })}`, { token });
 }
 
 /** 저장. 없는 장소면 404, 너무 많이 저장했으면 code "too_many" 인 ApiError */
@@ -127,10 +128,13 @@ export async function deleteMyCourse(token: string, id: number): Promise<void> {
 
 // ---------- 찜한 곳 (로그인 필요, docs/api.md 의 /me/saved-places) ----------
 
-/** 내가 찜한 장소 번호. 최근에 찜한 것이 먼저 */
+/** 내가 찜한 장소 번호 전부. 최근에 찜한 것이 먼저.
+ *  하트를 그리려면 전부가 필요해서 next_cursor 가 null 이 될 때까지 50개씩 이어 받습니다. (찜은 200곳까지) */
 export async function fetchSavedPlaces(token: string): Promise<number[]> {
-  const data = await sendWithAuth<{ items: { place_id: number }[] }>("/me/saved-places", { token });
-  return data.items.map((i) => i.place_id);
+  const items = await collectPages((cursor) =>
+    sendWithAuth<Page<{ place_id: number }>>(`/me/saved-places${pageQuery({ cursor, size: 50 })}`, { token }),
+  );
+  return items.map((i) => i.place_id);
 }
 
 /** 찜하기 (이미 찜했으면 그대로). 너무 많으면 code "too_many" 인 ApiError */
@@ -155,4 +159,37 @@ export async function putConsent(token: string, version: string): Promise<Server
 /** 계정 삭제 · 탈퇴 (DELETE /me). 내 기록과 로그인 계정을 모두 지웁니다. 실패하면 code "delete_failed" 인 ApiError */
 export async function deleteAccount(token: string): Promise<void> {
   await sendWithAuth<void>("/me", { token }, { method: "DELETE" });
+}
+
+// ---------- 관리자: 해안·포구 관리 (docs/api.md 의 /admin, ADMIN_EMAILS 로 로그인한 사람만) ----------
+
+/** 관리자인가. 서버가 204 면 true, 403(관리자 아님) 이면 false. 그 밖의 오류는 ApiError */
+export async function checkAdmin(token: string): Promise<boolean> {
+  try {
+    await sendWithAuth<void>("/admin/check", { token });
+    return true;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 403) return false;
+    throw e;
+  }
+}
+
+/** 장소 목록 · 검색 한 묶음 (숨긴 곳 포함, 커서 페이징) */
+export async function fetchAdminPlaces(token: string, filter: AdminFilter, cursor: number | null = null): Promise<Page<AdminPlace>> {
+  const query = pageQuery({ q: filter.q.trim(), area: filter.area, kind: filter.kind, hidden: filter.hidden, cursor, size: 20 });
+  return sendWithAuth<Page<AdminPlace>>(`/admin/places${query}`, { token });
+}
+
+export async function createAdminPlace(token: string, body: PlaceBody): Promise<AdminPlace> {
+  return sendWithAuth<AdminPlace>("/admin/places", { token }, { method: "POST", body });
+}
+
+/** 보낸 칸만 고칩니다. { hidden: false } 면 되살리기 */
+export async function updateAdminPlace(token: string, id: number, changes: Partial<PlaceBody> & { hidden?: boolean }): Promise<AdminPlace> {
+  return sendWithAuth<AdminPlace>(`/admin/places/${id}`, { token }, { method: "PATCH", body: changes });
+}
+
+/** 지우기 = 숨기기 (서버가 진짜로 지우지 않음) */
+export async function hideAdminPlace(token: string, id: number): Promise<void> {
+  await sendWithAuth<void>(`/admin/places/${id}`, { token }, { method: "DELETE" });
 }
