@@ -12,6 +12,7 @@ import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
 import 'package:jeju_hanbakwi/models/consent.dart';
 import 'package:jeju_hanbakwi/models/my_course.dart';
+import 'package:jeju_hanbakwi/models/sea_state.dart';
 import 'package:jeju_hanbakwi/models/sun_times.dart';
 import 'package:jeju_hanbakwi/models/today_pick.dart';
 import 'package:jeju_hanbakwi/models/travel_info.dart';
@@ -48,6 +49,23 @@ const sunJson = {
   'sunset': '17:25',
   'source': '한국천문연구원',
   'source_url': 'https://astro.kasi.re.kr/life/pageView/9',
+};
+
+/// GET /coast/sea 의 답 (docs/api.md). 권역 4곳, 동부만 거친 바다
+const seaJson = {
+  'areas': [
+    {'area': '제주시', 'wave_height_m': 1.0, 'wave_period_s': 4.9, 'wave_level': 'moderate', 'water_temp_c': 17.2, 'water_feel': 'cold',
+     'tide': {'now_m': 0.1, 'trend': 'rising', 'next_high': '20:00', 'next_low': '02:00'}},
+    {'area': '동부', 'wave_height_m': 2.6, 'wave_period_s': 5.8, 'wave_level': 'rough', 'water_temp_c': 19.4, 'water_feel': 'cool', 'tide': null},
+    {'area': '서귀포시', 'wave_height_m': 1.3, 'wave_period_s': 6.0, 'wave_level': 'moderate', 'water_temp_c': 20.0, 'water_feel': 'cool',
+     'tide': {'now_m': -0.1, 'trend': 'falling', 'next_high': null, 'next_low': '15:00'}},
+    {'area': '서부', 'wave_height_m': 1.1, 'wave_period_s': 5.6, 'wave_level': 'moderate', 'water_temp_c': 19.5, 'water_feel': 'cool',
+     'tide': {'now_m': 0.2, 'trend': 'falling', 'next_high': '21:00', 'next_low': '16:00'}},
+  ],
+  'updated': '2026-12-07T14:00',
+  'source': 'Open-Meteo Marine',
+  'source_url': 'https://open-meteo.com/en/docs/marine-weather-api',
+  'tide_url': 'https://www.khoa.go.kr/swtc/main.do',
 };
 
 /// GET /coast/today 의 답 (docs/api.md). 장소는 시험용 데이터의 맛집 두 곳 (비·바람 주제).
@@ -132,6 +150,16 @@ class FakeApi extends ApiClient with FakeMyCourses {
     sunCalls++;
     if (failSun) throw const ApiException('일출·일몰 시각을 지금 가져올 수 없습니다.', statusCode: 503);
     return SunTimes.fromJson(sunJson);
+  }
+
+  bool failSea = false;
+  int seaCalls = 0;
+
+  @override
+  Future<SeaState> getSeaState() async {
+    seaCalls++;
+    if (failSea) throw const ApiException('바다 정보를 지금 가져올 수 없습니다.', statusCode: 503);
+    return SeaState.fromJson(seaJson);
   }
 
   bool failToday = false;

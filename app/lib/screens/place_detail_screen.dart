@@ -4,8 +4,10 @@ import '../app_scope.dart';
 import '../brand.dart';
 import '../controllers/load_status.dart';
 import '../controllers/place_info_controller.dart';
+import '../controllers/sea_controller.dart';
 import '../controllers/sun_controller.dart';
 import '../logic/place.dart';
+import '../logic/sea.dart';
 import '../models/coast_place.dart';
 import '../models/travel_info.dart';
 import '../theme.dart';
@@ -17,6 +19,7 @@ import '../widgets/footer_note.dart';
 import '../widgets/place_guide_notes.dart';
 import '../widgets/place_map.dart';
 import '../widgets/state_views.dart';
+import '../widgets/sea_panels.dart';
 import '../widgets/sun_panels.dart';
 import '../logic/keep_all.dart';
 
@@ -41,6 +44,7 @@ class PlaceDetailScreen extends StatefulWidget {
 class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   late final List<String> _spots = sunSpots(widget.place);
   late final SunController _sun = SunController(api: AppScope.of(context).api);
+  late final SeaController _sea = SeaController(api: AppScope.of(context).api);
   late final PlaceInfoController _info = PlaceInfoController(api: AppScope.of(context).api);
 
   @override
@@ -48,12 +52,15 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
     super.initState();
     // 일출·일몰 명소일 때만 공식 시각을 부릅니다.
     if (_spots.isNotEmpty) _sun.load();
+    // 바닷가일 때만 지금 바다 상태를 부릅니다. (맛집은 숨김)
+    if (showsSea(widget.place.kind)) _sea.load();
     _info.load(widget.place.id);
   }
 
   @override
   void dispose() {
     _sun.dispose();
+    _sea.dispose();
     _info.dispose();
     super.dispose();
   }
@@ -86,6 +93,10 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               ),
               const SizedBox(height: 28),
               const SectionTitle(PlaceText.travelHeading),
+              ListenableBuilder(
+                listenable: _sea,
+                builder: (context, _) => PlaceSeaInfo(kind: p.kind, area: p.area, sea: _sea.sea),
+              ),
               ListenableBuilder(
                 listenable: _sun,
                 builder: (context, _) => PlaceSunInfo(spots: _spots, times: _sun.times, status: _sun.status),

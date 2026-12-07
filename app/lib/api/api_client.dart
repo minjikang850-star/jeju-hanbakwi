@@ -12,6 +12,7 @@ import '../models/coast_place.dart';
 import '../models/coast_route.dart';
 import '../models/consent.dart';
 import '../models/my_course.dart';
+import '../models/sea_state.dart';
 import '../models/sun_times.dart';
 import '../models/today_pick.dart';
 import '../models/travel_info.dart';
@@ -53,6 +54,9 @@ class ApiClient {
 
   /// 오늘(한국 날짜) 제주 일출·일몰 (GET /coast/sun). 서버에 인증키가 없으면 503 → ApiException
   Future<SunTimes> getSunTimes() async => SunTimes.fromJson(await _get('/coast/sun') as Map<String, dynamic>);
+
+  /// 지금 바다 상태 — 권역별 파도 · 수온 · 물때 (GET /coast/sea). 못 받으면 503 → ApiException
+  Future<SeaState> getSeaState() async => SeaState.fromJson(await _get('/coast/sea') as Map<String, dynamic>);
 
   /// 오늘의 바당 추천 — 지금 시각 · 계절 · 날씨로 서버가 고른 주제와 장소 (GET /coast/today)
   Future<TodayPick> getTodayPick() async => TodayPick.fromJson(await _get('/coast/today') as Map<String, dynamic>);

@@ -345,6 +345,29 @@ class TodayText {
   static const sourcePrefix = '추천 근거:';
 }
 
+/// 지금 바다 상태 (GET /coast/sea). 단계 코드 → 문구. 웹 brand.ts 의 SEA_TEXT 와 같음
+class SeaText {
+  static const heading = '지금 제주 바다';
+  static String placeHeading(String area) => '$area 바다 지금';
+  static const wave = '파도';
+  static const temp = '수온';
+  static const level = {'calm': '잔잔', 'moderate': '보통', 'high': '높음', 'rough': '거침'};
+  static const levelTip = {
+    'calm': '물놀이 · 스노클링하기 좋은 바다예요.',
+    'moderate': '가벼운 물놀이는 괜찮아요. 아이와는 얕은 곳에서.',
+    'high': '파도가 높아요. 물놀이는 피하고 바다 구경 위주로.',
+    'rough': '바다가 거칠어요. 갯바위 · 방파제 · 물놀이는 피하세요.',
+  };
+  static const feel = {'cold': '차가움', 'cool': '선선', 'warm': '따뜻'};
+  static const tideTrend = {'rising': '물 들어오는 중', 'falling': '물 빠지는 중'};
+  static const high = '만조';
+  static const low = '간조';
+  static const tideUnknown = '물때는 국립해양조사원 바다누리에서 확인하세요.';
+  static const loading = '지금 바다 상태를 불러오는 중이에요...';
+  static String source(String time) => '$time 기준 · Open-Meteo 예측값 (물때는 추정)';
+  static const tideLink = '공식 물때 보기';
+}
+
 class HeroImage {
   static const src = 'https://images.unsplash.com/photo-1654784229968-b57e492882b4?w=2000&q=80';
   static const caption = '에메랄드빛 제주 바다';

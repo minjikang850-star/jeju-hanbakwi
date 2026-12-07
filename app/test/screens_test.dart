@@ -5,12 +5,14 @@ import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/models/coast_place.dart';
+import 'package:jeju_hanbakwi/models/sea_state.dart';
 import 'package:jeju_hanbakwi/screens/place_detail_screen.dart';
 import 'package:jeju_hanbakwi/screens/today_screen.dart';
 import 'package:jeju_hanbakwi/logic/official.dart';
 import 'package:jeju_hanbakwi/widgets/card_grid.dart';
 import 'package:jeju_hanbakwi/widgets/coast_card.dart';
 import 'package:jeju_hanbakwi/widgets/map_parts.dart';
+import 'package:jeju_hanbakwi/widgets/sea_panels.dart';
 import 'package:jeju_hanbakwi/widgets/today_card.dart';
 
 import 'package:jeju_hanbakwi/models/chat.dart';
@@ -156,6 +158,40 @@ void main() {
     expect(findText('일출 명소'), findsWidgets);
     await tester.scrollUntilVisible(findText('우도 잠수함'), 200);
     expect(findText('우도 잠수함'), findsOneWidget);
+  });
+
+  testWidgets('메인: 지금 제주 바다 — 권역 4곳 파도 · 수온 · 가장 거친 곳 안내', (tester) async {
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()));
+    expect(findText(SeaText.heading), findsOneWidget);
+    expect(findText('파도 1.0~2.6m · 수온 17~20℃'), findsOneWidget);
+    expect(findText('2.6m · 19℃'), findsOneWidget, reason: '동부 칸');
+    expect(findText(SeaText.levelTip['rough']!), findsOneWidget, reason: '가장 거친 곳 기준 안내');
+    expect(findText(SeaText.level['rough']!), findsOneWidget);
+  });
+
+  testWidgets('메인: 바다 상태를 못 받으면 그 칸만 숨김', (tester) async {
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos())..failSea = true);
+    expect(findText(SeaText.heading), findsNothing);
+    expect(findText(CoastText.title), findsOneWidget, reason: '메인의 나머지는 그대로');
+  });
+
+  testWidgets('상세: 바닷가는 그 권역 바다(파도 · 수온 · 물때), 맛집은 숨김', (tester) async {
+    final api = FakeApi(places: placesWithoutPhotos());
+    await pumpApp(tester, api);
+    await tester.enterText(find.byType(TextField), '성산일출봉');
+    await tester.tap(findText(CoastText.searchButton));
+    await tester.pumpAndSettle();
+    final card = find.widgetWithText(CoastCard, '성산일출봉');
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    final area = placesWithoutPhotos().firstWhere((p) => p.title == '성산일출봉').area;
+    expect(findText(SeaText.placeHeading(area)), findsOneWidget);
+    expect(findText(SeaText.tideLink), findsWidgets);
+
+    // 맛집이면 상자를 그리지 않음 (같은 바다 값을 줘도)
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: PlaceSeaInfo(kind: '맛집', area: area, sea: SeaState.fromJson(seaJson)))));
+    expect(findText(SeaText.placeHeading(area)), findsNothing);
   });
 
   testWidgets('상세: 여행 정보를 못 받아도 기본 정보는 보이고 안내 문구가 나온다', (tester) async {
