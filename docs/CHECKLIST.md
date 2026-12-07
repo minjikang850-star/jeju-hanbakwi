@@ -397,7 +397,10 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 앱 `/me/courses` 커서(20개씩 + 저장한 바당길 "더 보기"), `/me/saved-places` 는 50개씩 끝까지 이어 받음 (api_client → MyCourseController → my_course_screen) | ✅ flutter analyze (기존 material 안내만) · flutter test 174건(새 4건: 커서 주소 · 찜 이어 받기 · 같은 커서 멈춤 · 25개 더 보기 겹침 없음) / ✅ 로컬 앱 웹 빌드(:5050, API=로컬 서버, 휴대폰 크기) 첫 화면 · 요청 200 / ⏳ 로그인한 저장 목록 (:5050 에서 따로 구글 로그인 필요) · 안드로이드 기기 |
 | 앱 관리자 화면 | — 정한 범위 밖 (관리는 웹 `/admin` 에서) |
 | 이전 서버와의 호환: 아직 배포 안 된 서버는 `cursor` · `size` 를 모르고 전부 돌려줌 → `next_cursor` 가 없어 웹 · 앱 모두 "끝"으로 봄 | ✅ 코드 (null 이면 끝) |
-| 배포 서버(Vercel) 반영 · Vercel 환경변수 `ADMIN_EMAILS` | ⏳ 사용자 확인 뒤 |
+| 배포 (2026-12-07, 사용자 요청): Vercel 서버 프로젝트 Production 환경변수 `ADMIN_EMAILS` 추가 → 서버 → 웹 운영 배포 | ✅ `jeju-hanbakwi-api-nine` · `jeju-hanbakwi-web-five` |
+| 운영 서버: `/health` 200, `/coast` 135곳 · `/coast/36` 200, `/admin/check` · `/admin/places` · `/me/courses?size=` · `/me/saved-places?size=` 토큰 없이 · 틀린 토큰 401 | ✅ |
+| 운영 웹 `/admin`: 로그인 전 안내 · 콘솔 오류 없음 | ✅ 브라우저 |
+| 운영 웹에서 관리자로 로그인한 화면 · 저장한 바당길 더 보기 | ⏳ 운영 주소에서 따로 구글 로그인 필요 (로컬에서는 확인함) |
 
 ### my-jeju — 계정 삭제 (탈퇴) · 스토어 정책 대응 (2026-12-04)
 
