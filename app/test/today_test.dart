@@ -22,10 +22,10 @@ void main() {
         image: photo ? const CoastImage(src: 'https://example.com/a.jpg', author: '누구', license: 'CC0', page: '') : null,
       );
 
-  TodayPick pickOf(List<CoastPlace> places, {String date = '2026-12-07'}) {
+  TodayPick pickOf(List<CoastPlace> places) {
     final p = TodayPick.fromJson(todayJson());
     return TodayPick(
-      date: date,
+      date: p.date,
       season: p.season,
       timeLabel: p.timeLabel,
       weather: p.weather,
@@ -46,19 +46,15 @@ void main() {
     expect(TodayPick.fromJson(todayJson(weather: false)).chips, ['겨울 낮']);
   });
 
-  test('카드 사진: 추천의 바다 사진 → 전체의 바다 사진(날짜로 돌림) → 추천의 아무 사진 → 없음', () {
+  test('카드 사진: 추천에 바다가 있으면 바다 사진, 없으면 추천 장소 사진 중 하나, 아무도 없으면 없음', () {
     final food = place(1, '맛집');
     final sea = place(2, '해변');
     final noPhoto = place(3, '해변', photo: false);
-    expect(pickOf([food, noPhoto, sea]).coverOf()?.id, 2);
-    expect(pickOf([noPhoto, food]).coverOf()?.id, 1);
-    expect(pickOf([noPhoto]).coverOf(), isNull);
-
-    final seas = [for (final id in [10, 11, 12]) place(id, '해변')];
-    final today = pickOf([food]).coverOf([food, ...seas]);
-    final tomorrow = pickOf([food], date: '2026-12-08').coverOf([food, ...seas]);
-    expect([10, 11, 12], contains(today?.id));
-    expect(tomorrow?.id, isNot(today?.id));
+    expect(pickOf([food, noPhoto, sea]).cover?.id, 2);
+    expect(isSeaPhoto(sea), isTrue);
+    expect(pickOf([noPhoto, food]).cover?.id, 1);
+    expect(isSeaPhoto(food), isFalse);
+    expect(pickOf([noPhoto]).cover, isNull);
   });
 
   test('GET /coast/today 를 부른다', () async {

@@ -94,23 +94,22 @@ class _CoastScreenState extends State<CoastScreen> {
                     },
                   ),
                   const SizedBox(height: 20),
-                  // 오늘의 바당 추천 — 시각 · 계절 · 날씨로 서버가 고른 주제. 사진 카드 하나만, 누르면 추천 장소 화면으로
+                  // 오늘의 바당 추천 + 오늘 제주 일출·일몰 — 한 상자로 붙이고 같은 바다색으로 맞춥니다. (웹과 같음)
+                  // 추천은 사진 카드 하나만(누르면 추천 장소 화면), 일출·일몰은 누르면 그 명소만 거릅니다.
                   TodayCard(
                     pick: _today.pick,
                     status: _today.status,
-                    all: c.places,
                     onRetry: _today.load,
                     onOpen: (pick) => TodayScreen.open(context, pick: pick, all: c.places),
-                  ),
-                  const SizedBox(height: 20),
-                  // 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다.
-                  SunTodayPanel(
-                    times: _sun.times,
-                    status: _sun.status,
-                    onPick: (tag) {
-                      c.pickTag(tag);
-                      _scrollTo(_resultsKey);
-                    },
+                    footer: SunTodayPanel(
+                      times: _sun.times,
+                      status: _sun.status,
+                      attached: true,
+                      onPick: (tag) {
+                        c.pickTag(tag);
+                        _scrollTo(_resultsKey);
+                      },
+                    ),
                   ),
                   const SizedBox(height: 32),
                   const SectionTitle(CoastText.themesHeading),

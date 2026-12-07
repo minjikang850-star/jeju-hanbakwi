@@ -16,16 +16,19 @@ String _timeOf(String spot, SunTimes? times, LoadStatus status) {
 }
 
 String _statusText(SunTimes? times, LoadStatus status) => switch (status) {
-      LoadStatus.ready when times != null => '${times.date} · ${PlaceText.sunSource}',
-      LoadStatus.error => PlaceText.sunError,
-      _ => PlaceText.sunLoading,
-    };
+  LoadStatus.ready when times != null => '${times.date} · ${PlaceText.sunSource}',
+  LoadStatus.error => PlaceText.sunError,
+  _ => PlaceText.sunLoading,
+};
 
 /// 메인의 "오늘 제주 일출·일몰" 상자. 버튼을 누르면 일출·일몰 명소만 거릅니다. (웹의 SunToday)
 class SunTodayPanel extends StatelessWidget {
-  const SunTodayPanel({super.key, required this.times, required this.status, required this.onPick});
+  const SunTodayPanel({super.key, required this.times, required this.status, required this.onPick, this.attached = false});
   final SunTimes? times;
   final LoadStatus status;
+
+  /// true 면 오늘의 바당 추천 카드 아래에 붙는 모양: 자기 카드 없이 위쪽 선 + 추천 카드와 같은 바다색 톤
+  final bool attached;
 
   /// 고른 해시태그 (일출 → "일출", 일몰 → "노을")
   final ValueChanged<String> onPick;
@@ -33,33 +36,40 @@ class SunTodayPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [('일출', '일출'), ('일몰', '노을')];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                for (final (spot, tag) in items) ...[
-                  if (spot != '일출') const SizedBox(width: 10),
-                  Expanded(
-                    child: _SunBox(
-                      spot: spot,
-                      caption: '${PlaceText.sunTimeLabel[spot]} · ${PlaceText.sunHeading[spot]} 보기',
-                      time: _timeOf(spot, times, status),
-                      onTap: () => onPick(tag),
-                    ),
+    final body = Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (final (spot, tag) in items) ...[
+                if (spot != '일출') const SizedBox(width: 10),
+                Expanded(
+                  child: _SunBox(
+                    spot: spot,
+                    caption: '${PlaceText.sunTimeLabel[spot]} · ${PlaceText.sunHeading[spot]} 보기',
+                    time: _timeOf(spot, times, status),
+                    onTap: () => onPick(tag),
+                    sea: attached,
                   ),
-                ],
+                ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(_statusText(times, status), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-            LinkText(label: PlaceText.sunLink, url: times?.sourceUrl ?? SunTimes.officialUrl),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(_statusText(times, status), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          LinkText(label: PlaceText.sunLink, url: times?.sourceUrl ?? SunTimes.officialUrl),
+        ],
       ),
+    );
+    if (!attached) return Card(child: body);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.05),
+        border: const Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: body,
     );
   }
 }
@@ -95,17 +105,24 @@ class PlaceSunInfo extends StatelessWidget {
 }
 
 class _SunBox extends StatelessWidget {
-  const _SunBox({required this.spot, required this.caption, required this.time, this.onTap});
+  const _SunBox({required this.spot, required this.caption, required this.time, this.onTap, this.sea = false});
   final String spot;
   final String caption;
   final String time;
   final VoidCallback? onTap;
 
+  /// 추천 카드에 붙을 때의 바다색 톤 (흰 바탕 + 옅은 바다색 테두리). 아니면 따뜻한 돌 색
+  final bool sea;
+
   @override
   Widget build(BuildContext context) {
+    final accent = sea ? AppColors.primary : AppColors.secondary;
     return Material(
-      color: AppColors.jejustone.withValues(alpha: 0.15),
-      borderRadius: BorderRadius.circular(AppRadius.card),
+      color: sea ? AppColors.surface : AppColors.jejustone.withValues(alpha: 0.15),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: sea ? BorderSide(color: AppColors.primary.withValues(alpha: 0.15)) : BorderSide.none,
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -113,13 +130,16 @@ class _SunBox extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Row(
             children: [
-              Icon(sunIcon(spot), size: 28, color: AppColors.secondary),
+              Icon(sunIcon(spot), size: 28, color: accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(caption, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                    Text(
+                      caption,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent),
+                    ),
                     Text(time, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                   ],
                 ),

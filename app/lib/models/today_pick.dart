@@ -68,19 +68,11 @@ class TodayPick {
         if (weather != null) ...['${weather!.summary} ${weather!.temp}℃', '바람 ${weather!.wind}m/s'],
       ];
 
-  /// 메인 카드에 깔 바다 사진 한 장 (웹의 coverOf 와 같음).
-  /// 1) 추천 장소 중 바다 사진(맛집이 아닌 곳) → 2) 비 오는 날처럼 추천이 모두 가게면, 전체 장소의 바다 사진 중 날짜로 돌려 한 장
-  /// → 3) 사진 있는 추천 장소 → 4) 없으면 null (대체 색)
-  CoastPlace? coverOf([List<CoastPlace> all = const []]) {
-    bool isSea(CoastPlace p) => p.image != null && p.kind != '맛집';
+  /// 메인 카드에 깔 사진 한 장 — 추천 장소 안에서만 고릅니다 (웹의 coverOf 와 같음).
+  /// 추천에 바다가 있으면 그 바다 사진, 없으면(비 오는 날 가게만) 사진 있는 추천 장소 중 첫 곳, 하나도 없으면 null (대체 색)
+  CoastPlace? get cover {
     for (final p in places) {
-      if (isSea(p)) return p;
-    }
-    final seas = all.where(isSea).toList();
-    if (seas.isNotEmpty) {
-      final parsed = DateTime.tryParse(date);
-      final day = parsed == null ? 0 : DateTime.utc(parsed.year, parsed.month, parsed.day).millisecondsSinceEpoch ~/ 86400000;
-      return seas[day % seas.length];
+      if (isSeaPhoto(p)) return p;
     }
     for (final p in places) {
       if (p.image != null) return p;
@@ -88,3 +80,6 @@ class TodayPick {
     return null;
   }
 }
+
+/// 바다 사진으로 볼 곳 (맛집이 아닌 해변 · 해안 명소 · 포구)
+bool isSeaPhoto(CoastPlace p) => p.image != null && p.kind != '맛집';

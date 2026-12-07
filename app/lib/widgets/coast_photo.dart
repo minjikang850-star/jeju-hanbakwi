@@ -19,9 +19,12 @@ class KindLook {
 
 /// 장소 사진. 사진이 없거나 불러오기에 실패하면 종류별 색과 아이콘(대체 그림)을 보여 줍니다.
 class CoastPhoto extends StatelessWidget {
-  const CoastPhoto({super.key, required this.place, this.iconSize = 44});
+  const CoastPhoto({super.key, required this.place, this.iconSize = 44, this.alignment = Alignment.center});
   final CoastPlace place;
   final double iconSize;
+
+  /// 칸보다 사진이 클 때 어느 쪽을 남길지 (예: 납작한 칸의 바다 사진은 아래쪽)
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +40,7 @@ class CoastPhoto extends StatelessWidget {
     return Image.network(
       image.src,
       fit: BoxFit.cover,
+      alignment: alignment,
       // 한국관광공사 사진 서버는 CORS 허용을 보내지 않아, 웹 빌드에서는 <img> 로 대신 그립니다. (휴대폰 앱에는 영향 없음)
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       // 사진을 받아 오는 동안에도 대체 그림을 깔아 두면 빈 칸이 보이지 않습니다.
