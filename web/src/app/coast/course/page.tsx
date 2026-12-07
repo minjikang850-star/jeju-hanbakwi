@@ -1,6 +1,6 @@
 "use client";
 
-// "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·테마를 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
+// "바다 따라 한 바퀴" 코스 짜기. 시간·권역·동행·취향(→ 해시태그 여러 개)을 고르면 해안 명소 → 포구 → 맛집 일정을 만들어 줍니다.
 import { Clock, MapPin, RefreshCw } from "lucide-react";
 import { CourseMapView } from "@/components/CourseMapView";
 import { ModeIcon, TravelModePicker } from "@/components/TravelModePicker";
@@ -9,7 +9,7 @@ import { ErrorBox, Loading } from "@/components/States";
 import { chip } from "@/components/ui";
 import { useCourse } from "@/hooks/useCourse";
 import { COAST_AREAS } from "@/lib/coast";
-import { COMPANIONS, DURATIONS, formatDuration } from "@/lib/course";
+import { COMPANIONS, DURATIONS, formatDuration, tasteSummary } from "@/lib/course";
 import { COAST_TEXT, COURSE_TEXT, TRAVEL_TEXT } from "@/lib/brand";
 
 export default function CoursePage() {
@@ -17,6 +17,7 @@ export default function CoursePage() {
   const { stops, endTime } = c.course;
   const { legs, driveMinutes, driveKm } = c.summary;
   const road = c.course.basis === "road";
+  const tasteLine = tasteSummary(c.groups, c.tastes, c.picked);
 
   // 일정 카드를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
   const selectFromList = (i: number) => {
@@ -63,14 +64,58 @@ export default function CoursePage() {
             ))}
           </Choice>
           <TravelModePicker mode={c.mode} onChange={c.setMode} />
-          {/* 해시태그: 메인 화면과 같은 목록. 여기서는 넘기지 않고 줄을 바꿔 한눈에 봅니다. */}
-          <Choice label={COURSE_TEXT.tagLabel}>
-            {c.tags.map((t) => (
-              <button key={t} type="button" onClick={() => c.toggleTag(t)} aria-pressed={c.tag === t} className={chip(c.tag === t)}>
-                #{t}
-              </button>
-            ))}
-          </Choice>
+          {/* 취향 → 그 아래 자세한 해시태그. 해시태그가 너무 많아서 큰 취향부터 묻고, 둘 다 여러 개 고를 수 있습니다. */}
+          <div className="space-y-3" role="group" aria-label={COURSE_TEXT.tasteLabel}>
+            <h2 className="text-sm font-bold">{COURSE_TEXT.tasteLabel}</h2>
+            <div className="grid grid-cols-2 gap-2">
+              {c.groups.map((g) => {
+                const on = c.tastes.includes(g.key);
+                return (
+                  <button
+                    key={g.key}
+                    type="button"
+                    onClick={() => c.toggleTaste(g.key)}
+                    aria-pressed={on}
+                    className={`rounded-card border px-3 py-2 text-left transition-colors ${
+                      on ? "border-primary bg-primary text-white" : "border-line bg-surface hover:bg-primary/5"
+                    }`}
+                  >
+                    <span className="block text-sm font-bold">{g.label}</span>
+                    <span className={`block text-xs ${on ? "text-white/80" : "text-muted"}`}>{g.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {c.tastes.length === 0 ? (
+              <p className="text-xs text-muted">{COURSE_TEXT.tasteHint}</p>
+            ) : (
+              <>
+                {c.groups
+                  .filter((g) => c.tastes.includes(g.key))
+                  .map((g) => (
+                    <div key={g.key} className="space-y-1.5 rounded-card bg-primary/5 p-3" role="group" aria-label={COURSE_TEXT.tagLabel(g.label)}>
+                      <h3 className="text-xs font-bold text-primary">{COURSE_TEXT.tagLabel(g.label)}</h3>
+                      <div className="flex flex-wrap gap-1.5">
+                        {g.tags.map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => c.toggleTag(t)}
+                            aria-pressed={c.picked.includes(t)}
+                            className={chip(c.picked.includes(t))}
+                          >
+                            #{t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                <button type="button" onClick={c.clearTastes} className="text-xs font-semibold text-muted underline hover:text-ink">
+                  {COURSE_TEXT.clearTastes}
+                </button>
+              </>
+            )}
+          </div>
         </section>
 
         {/* 결과 */}
@@ -88,6 +133,7 @@ export default function CoursePage() {
                   <h2 className="text-xl font-extrabold">
                     {c.area} {c.duration} 코스{c.companion && ` · ${c.companion}`}
                   </h2>
+                  {tasteLine && <p className="text-sm font-semibold text-primary">{tasteLine}</p>}
                   <p className="text-sm text-muted">함께 가는 순서대로 이어 드렸어요</p>
                 </div>
                 <button

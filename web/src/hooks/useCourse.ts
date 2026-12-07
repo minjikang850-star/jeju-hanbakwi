@@ -1,9 +1,19 @@
 "use client";
 
-// 코스 화면의 상태(시간·권역·테마·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
+// 코스 화면의 상태(시간·권역·취향·해시태그·동행·몇 번째 코스)를 들고, 바뀔 때마다 코스를 다시 짭니다.
 import { useMemo, useState } from "react";
 import { popularTags, type CoastArea } from "@/lib/coast";
-import { applyRoadLegs, buildCourse, summarizeCourse, type Companion, type Duration, type TravelMode } from "@/lib/course";
+import {
+  applyRoadLegs,
+  buildCourse,
+  effectiveTags,
+  summarizeCourse,
+  tasteGroups,
+  type Companion,
+  type Duration,
+  type TasteKey,
+  type TravelMode,
+} from "@/lib/course";
 import { useCoastPlaces } from "./useCoastPlaces";
 import { useRoadRoute } from "./useRoadRoute";
 
@@ -11,7 +21,8 @@ export function useCourse() {
   const { places, status, retry } = useCoastPlaces();
   const [duration, setDuration] = useState<Duration>("하루");
   const [area, setArea] = useState<CoastArea>("동부");
-  const [tag, setTag] = useState<string | null>(null);
+  const [tastes, setTastes] = useState<TasteKey[]>([]); // 고른 취향 (여러 개)
+  const [picked, setPicked] = useState<string[]>([]); // 고른 해시태그 (여러 개)
   const [companion, setCompanion] = useState<Companion | null>(null);
   const [variant, setVariant] = useState(0);
   const [mode, setMode] = useState<TravelMode>("car"); // 이동수단 — 바꿔도 같은 장소로, 시간만 다시 셉니다
@@ -20,9 +31,12 @@ export function useCourse() {
 
   // 1) 직선 어림으로 장소와 순서를 정하고 → 2) 그 순서의 실제 도로 거리·시간을 서버에 물어 시각을 다시 맞춥니다.
   // 도로 정보가 오기 전이거나 못 받으면 직선 어림값 코스를 그대로 보여 줍니다.
+  // 취향별 해시태그는 메인 화면과 같은 목록(많이 쓰인 순)을 취향으로 나눈 것
+  const groups = useMemo(() => tasteGroups(popularTags(places)), [places]);
+  const tags = useMemo(() => effectiveTags(groups, tastes, picked), [groups, tastes, picked]);
   const draft = useMemo(
-    () => buildCourse(places, { duration, area, tag, companion, variant, mode }),
-    [places, duration, area, tag, companion, variant, mode],
+    () => buildCourse(places, { duration, area, tags, companion, variant, mode }),
+    [places, duration, area, tags, companion, variant, mode],
   );
   const road = useRoadRoute(
     useMemo(() => draft.stops.map((s) => s.place.id), [draft]),
@@ -30,22 +44,27 @@ export function useCourse() {
   );
   const course = useMemo(() => (road.route ? applyRoadLegs(draft, road.route.legs) : draft), [draft, road.route]);
   const summary = useMemo(() => summarizeCourse(course), [course]);
-  // 해시태그는 메인 화면(useCoastFilter)과 같은 목록·순서. 맛집 태그를 고르면 식사 칸을 그 맛집으로 채웁니다.
-  const tags = useMemo(() => popularTags(places), [places]);
 
   // 조건을 바꾸면 첫 번째 코스부터 다시 보여 줍니다.
-  const change = <T,>(set: (v: T) => void) => (v: T) => {
-    set(v);
+  const restart = () => {
     setVariant(0);
     setActive(null);
   };
+  const change = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    restart();
+  };
+  const flip = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   return {
     status,
     retry,
     duration,
     area,
-    tag,
+    groups,
+    tastes,
+    picked,
+    // 코스에 실제로 쓰인 해시태그 (취향만 고른 경우 그 취향의 태그 전부)
     tags,
     companion,
     mode,
@@ -60,7 +79,24 @@ export function useCourse() {
     select: (i: number) => setActive((cur) => (cur === i ? null : i)),
     setDuration: change(setDuration),
     setArea: change(setArea),
-    toggleTag: (t: string) => change(setTag)(tag === t ? null : t),
+    // 취향을 빼면 그 취향 아래에서 고른 해시태그도 함께 뺍니다.
+    toggleTaste: (key: TasteKey) => {
+      if (tastes.includes(key)) {
+        const own = groups.find((g) => g.key === key)?.tags ?? [];
+        setPicked((cur) => cur.filter((t) => !own.includes(t)));
+      }
+      setTastes((cur) => flip(cur, key));
+      restart();
+    },
+    toggleTag: (t: string) => {
+      setPicked((cur) => flip(cur, t));
+      restart();
+    },
+    clearTastes: () => {
+      setTastes([]);
+      setPicked([]);
+      restart();
+    },
     // 같은 칩을 다시 누르면 "고르지 않음"으로 돌아갑니다.
     toggleCompanion: (who: Companion) => change(setCompanion)(companion === who ? null : who),
     reshuffle: () => {

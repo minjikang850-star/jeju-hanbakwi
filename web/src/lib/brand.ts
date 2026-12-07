@@ -332,7 +332,10 @@ export const COURSE_TEXT = {
   title: "바당올레 추천코스",
   subtitle: "시간과 권역, 함께 가는 사람을 고르면 해안 명소, 포구, 맛집을 섬을 도는 순서로 이어 드려요.",
   companionLabel: "누구와 가요? (골라도 되고 안 골라도 돼요)",
-  tagLabel: "이런 바다면 좋겠어요 (골라도 되고 안 골라도 돼요)",
+  tasteLabel: "어떤 여행이 좋아요? (여러 개 골라도 돼요)",
+  tasteHint: "취향을 고르면 아래에 자세한 해시태그가 나와요.",
+  tagLabel: (taste: string) => `${taste} — 더 자세히 (여러 개, 안 골라도 돼요)`,
+  clearTastes: "취향 모두 풀기",
   // 동행을 골랐을 때 코스 위에 보여 주는 안내. lib/course.ts 의 COMPANION_PREFS 와 뜻이 맞아야 합니다.
   companionHints: {
     혼자: "혼자 걷기 좋은 산책길·일출·바위 해안을 먼저 골랐어요.",

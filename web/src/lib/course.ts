@@ -39,6 +39,65 @@ export const COMPANION_PREFS: Record<Companion, { sights: string[]; meals: strin
   부모님과: { sights: ["산책", "배 타기", "노을"], meals: ["회", "해산물"] },
 };
 
+// 취향. 해시태그가 너무 많아서 먼저 큰 취향을 고르고, 그 아래 자세한 해시태그를 여러 개 고릅니다.
+// tags 는 coast-sample.json · DB 의 태그와 같은 낱말. 데이터에 없는 태그는 화면에 나오지 않습니다(tasteGroups).
+// "맛집" 태그는 모든 식당에 붙어 있어 고르는 뜻이 없으므로 넣지 않습니다.
+export const TASTES = [
+  { key: "play", label: "바다 놀이", hint: "물놀이 · 배 타기", tags: ["해수욕", "물가 체험", "스노클링", "카약", "서핑", "배·물 체험", "배 타기"] },
+  { key: "view", label: "풍경 · 사진", hint: "절경 · 일출 · 노을", tags: ["지질·풍경", "지질", "일출·일몰", "일출", "노을", "드라이브"] },
+  { key: "walk", label: "걷기 · 이야기", hint: "산책 · 포구 · 해녀", tags: ["산책", "생태", "이야기", "해녀", "포구"] },
+  {
+    key: "food",
+    label: "맛집 · 카페",
+    hint: "회 · 해산물 · 카페",
+    tags: ["카페", "베이커리", "회", "해산물", "갈치", "한식", "흑돼지·고기", "국수", "해장국", "버거·분식", "양식", "일식", "중식"],
+  },
+] as const;
+export type TasteKey = (typeof TASTES)[number]["key"] | "etc";
+export type TasteGroup = { key: TasteKey; label: string; hint: string; tags: string[] };
+
+/** 고르는 뜻이 없는 태그 (모든 식당에 붙음) */
+const IGNORED_TAGS = ["맛집"];
+
+/**
+ * 데이터에 있는 태그(available, 많이 쓰인 순)를 취향별로 나눕니다. 각 취향 안의 순서는 available 순서를 따릅니다.
+ * 어느 취향에도 없는 태그(관리자가 새로 붙인 태그 등)는 "그 밖에" 묶음으로 — 고를 수 없는 태그가 생기지 않게.
+ */
+export function tasteGroups(available: string[]): TasteGroup[] {
+  const known = new Set<string>(TASTES.flatMap((t) => t.tags));
+  const groups: TasteGroup[] = TASTES.map((t) => ({
+    key: t.key,
+    label: t.label,
+    hint: t.hint,
+    tags: available.filter((tag) => (t.tags as readonly string[]).includes(tag)),
+  })).filter((g) => g.tags.length > 0);
+  const rest = available.filter((tag) => !known.has(tag) && !IGNORED_TAGS.includes(tag));
+  if (rest.length > 0) groups.push({ key: "etc", label: "그 밖에", hint: "다른 해시태그", tags: rest });
+  return groups;
+}
+
+/**
+ * 코스에 쓸 태그. 고른 해시태그 + 해시태그를 하나도 고르지 않은 취향은 그 취향의 태그 전부.
+ * (취향만 골라도 코스가 그 취향을 따르게)
+ */
+export function effectiveTags(groups: TasteGroup[], tastes: TasteKey[], picked: string[]): string[] {
+  const result = new Set(picked);
+  for (const g of groups) {
+    if (!tastes.includes(g.key)) continue;
+    if (!g.tags.some((t) => picked.includes(t))) g.tags.forEach((t) => result.add(t));
+  }
+  return [...result];
+}
+
+/** 코스 제목 아래 한 줄: 고른 해시태그(#노을 #서핑)와, 해시태그 없이 고른 취향 이름. 아무것도 없으면 빈 글자 */
+export function tasteSummary(groups: TasteGroup[], tastes: TasteKey[], picked: string[]): string {
+  const parts = picked.map((t) => `#${t}`);
+  for (const g of groups) {
+    if (tastes.includes(g.key) && !g.tags.some((t) => picked.includes(t))) parts.push(g.label);
+  }
+  return parts.join(" · ");
+}
+
 // 식사는 원래 바로 앞 장소에서 가장 가까운 곳인데, 이 거리(km) 안에 동행에게 맞는 곳이 있으면 그곳으로 갑니다.
 // 맞는 곳을 찾느라 너무 멀리 돌아가지 않게 하려는 한도입니다.
 export const MEAL_DETOUR_KM = 8;
@@ -66,7 +125,7 @@ export function moveMinutes(km: number, mode: TravelMode = "car"): number {
 export type CourseOptions = {
   duration: Duration;
   area: CoastArea;
-  tag: string | null;
+  tags: string[]; // 고른 해시태그들 (effectiveTags). 비어 있으면 거르지 않음
   companion: Companion | null;
   variant: number;
   mode?: TravelMode; // 없으면 자차
@@ -113,12 +172,17 @@ function narrow(candidates: CoastPlace[], tags: string[]): CoastPlace[] {
 }
 
 /**
- * 틀에 맞는 후보 중 하나를 고릅니다. 직접 고른 테마 태그를 가장 먼저, 그다음 동행에게 맞는 태그를 따르고,
- * variant 로 차례를 돌립니다.
+ * 틀에 맞는 후보 중 하나를 고릅니다. 직접 고른 해시태그를 가장 먼저, 그다음 동행에게 맞는 태그를 따르고,
+ * variant 로 차례를 돌립니다. 해시태그를 여럿 골랐으면 아직 코스에 없는 태그(covered 에 없는)의 곳을 먼저 골라
+ * 고른 태그가 골고루 들어가게 합니다.
  */
-function pick(candidates: CoastPlace[], tag: string | null, companion: Companion | null, turn: number): CoastPlace | null {
+function pick(candidates: CoastPlace[], tags: string[], covered: Set<string>, companion: Companion | null, turn: number): CoastPlace | null {
   if (candidates.length === 0) return null;
-  let pool = tag ? narrow(candidates, [tag]) : candidates;
+  let pool = tags.length > 0 ? narrow(candidates, tags) : candidates;
+  pool = narrow(
+    pool,
+    tags.filter((t) => !covered.has(t)),
+  );
   if (companion) pool = narrow(pool, COMPANION_PREFS[companion].sights);
   return pool[turn % pool.length];
 }
@@ -138,15 +202,17 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
   const slots = PLANS[opts.duration];
   const inArea = places.filter((p) => p.area === opts.area);
   const used = new Set<number>();
+  const covered = new Set<string>(); // 이미 코스에 들어간 태그 (여러 태그를 골고루 넣기 위해)
 
   // 1) 구경할 곳(식사가 아닌 칸)을 먼저 고릅니다.
   const sights: { slot: Slot; place: CoastPlace }[] = [];
   slots.forEach((slot, i) => {
     if (slot.meal) return;
     for (const kind of slot.kinds) {
-      const place = pick(inArea.filter((p) => p.kind === kind && !used.has(p.id)), opts.tag, opts.companion, opts.variant + i);
+      const place = pick(inArea.filter((p) => p.kind === kind && !used.has(p.id)), opts.tags, covered, opts.companion, opts.variant + i);
       if (place) {
         used.add(place.id);
+        place.tags.forEach((t) => covered.add(t));
         sights.push({ slot, place });
         break;
       }
@@ -168,12 +234,18 @@ export function buildCourse(places: CoastPlace[], opts: CourseOptions): Course {
       }
       continue;
     }
-    // 고른 해시태그가 맛집 태그(#카페 · #회 …)면 그 맛집 중에서 고릅니다. 맞는 곳이 없으면 모든 맛집에서.
+    // 고른 해시태그에 맛집 태그(#카페 · #회 …)가 있으면 그 맛집 중에서 — 점심 · 저녁이 아직 안 들어간 태그를 먼저.
+    // 맞는 곳이 없으면 모든 맛집에서.
     const allMeals = inArea.filter((p) => p.kind === "맛집" && !used.has(p.id));
-    const meals = opts.tag ? narrow(allMeals, [opts.tag]) : allMeals;
+    const liked = narrow(allMeals, opts.tags);
+    const meals = narrow(
+      liked,
+      opts.tags.filter((t) => !covered.has(t)),
+    );
     const meal = pickMeal(meals, chosen.at(-1)?.place, opts.companion);
     if (meal) {
       used.add(meal.id);
+      meal.tags.forEach((t) => covered.add(t));
       chosen.push({ place: meal, stay: slot.stay, label: slot.meal });
     }
   }

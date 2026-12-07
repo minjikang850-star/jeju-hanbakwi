@@ -5,6 +5,7 @@ import {
   COMPANION_PREFS,
   COMPANIONS,
   distanceKm,
+  effectiveTags,
   formatDuration,
   formatTime,
   kakaoRouteUrl,
@@ -15,13 +16,16 @@ import {
   applyRoadLegs,
   roadMoveMinutes,
   summarizeCourse,
+  TASTES,
+  tasteGroups,
+  tasteSummary,
   toMinutes,
   type CourseOptions,
 } from "./course";
 import { COURSE_TEXT } from "./brand";
 
 const places = loadCoastPlaces();
-const opts = (o: Partial<CourseOptions> = {}): CourseOptions => ({ duration: "반나절", area: "동부", tag: null, companion: null, variant: 0, ...o });
+const opts = (o: Partial<CourseOptions> = {}): CourseOptions => ({ duration: "반나절", area: "동부", tags: [], companion: null, variant: 0, ...o });
 
 describe("formatTime · distanceKm", () => {
   it("분을 시:분으로 바꾼다", () => {
@@ -82,7 +86,7 @@ describe("buildCourse", () => {
   });
 
   it("태그를 고르면 그 태그가 있는 곳을 먼저 넣는다", () => {
-    const { stops } = buildCourse(places, opts({ area: "서부", tag: "노을" }));
+    const { stops } = buildCourse(places, opts({ area: "서부", tags: ["노을"] }));
     expect(stops.some((s) => s.place.tags.includes("노을"))).toBe(true);
   });
 
@@ -122,7 +126,7 @@ describe("누구와 가는지(동행)", () => {
   });
 
   it("직접 고른 테마 태그가 동행보다 먼저다", () => {
-    const stops = sights({ area: "동부", tag: "일출", companion: "아이와 가족" });
+    const stops = sights({ area: "동부", tags: ["일출"], companion: "아이와 가족" });
     expect(stops.some((s) => s.place.tags.includes("일출"))).toBe(true);
   });
 
@@ -148,10 +152,57 @@ describe("누구와 가는지(동행)", () => {
 
   it("맛집 해시태그(#카페)를 고르면 식사 칸을 그 맛집으로 채우고, 구경할 곳은 그대로 코스가 된다", () => {
     const area = COAST_AREAS.find((a) => places.some((p) => p.area === a && p.kind === "맛집" && p.tags.includes("카페")))!;
-    const course = buildCourse(places, opts({ duration: "하루", area, tag: "카페" }));
+    const course = buildCourse(places, opts({ duration: "하루", area, tags: ["카페"] }));
     const meals = course.stops.filter((s) => s.label === "점심" || s.label === "저녁");
     expect(meals.length).toBeGreaterThan(0);
     expect(meals[0].place.tags).toContain("카페");
+    expect(course.stops.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe("취향 → 해시태그 여러 개", () => {
+  const available = ["맛집", "노을", "산책", "카페", "서핑", "회", "새태그"];
+
+  it("취향별로 나누고 데이터에 없는 태그는 빼며, \"맛집\"은 고르지 않고, 어디에도 없는 태그는 \"그 밖에\"로", () => {
+    const groups = tasteGroups(available);
+    expect(groups.map((g) => [g.key, g.tags])).toEqual([
+      ["play", ["서핑"]],
+      ["view", ["노을"]],
+      ["walk", ["산책"]],
+      ["food", ["카페", "회"]],
+      ["etc", ["새태그"]],
+    ]);
+  });
+
+  it("시험용 데이터(DB 시드 원본)의 태그는 \"맛집\" 말고 모두 네 취향 중 하나에 들어 있다", () => {
+    const all = [...new Set(places.flatMap((p) => p.tags))];
+    expect(tasteGroups(all).some((g) => g.key === "etc")).toBe(false);
+    const known = new Set<string>(TASTES.flatMap((t) => t.tags));
+    expect(all.filter((t) => t !== "맛집" && !known.has(t))).toEqual([]);
+  });
+
+  it("코스에 쓸 태그: 고른 해시태그 + 해시태그를 안 고른 취향은 그 취향 전부", () => {
+    const groups = tasteGroups(available);
+    expect(effectiveTags(groups, [], [])).toEqual([]);
+    expect(effectiveTags(groups, ["food"], [])).toEqual(["카페", "회"]);
+    expect(effectiveTags(groups, ["food", "view"], ["카페"])).toEqual(["카페", "노을"]);
+    expect(tasteSummary(groups, ["food", "view"], ["카페"])).toBe("#카페 · 풍경 · 사진");
+    expect(tasteSummary(groups, [], [])).toBe("");
+  });
+
+  it("해시태그를 여러 개 고르면 코스에 골고루 들어간다 (#노을 + #산책, 서부 하루)", () => {
+    const area = "서부";
+    const has = (t: string) => places.some((p) => p.area === area && p.kind !== "맛집" && p.tags.includes(t));
+    const both = ["노을", "산책"].filter(has);
+    expect(both.length).toBe(2);
+    const { stops } = buildCourse(places, opts({ duration: "하루", area, tags: both }));
+    for (const t of both) expect(stops.some((s) => s.place.tags.includes(t))).toBe(true);
+  });
+
+  it("구경 태그와 맛집 태그를 함께 고르면 구경할 곳과 식사 칸이 각각 따른다", () => {
+    const area = COAST_AREAS.find((a) => places.some((p) => p.area === a && p.kind === "맛집" && p.tags.includes("카페")))!;
+    const course = buildCourse(places, opts({ duration: "하루", area, tags: ["카페", "산책"] }));
+    expect(course.stops.some((s) => (s.label === "점심" || s.label === "저녁") && s.place.tags.includes("카페"))).toBe(true);
     expect(course.stops.length).toBeGreaterThanOrEqual(5);
   });
 });
