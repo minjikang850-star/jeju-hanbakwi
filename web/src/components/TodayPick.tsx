@@ -7,8 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, CloudRain, Moon, Sparkles, Sun, Sunrise, Sunset, Waves, Wind, type LucideIcon } from "lucide-react";
 import { useTodayPick } from "@/hooks/useTodayPick";
-import { coverOf, situationChips, type TodayPick, type TodayThemeKey } from "@/lib/today";
-import type { CoastPlace } from "@/lib/coast";
+import { coverOf, isSeaPhoto, situationChips, type TodayPick, type TodayThemeKey } from "@/lib/today";
 import { TODAY_TEXT as T } from "@/lib/brand";
 
 const ICON: Record<TodayThemeKey, LucideIcon> = {
@@ -23,13 +22,14 @@ const ICON: Record<TodayThemeKey, LucideIcon> = {
 };
 
 /** 불러오는 중 · 오류 안내. 메인 카드와 /today 화면이 함께 씁니다. */
-export function TodayStatus({ status, retry }: { status: "loading" | "error"; retry: () => void }) {
+export function TodayStatus({ status, retry, boxed = true }: { status: "loading" | "error"; retry: () => void; boxed?: boolean }) {
+  const box = boxed ? "rounded-card border border-line bg-surface" : ""; // 메인에서는 바깥 상자가 테두리를 그림
   return status === "loading" ? (
-    <p role="status" className="rounded-card border border-line bg-surface p-4 text-sm text-muted">
+    <p role="status" className={`${box} p-4 text-sm text-muted`}>
       {T.loading}
     </p>
   ) : (
-    <div role="alert" className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 text-sm">
+    <div role="alert" className={`${box} flex items-center gap-3 p-4 text-sm`}>
       <span className="flex-1 text-muted">{T.error}</span>
       <button type="button" onClick={retry} className="font-semibold text-primary underline">
         {T.retry}
@@ -60,22 +60,24 @@ export function TodaySituation({ pick, onTint = false }: { pick: TodayPick; onTi
   );
 }
 
-/** 메인 배너 아래의 사진 카드 한 장. 카드 전체가 /today 로 가는 링크입니다. */
-export function TodayCard({ all }: { all: CoastPlace[] }) {
+/** 메인 배너 아래의 사진 카드 한 장. 카드 전체가 /today 로 가는 링크입니다. 테두리는 바깥 상자(CoastMain)가 그립니다. */
+export function TodayCard() {
   const { pick, status, retry } = useTodayPick();
-  if (status !== "ready" || !pick) return <TodayStatus status={status === "loading" ? "loading" : "error"} retry={retry} />;
+  if (status !== "ready" || !pick) return <TodayStatus status={status === "loading" ? "loading" : "error"} retry={retry} boxed={false} />;
 
-  const cover = coverOf(pick, all);
+  const cover = coverOf(pick);
+  // 납작한 칸에 바다 사진을 꽉 채우면 하늘만 남기 쉬워, 수평선 아래(바다)가 보이도록 아래쪽에 맞춥니다.
+  const position = cover && isSeaPhoto(cover) ? "object-[50%_70%]" : "object-center";
   return (
     <Link
       href="/today"
       aria-labelledby="today-heading"
-      className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-lg sm:flex-row"
+      className="group flex flex-col transition-colors hover:bg-primary/5 sm:flex-row"
     >
-      {/* 사진은 추천 장소 중 바다 사진 한 장. 없으면 바다색 그라데이션 */}
+      {/* 사진은 추천 장소 안에서: 바다가 있으면 바다 사진, 없으면 장소 사진. 사진이 없으면 바다색 그라데이션 */}
       <div className="relative h-36 shrink-0 bg-linear-to-br from-primary to-seaglass sm:h-auto sm:w-2/5">
         {cover?.image && (
-          <Image src={cover.image.src} alt={cover.title} fill sizes="(min-width: 640px) 40vw, 100vw" className="object-cover" />
+          <Image src={cover.image.src} alt={cover.title} fill sizes="(min-width: 640px) 40vw, 100vw" className={`object-cover ${position}`} />
         )}
         <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-white">
           <Sparkles size={13} aria-hidden="true" />

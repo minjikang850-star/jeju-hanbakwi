@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverOf, fromApiToday, situationChips, type ApiTodayPick } from "./today";
+import { coverOf, fromApiToday, isSeaPhoto, situationChips, type ApiTodayPick } from "./today";
 
 const WEATHER = { summary: "이슬비", temp: 20, wind: 6.4, rain: true, source: "Open-Meteo", source_url: "https://open-meteo.com/" };
 
@@ -29,19 +29,14 @@ describe("오늘의 바당 추천 (docs/api.md 의 GET /coast/today)", () => {
     expect(situationChips({ ...PICK, weather: null })).toEqual(["겨울 낮"]);
   });
 
-  it("메인 카드 사진: 바다(맛집 아닌 곳) 사진을 먼저, 없으면 사진 있는 곳, 아무도 없으면 null", () => {
-    const base = fromApiToday(PICK).places[0]; // 맛집 · 사진 있음
-    const sea = { ...base, id: 2, kind: "해변" as const };
-    const noPhoto = { ...base, id: 3, kind: "해변" as const, image: undefined };
-    const date = "2026-12-07";
-    expect(coverOf({ date, places: [base, noPhoto, sea] })?.id).toBe(2);
-    expect(coverOf({ date, places: [noPhoto, base] })?.id).toBe(1);
-    expect(coverOf({ date, places: [noPhoto] })).toBeNull();
-    // 추천이 모두 가게면 전체 장소의 바다 사진에서 — 날짜가 바뀌면 다른 사진
-    const seas = [10, 11, 12].map((id) => ({ ...sea, id }));
-    const today = coverOf({ date, places: [base] }, [base, ...seas]);
-    const tomorrow = coverOf({ date: "2026-12-08", places: [base] }, [base, ...seas]);
-    expect(seas.map((s) => s.id)).toContain(today?.id);
-    expect(tomorrow?.id).not.toBe(today?.id);
+  it("메인 카드 사진: 추천에 바다가 있으면 바다 사진, 없으면 추천 장소 사진 중 하나, 아무도 없으면 null", () => {
+    const food = fromApiToday(PICK).places[0]; // 맛집 · 사진 있음
+    const sea = { ...food, id: 2, kind: "해변" as const };
+    const noPhoto = { ...food, id: 3, kind: "해변" as const, image: undefined };
+    expect(coverOf({ places: [food, noPhoto, sea] })?.id).toBe(2);
+    expect(isSeaPhoto(sea)).toBe(true);
+    expect(coverOf({ places: [noPhoto, food] })?.id).toBe(1);
+    expect(isSeaPhoto(food)).toBe(false);
+    expect(coverOf({ places: [noPhoto] })).toBeNull();
   });
 });

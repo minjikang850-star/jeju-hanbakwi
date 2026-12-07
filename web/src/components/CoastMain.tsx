@@ -55,16 +55,17 @@ export function CoastMain() {
         }}
       />
 
-      {/* 오늘의 바당 추천 — 시각 · 계절 · 날씨로 서버가 고른 주제. 사진 카드 하나만, 누르면 /today 에서 장소를 봅니다. */}
-      <TodayCard all={f.all} />
-
-      {/* 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다. */}
-      <SunToday
-        onPick={(tag) => {
-          f.pickTag(tag);
-          scrollToId("results");
-        }}
-      />
+      {/* 오늘의 바당 추천 + 오늘 제주 일출·일몰 — "오늘의 제주" 한 상자로 붙이고 같은 바다색으로 맞춥니다.
+          추천은 사진 카드 하나만(누르면 /today), 일출·일몰은 누르면 그 명소만 거릅니다. */}
+      <div className="overflow-hidden rounded-card border border-line bg-surface">
+        <TodayCard />
+        <SunToday
+          onPick={(tag) => {
+            f.pickTag(tag);
+            scrollToId("results");
+          }}
+        />
+      </div>
 
       {/* 테마 배너 — 누르면 그 해시태그로 거르고 결과로 내려갑니다. */}
       <section aria-labelledby="themes-heading" className="space-y-4">
