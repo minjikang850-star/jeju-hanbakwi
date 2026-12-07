@@ -30,3 +30,20 @@ export function situationChips(pick: Pick<TodayPick, "season" | "time_label" | "
   }
   return chips;
 }
+
+/**
+ * 메인 카드에 깔 바다 사진 한 장.
+ * 1) 추천 장소 중 바다 사진(맛집이 아닌 곳) → 2) 비 오는 날처럼 추천이 모두 가게면, 전체 장소의 바다 사진 중 날짜로 돌려 한 장
+ * → 3) 사진 있는 추천 장소 → 4) 없으면 null (대체 색)
+ */
+export function coverOf(pick: Pick<TodayPick, "places" | "date">, all: CoastPlace[] = []): CoastPlace | null {
+  const isSea = (p: CoastPlace) => Boolean(p.image) && p.kind !== "맛집";
+  const fromPicks = pick.places.find(isSea);
+  if (fromPicks) return fromPicks;
+  const seas = all.filter(isSea);
+  if (seas.length > 0) {
+    const day = Math.floor(Date.parse(pick.date) / 86_400_000) || 0;
+    return seas[day % seas.length];
+  }
+  return pick.places.find((p) => p.image) ?? null;
+}

@@ -11,7 +11,7 @@ import { CoastHero } from "@/components/CoastHero";
 import { HaenyeoNote } from "@/components/HaenyeoStory";
 import { ErrorBox, Loading } from "@/components/States";
 import { SunToday } from "@/components/SunToday";
-import { TodayPick } from "@/components/TodayPick";
+import { TodayCard } from "@/components/TodayPick";
 import { ChipRow } from "@/components/ChipRow";
 import { chip } from "@/components/ui";
 import { useCoastFilter } from "@/hooks/useCoastFilter";
@@ -55,13 +55,8 @@ export function CoastMain() {
         }}
       />
 
-      {/* 오늘의 바당 추천 — 시각 · 계절 · 날씨로 서버가 고른 주제. "더 보기"는 그 해시태그로 아래 목록을 거릅니다. */}
-      <TodayPick
-        onMore={(tag) => {
-          f.pickTag(tag);
-          scrollToId("results");
-        }}
-      />
+      {/* 오늘의 바당 추천 — 시각 · 계절 · 날씨로 서버가 고른 주제. 사진 카드 하나만, 누르면 /today 에서 장소를 봅니다. */}
+      <TodayCard all={f.all} />
 
       {/* 오늘 제주 일출·일몰 (한국천문연구원) — 누르면 일출·일몰 명소만 거릅니다. */}
       <SunToday

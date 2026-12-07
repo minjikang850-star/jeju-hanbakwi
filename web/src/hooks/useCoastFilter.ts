@@ -35,6 +35,7 @@ export function useCoastFilter() {
       setDraft("");
       setQuery("");
     },
+    all, // 오늘의 바당 추천 카드가 바다 사진을 고를 때 씁니다.
     total: filtered.length,
     groups: groupBySection(filtered),
     areaCounts: countByArea(all),
