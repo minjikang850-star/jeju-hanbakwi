@@ -445,6 +445,28 @@ class _Mine extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          // 가까운 순서로 정리: 3곳 이상일 때만 의미가 있어 그 전에는 누를 수 없음
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 4,
+            children: [
+              OutlinedButton.icon(
+                onPressed: stops.length < 3 ? null : c.sortNear,
+                icon: const Icon(Icons.shuffle, size: 16),
+                label: const Text(MyCourseText.sortNear),
+              ),
+              Text(
+                keepAll(c.sortNote ?? MyCourseText.sortHint),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: c.sortNote != null ? AppColors.primary : AppColors.muted,
+                  fontWeight: c.sortNote != null ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           for (var i = 0; i < stops.length; i++) ...[
             _StopRow(c: c, stop: stops[i], index: i, last: i == stops.length - 1, onSelect: onSelect),
             if (i < summary.legs.length) _LegRow(leg: summary.legs[i], road: course.isRoad, mode: c.mode),

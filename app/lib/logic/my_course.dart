@@ -29,6 +29,57 @@ List<int> moveStop(List<int> ids, int index, int dir) {
 
 /// 고른 순서대로 일정을 만듭니다. 오전 9시 출발, 장소마다 [stayMinutes] 머묾.
 /// 이동은 직선 어림(moveMinutes)이고, 도로 구간(legs)이 순서와 맞으면 실제 도로 값으로 바꿉니다.
+/// 들르는 순서대로 이은 직선 거리 합(km). 없는 번호는 건너뜀
+double pathKm(List<CoastPlace> places, List<int> ids) {
+  final byId = {for (final p in places) p.id: p};
+  final route = [for (final id in ids) ?byId[id]];
+  var km = 0.0;
+  for (var i = 1; i < route.length; i++) {
+    km += distanceKm(route[i - 1], route[i]);
+  }
+  return (km * 10).round() / 10;
+}
+
+/// "가까운 순서로 정리": 첫 장소(출발)는 그대로 두고, 나머지를 직선 거리 합이 짧아지게 바꿉니다. (웹 sortNearest 와 같음)
+/// 1) 지금 자리에서 가장 가까운 곳을 차례로 고르고(가까운 이웃), 2) 구간을 뒤집어 더 짧아지면 바꾸기(2-opt)를 되풀이합니다.
+/// 결과가 원래보다 짧지 않으면 원래 목록을 그대로(같은 객체) 돌려줍니다.
+List<int> sortNearest(List<CoastPlace> places, List<int> ids) {
+  if (ids.length < 3) return ids;
+  final byId = {for (final p in places) p.id: p};
+  if (ids.any((id) => !byId.containsKey(id))) return ids;
+  double d(int x, int y) => distanceKm(byId[x]!, byId[y]!);
+
+  // 1) 가까운 이웃
+  final order = [ids.first];
+  final left = ids.sublist(1);
+  while (left.isNotEmpty) {
+    final here = order.last;
+    var best = 0;
+    for (var i = 1; i < left.length; i++) {
+      if (d(here, left[i]) < d(here, left[best])) best = i;
+    }
+    order.add(left.removeAt(best));
+  }
+
+  // 2) 2-opt: i..j 구간을 뒤집어 짧아지면 바꿈 (출발점 0 은 고정, 끝은 열려 있음)
+  var improved = true;
+  while (improved) {
+    improved = false;
+    for (var i = 1; i < order.length - 1; i++) {
+      for (var j = i + 1; j < order.length; j++) {
+        final hasNext = j + 1 < order.length;
+        final before = d(order[i - 1], order[i]) + (hasNext ? d(order[j], order[j + 1]) : 0);
+        final after = d(order[i - 1], order[j]) + (hasNext ? d(order[i], order[j + 1]) : 0);
+        if (after < before - 0.05) {
+          order.setRange(i, j + 1, order.sublist(i, j + 1).reversed);
+          improved = true;
+        }
+      }
+    }
+  }
+  return pathKm(places, order) < pathKm(places, ids) ? order : ids;
+}
+
 Course buildMyCourse(List<CoastPlace> places, List<int> ids, [List<RoadLeg>? legs, String mode = 'car']) {
   final byId = {for (final p in places) p.id: p};
   final picked = [for (final id in ids) if (byId[id] != null) byId[id]!];

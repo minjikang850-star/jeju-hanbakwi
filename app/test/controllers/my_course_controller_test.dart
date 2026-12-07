@@ -13,6 +13,30 @@ Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 10));
 void main() {
   MyCourseController make(FakeApi api, FakeAuth auth) => MyCourseController(api: api, auth: auth, roadWait: Duration.zero);
 
+  test('가까운 순서로 정리: 바꾸고 줄어든 거리 한 줄, 다시 누르면 이미 정리됨, 다른 고치기를 하면 지움', () async {
+    final api = FakeApi();
+    final c = make(api, FakeAuth(loggedIn: false));
+    await c.load();
+    // 서쪽 끝 → 동쪽 끝 → 서쪽 … 으로 왔다 갔다 하는 순서
+    final byLng = [...c.places]..sort((a, b) => a.lng.compareTo(b.lng));
+    final zigzag = [byLng.first.id, byLng.last.id, byLng[3].id, byLng[byLng.length - 4].id, byLng[8].id];
+    for (final id in zigzag) {
+      c.add(id);
+    }
+    c.sortNear();
+    expect(c.ids.first, zigzag.first, reason: '출발점은 그대로');
+    expect(c.ids, isNot(zigzag));
+    expect(c.sortNote, contains('줄였어요'));
+    await settle();
+    expect(api.routeCalls.last, c.ids, reason: '새 순서로 도로 값을 다시 물음');
+
+    c.sortNear();
+    expect(c.sortNote, MyCourseText.alreadySorted);
+
+    c.move(1, 1);
+    expect(c.sortNote, isNull);
+  });
+
   test('고르면 직선 어림 → 도로 기준, 순서를 바꾸면 다시 묻는다', () async {
     final api = FakeApi();
     final c = make(api, FakeAuth(loggedIn: false));

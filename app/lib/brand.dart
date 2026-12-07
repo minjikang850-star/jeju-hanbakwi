@@ -236,6 +236,12 @@ class MyCourseText {
   static const listTitle = '내 코스';
   static const emptyCourse = '아직 고른 곳이 없어요. 지도나 검색에서 가고 싶은 곳을 넣어 보세요.';
   static const up = '앞으로';
+  static const sortNear = '가까운 순서로 정리';
+  static const sortHint = '첫 장소는 그대로 두고, 나머지를 동선이 짧아지게 바꿔요.';
+  static String sorted(double before, double after) => '직선 거리 ${_km(before)}km → ${_km(after)}km 로 줄였어요.';
+  // 159.0 → "159" (웹 숫자 표시와 같게; 휴대폰에서는 Dart 가 "159.0" 으로 적음)
+  static String _km(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+  static const alreadySorted = '이미 가까운 순서예요.';
   static const down = '뒤로';
   static const distance = '총 이동거리';
   static const drive = '이동 시간';

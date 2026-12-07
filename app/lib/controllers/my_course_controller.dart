@@ -109,6 +109,18 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
   void remove(int id) => _change(removeStop(ids, id));
   void move(int index, int dir) => _change(moveStop(ids, index, dir));
 
+  /// 가까운 순서로 정리한 뒤 얼마나 줄었는지 한 줄 (다른 고치기를 하면 지움)
+  String? sortNote;
+
+  void sortNear() {
+    final next = sortNearest(places, ids);
+    final before = pathKm(places, ids);
+    final changed = !identical(next, ids); // _change 가 ids 를 바꾸기 전에 비교
+    _change(next);
+    sortNote = changed ? MyCourseText.sorted(before, pathKm(places, next)) : MyCourseText.alreadySorted;
+    notifyListeners();
+  }
+
   void clear() {
     title = '';
     _change([]);
@@ -126,8 +138,10 @@ class MyCourseController extends ChangeNotifier with SafeNotifier {
   }
 
   void _change(List<int> next) {
+    final same = identical(next, ids);
     ids = next;
     message = null;
+    if (!same) sortNote = null;
     if (active != null && !ids.contains(active)) active = null;
     _askRoad();
     notifyListeners();

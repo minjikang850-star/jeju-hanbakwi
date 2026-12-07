@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/logic/course.dart';
 import 'package:jeju_hanbakwi/logic/my_course.dart';
+import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/coast_route.dart';
 
 import 'support.dart';
@@ -8,6 +10,45 @@ import 'support.dart';
 /// 웹의 web/src/lib/myCourse.test.ts 와 같은 내용
 void main() {
   final places = samplePlaces();
+
+  group('가까운 순서로 정리 (sortNearest, 웹과 같은 예)', () {
+    // 서쪽 → 동쪽으로 늘어선 가짜 장소 5곳 (경도만 다름)
+    final line = [
+      for (final (i, lng) in [126.2, 126.4, 126.6, 126.8, 127.0].indexed)
+        CoastPlace(id: 900 + i, title: '점$i', kind: '해변', area: '서부', lat: 33.4, lng: lng, tags: const []),
+    ];
+
+    test('첫 장소는 그대로, 나머지는 가까운 순서 — 왔다 갔다 하던 길이 짧아진다', () {
+      final zigzag = [900, 904, 901, 903, 902];
+      final sorted = sortNearest(line, zigzag);
+      expect(sorted, [900, 901, 902, 903, 904]);
+      expect(pathKm(line, sorted), lessThan(pathKm(line, zigzag)));
+    });
+
+    test('가운데에서 출발해도 출발점은 지킴', () {
+      final sorted = sortNearest(line, [902, 900, 904, 901, 903]);
+      expect(sorted.first, 902);
+      expect(pathKm(line, sorted), closeTo(pathKm(line, [902, 901, 900, 903, 904]), 0.5));
+    });
+
+    test('이미 가까운 순서 · 2곳 이하 · 없는 번호면 원래 목록 그대로 (같은 객체)', () {
+      final already = [900, 901, 902, 903];
+      expect(identical(sortNearest(line, already), already), isTrue);
+      final two = [904, 900];
+      expect(identical(sortNearest(line, two), two), isTrue);
+      final unknown = [900, 1, 902];
+      expect(identical(sortNearest(line, unknown), unknown), isTrue);
+    });
+
+    test('줄어든 거리 문구: 소수점 .0 은 빼고 (웹과 같게)', () {
+      expect(MyCourseText.sorted(159.0, 80.4), '직선 거리 159km → 80.4km 로 줄였어요.');
+    });
+
+    test('실제 데이터 10곳도 원래보다 길어지지 않음', () {
+      final ids = [for (final p in places.take(10)) p.id].reversed.toList();
+      expect(pathKm(places, sortNearest(places, ids)), lessThanOrEqualTo(pathKm(places, ids)));
+    });
+  });
   final a = places[0], b = places[6], c = places[77];
 
   group('고르기 · 빼기 · 순서 바꾸기', () {
