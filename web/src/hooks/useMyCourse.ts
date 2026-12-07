@@ -7,7 +7,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { ApiError, deleteMyCourse, fetchMyCourses, saveMyCourse } from "@/lib/api";
 import { summarizeCourse, type TravelMode } from "@/lib/course";
-import { addStop, buildMyCourse, moveStop, parseAdd, parseShared, removeStop, sharePath, type MyCourse } from "@/lib/myCourse";
+import {
+  addStop,
+  buildMyCourse,
+  loadDraft,
+  moveStop,
+  parseAdd,
+  parseShared,
+  removeStop,
+  saveDraft,
+  sharePath,
+  type MyCourse,
+} from "@/lib/myCourse";
 import { MY_COURSE_TEXT } from "@/lib/brand";
 import { appendPage } from "@/lib/paging";
 import { useCoastPlaces } from "./useCoastPlaces";
@@ -38,12 +49,20 @@ export function useMyCourse() {
   useEffect(() => {
     if (status !== "ready" || loaded) return;
     const fromUrl = parseShared(window.location.search, places);
-    // 장소 상세의 "코스 짜기로 가기"(?add=7): 그 곳 하나로 시작하고 지도에서 그곳을 보여 줍니다.
+    // 공유 링크(?ids=)가 아니면 이 브라우저에서 만들던 코스로 시작합니다.
+    // 장소 상세의 "나만의 바당길에 추가하기"(?add=7)는 거기에 그 곳을 더하고 지도에서 그곳을 보여 줍니다.
     const added = fromUrl.ids.length === 0 ? parseAdd(window.location.search, places) : null;
-    // 외부(주소)에서 한 번 읽어 오는 일이라 effect 안에서 상태를 정합니다.
+    const draft = fromUrl.ids.length === 0 ? loadDraft(window.localStorage, places) : [];
+    const start = added ? addStop(draft, added) : fromUrl.ids.length > 0 ? fromUrl.ids : draft;
+    // 외부(주소 · 저장소)에서 한 번 읽어 오는 일이라 effect 안에서 상태를 정합니다.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setIds(added ? [added] : fromUrl.ids);
-    if (added) setActive(added);
+    setIds(start);
+    if (added) {
+      saveDraft(window.localStorage, start);
+      if (start.includes(added)) setActive(added);
+      else setMessage({ text: MY_COURSE_TEXT.full, error: true }); // 이미 10곳이라 못 넣음
+    }
+    if (start.length > 1 && fromUrl.ids.length === 0) setFitKey((n) => n + 1);
     setTitle(fromUrl.title);
     setShared(fromUrl.ids.length > 0);
     if (fromUrl.ids.length > 0) setFitKey((n) => n + 1);
@@ -97,9 +116,11 @@ export function useMyCourse() {
     loadSaved();
   }, [loadSaved]);
 
+  // 고친 코스는 이 브라우저에도 둡니다 (장소 상세에서 "추가하기"로 돌아와도 남게). 공유 링크를 열기만 한 것은 두지 않습니다.
   const change = (next: number[]) => {
     setIds(next);
     setMessage(null);
+    saveDraft(window.localStorage, next);
   };
   const toggle = (id: number) => change(ids.includes(id) ? removeStop(ids, id) : addStop(ids, id));
   const add = (id: number) => change(addStop(ids, id));

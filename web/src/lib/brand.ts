@@ -269,7 +269,7 @@ export const PLACE_TEXT = {
   nearbyNote: "직선거리",
   openMap: "카카오맵에서 보기",
   directions: "여기까지 길찾기",
-  course: "코스 짜기로 가기",
+  course: "나만의 바당길에 추가하기",
   notFound: "이 장소를 찾을 수 없어요.",
   // 여행 정보 (서버 GET /coast/{id}/info → 한국관광공사). 순서는 lib/place.ts 의 TRAVEL_FIELD_KEYS
   infoLabels: {

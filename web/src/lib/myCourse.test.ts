@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCoastPlaces } from "./coast";
 import { distanceKm, summarizeCourse, toMinutes } from "./course";
-import { addStop, buildMyCourse, moveStop, MY_COURSE_MAX, parseAdd, parseShared, removeStop, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
+import { addStop, buildMyCourse, loadDraft, moveStop, MY_COURSE_MAX, MY_DRAFT_STORAGE, parseAdd, parseShared, removeStop, saveDraft, searchPlaces, sharePath, STAY_MINUTES } from "./myCourse";
 
 const places = loadCoastPlaces();
 const [a, b, c] = [places[0], places[6], places[77]];
@@ -81,7 +81,31 @@ describe("searchPlaces (장소 찾기)", () => {
   });
 });
 
-describe("parseAdd (장소 상세에서 코스 짜기)", () => {
+describe("만들던 코스 (장소 상세의 \"나만의 바당길에 추가하기\")", () => {
+  const memory = () => {
+    const box = new Map<string, string>();
+    return { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v), box };
+  };
+
+  it("두었다가 읽고, 없는 번호 · 겹친 번호 · 망가진 값은 뺀다", () => {
+    const s = memory();
+    expect(loadDraft(s, places)).toEqual([]);
+    saveDraft(s, [a.id, b.id]);
+    expect(loadDraft(s, places)).toEqual([a.id, b.id]);
+    s.setItem(MY_DRAFT_STORAGE, JSON.stringify([a.id, 99999, a.id, "x", b.id]));
+    expect(loadDraft(s, places)).toEqual([a.id, b.id]);
+    s.setItem(MY_DRAFT_STORAGE, "{망가짐");
+    expect(loadDraft(s, places)).toEqual([]);
+  });
+
+  it("저장소를 쓸 수 없어도 오류 없이 넘어간다", () => {
+    const broken = { getItem: () => { throw new Error("no"); }, setItem: () => { throw new Error("no"); } };
+    expect(() => saveDraft(broken, [a.id])).not.toThrow();
+    expect(loadDraft(broken, places)).toEqual([]);
+  });
+});
+
+describe("parseAdd (장소 상세에서 나만의 바당길에 추가하기)", () => {
   it("있는 번호면 그 번호, 없거나 글자면 null", () => {
     expect(parseAdd(`add=${b.id}`, places)).toBe(b.id);
     expect(parseAdd("add=99999", places)).toBeNull();

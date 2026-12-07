@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, ExternalLink, MapPin, Navigation, Route, Sunrise, Sunset } from "lucide-react";
+import { ArrowLeft, ExternalLink, MapPin, Navigation, Plus, Sunrise, Sunset } from "lucide-react";
 import { PlaceGuideNotes } from "@/components/PlaceGuideNotes";
 import { SaveHeart } from "@/components/SaveHeart";
 import { PlaceSafetyNotes } from "@/components/PlaceSafetyNotes";
@@ -102,7 +102,7 @@ export default function PlaceDetailPage() {
             <div className="flex flex-wrap gap-2">
               <ActionLink href={kakaoDirectionsUrl(p)} icon={<Navigation size={15} aria-hidden="true" />} label={PLACE_TEXT.directions} external primary />
               <ActionLink href={kakaoMapUrl(p)} icon={<MapPin size={15} aria-hidden="true" />} label={PLACE_TEXT.openMap} external />
-              <ActionLink href={`/coast/my?add=${p.id}`} icon={<Route size={15} aria-hidden="true" />} label={PLACE_TEXT.course} />
+              <ActionLink href={`/coast/my?add=${p.id}`} icon={<Plus size={15} aria-hidden="true" />} label={PLACE_TEXT.course} />
             </div>
           </section>
         </div>

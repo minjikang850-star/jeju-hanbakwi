@@ -65,10 +65,36 @@ export function parseShared(search: string, places: CoastPlace[]): { ids: number
   return { ids, title: (params.get("title") ?? "").trim().slice(0, MY_TITLE_MAX) };
 }
 
-/** 장소 상세의 "코스 짜기로 가기" 가 붙이는 ?add=7 — 그 곳 하나로 코스를 시작합니다. 없는 번호면 null */
+/** 장소 상세의 "나만의 바당길에 추가하기" 가 붙이는 ?add=7 — 만들던 코스(loadDraft)에 그 곳을 더합니다. 없는 번호면 null */
 export function parseAdd(search: string, places: CoastPlace[]): number | null {
   const id = Number(new URLSearchParams(search).get("add"));
   return Number.isInteger(id) && places.some((p) => p.id === id) ? id : null;
+}
+
+// 만들던 코스(장소 번호만)를 이 브라우저에 둡니다. 장소 상세에서 "추가하기"로 넘어와도 앞서 고른 곳이 남도록.
+// 개인정보가 아닌 장소 번호뿐이고, 저장소는 인자로 받아 테스트에서 가짜를 넣습니다. (lib/aiKey.ts 와 같은 방식)
+export type DraftStorage = Pick<Storage, "getItem" | "setItem">;
+export const MY_DRAFT_STORAGE = "jeju-hanbakwi:my-course-draft";
+
+/** 만들던 코스를 읽습니다. 없는 번호 · 겹친 번호 · 10곳 넘는 것은 빼고, 읽을 수 없으면 빈 코스 */
+export function loadDraft(storage: DraftStorage, places: CoastPlace[]): number[] {
+  try {
+    const raw: unknown = JSON.parse(storage.getItem(MY_DRAFT_STORAGE) ?? "[]");
+    if (!Array.isArray(raw)) return [];
+    const known = new Set(places.map((p) => p.id));
+    return raw.reduce<number[]>((ids, id) => (Number.isInteger(id) && known.has(id) ? addStop(ids, id) : ids), []);
+  } catch {
+    return [];
+  }
+}
+
+/** 만들던 코스를 둡니다. 저장소를 쓸 수 없으면(사생활 보호 모드 등) 조용히 넘어갑니다 — 주소(?ids=)에도 남아 있음 */
+export function saveDraft(storage: DraftStorage, ids: number[]): void {
+  try {
+    storage.setItem(MY_DRAFT_STORAGE, JSON.stringify(ids));
+  } catch {
+    // 저장 못 해도 화면은 그대로 씁니다.
+  }
 }
 
 /** 공유 링크의 뒷부분 "/coast/my?ids=1,7,78&title=…" (앞에 사이트 주소를 붙여 씀) */
