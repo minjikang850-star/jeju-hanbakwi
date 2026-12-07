@@ -29,6 +29,11 @@ describe("오늘의 바당 추천 (docs/api.md 의 GET /coast/today)", () => {
     expect(situationChips({ ...PICK, weather: null })).toEqual(["겨울 낮"]);
   });
 
+  it("바람 옆에 파도 (섬 둘레 최저~최고, 같으면 하나만)", () => {
+    expect(situationChips({ ...PICK, wave: { min_m: 1, max_m: 1.6, level: "high" } })).toEqual(["겨울 낮", "이슬비 20℃", "바람 6.4m/s", "파도 1.0~1.6m"]);
+    expect(situationChips({ ...PICK, weather: null, wave: { min_m: 0.4, max_m: 0.4, level: "calm" } })).toEqual(["겨울 낮", "파도 0.4m"]);
+  });
+
   it("메인 카드 사진: 추천에 바다가 있으면 바다 사진, 없으면 추천 장소 사진 중 하나, 아무도 없으면 null", () => {
     const food = fromApiToday(PICK).places[0]; // 맛집 · 사진 있음
     const sea = { ...food, id: 2, kind: "해변" as const };

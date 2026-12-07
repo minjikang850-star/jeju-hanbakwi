@@ -253,7 +253,6 @@ export const TODAY_TEXT = {
 
 // 지금 바다 상태 (GET /coast/sea). 단계 코드 → 문구
 export const SEA_TEXT = {
-  heading: "지금 제주 바다",
   placeHeading: (area: string) => `${area} 바다 지금`,
   wave: "파도",
   temp: "수온",
@@ -270,8 +269,7 @@ export const SEA_TEXT = {
   high: "만조",
   low: "간조",
   tideUnknown: "물때는 국립해양조사원 바다누리에서 확인하세요.",
-  loading: "지금 바다 상태를 불러오는 중이에요...",
-  source: (time: string) => `${time} 기준 · Open-Meteo 예측값 (물때는 추정)`,
+  source: (time: string, from: string) => `${time} 기준 · ${from} (물때는 예측 추정)`,
   tideLink: "공식 물때 보기",
 } as const;
 
@@ -302,6 +300,7 @@ export const PLACE_TEXT = {
     fee: "입장료",
     parking: "주차",
     restroom: "화장실",
+    shower: "샤워장",
     pet: "반려동물",
     stroller: "유모차",
     wheelchair: "휠체어",

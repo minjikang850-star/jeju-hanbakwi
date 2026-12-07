@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seaOfArea, seaSummary, showsSea, tideLine, updatedTime, type SeaArea, type SeaState } from "./sea";
+import { seaOfArea, showsSea, tideLine, updatedTime, type SeaArea, type SeaState } from "./sea";
 
 const area = (name: string, wave: number, temp: number, level: SeaArea["wave_level"] = "moderate"): SeaArea => ({
   area: name,
@@ -20,12 +20,6 @@ const STATE: SeaState = {
 };
 
 describe("지금 바다 (docs/api.md 의 GET /coast/sea)", () => {
-  it("권역 여러 곳을 범위 한 줄로, 단계는 가장 거친 곳", () => {
-    expect(seaSummary(STATE.areas)).toEqual({ wave: "1.0~2.6m", temp: "17~20℃", level: "rough" });
-    expect(seaSummary([area("제주시", 1.0, 17.2)])).toEqual({ wave: "1.0m", temp: "17℃", level: "moderate" });
-    expect(seaSummary([])).toBeNull();
-  });
-
   it("장소의 권역 바다 찾기", () => {
     expect(seaOfArea(STATE, "동부")?.wave_height_m).toBe(2.6);
     expect(seaOfArea(STATE, "서귀포시")).toBeNull();

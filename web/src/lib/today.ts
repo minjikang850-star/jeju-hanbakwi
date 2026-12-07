@@ -5,12 +5,16 @@ export type TodayThemeKey = "shelter" | "night" | "sunrise" | "sunset" | "swim" 
 
 export type TodayWeather = { summary: string; temp: number; wind: number; rain: boolean; source: string; source_url: string };
 
+/** 섬 둘레 파도 (기상청 해수욕장 관측, 못 받으면 null) */
+export type TodayWave = { min_m: number; max_m: number; level: "calm" | "moderate" | "high" | "rough" };
+
 export type ApiTodayPick = {
   date: string;
   season: string;
   time_label: string;
   situation: string;
   weather: TodayWeather | null;
+  wave?: TodayWave | null; // 예전 서버에는 없음
   theme: { key: TodayThemeKey; title: string; reason: string; tag: string };
   places: ApiCoastPlace[];
   sources: string[];
@@ -22,11 +26,15 @@ export function fromApiToday(data: ApiTodayPick): TodayPick {
   return { ...data, places: data.places.map(fromApiCoast) };
 }
 
-/** 지금 상황을 작은 칩으로: ["겨울 낮", "이슬비 20℃", "바람 6.4m/s"] (날씨를 못 받으면 앞의 하나만) */
-export function situationChips(pick: Pick<TodayPick, "season" | "time_label" | "weather">): string[] {
+/** 지금 상황을 작은 칩으로: ["겨울 낮", "이슬비 20℃", "바람 6.4m/s", "파도 1.0~1.6m"] (못 받은 값은 빼고) */
+export function situationChips(pick: Pick<TodayPick, "season" | "time_label" | "weather" | "wave">): string[] {
   const chips = [`${pick.season} ${pick.time_label}`];
   if (pick.weather) {
     chips.push(`${pick.weather.summary} ${pick.weather.temp}℃`, `바람 ${pick.weather.wind}m/s`);
+  }
+  if (pick.wave) {
+    const [lo, hi] = [pick.wave.min_m.toFixed(1), pick.wave.max_m.toFixed(1)];
+    chips.push(`파도 ${lo === hi ? lo : `${lo}~${hi}`}m`);
   }
   return chips;
 }

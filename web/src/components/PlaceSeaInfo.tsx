@@ -36,7 +36,7 @@ export function PlaceSeaInfo({ kind, area, sea }: Props) {
       </ul>
       <p className="mt-2 text-sm text-ink">{SEA_TEXT.levelTip[here.wave_level]}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-        <span>{SEA_TEXT.source(updatedTime(sea.updated))}</span>
+        <span>{SEA_TEXT.source(updatedTime(sea.updated), sea.source)}</span>
         <a
           href={sea.tide_url}
           target="_blank"

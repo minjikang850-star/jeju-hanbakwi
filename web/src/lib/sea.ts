@@ -14,33 +14,11 @@ export type SeaArea = {
   wave_level: WaveLevel;
   water_temp_c: number;
   water_feel: WaterFeel;
+  observed?: boolean; // true: 기상청 관측값
   tide: SeaTide | null;
 };
 
 export type SeaState = { areas: SeaArea[]; updated: string; source: string; source_url: string; tide_url: string };
-
-const LEVEL_ORDER: WaveLevel[] = ["calm", "moderate", "high", "rough"];
-
-/** 1.0, 1.4 → "1.0~1.4" / 같으면 하나만 */
-function range(values: number[], digits: number): string {
-  const lo = Math.min(...values).toFixed(digits);
-  const hi = Math.max(...values).toFixed(digits);
-  return lo === hi ? lo : `${lo}~${hi}`;
-}
-
-/** 권역 여러 곳을 한 줄로: 파도 "1.0~1.4m" · 수온 "17~20℃" · 가장 거친 곳의 단계 */
-export function seaSummary(areas: SeaArea[]) {
-  if (areas.length === 0) return null;
-  const level = areas.reduce<WaveLevel>(
-    (worst, a) => (LEVEL_ORDER.indexOf(a.wave_level) > LEVEL_ORDER.indexOf(worst) ? a.wave_level : worst),
-    "calm",
-  );
-  return {
-    wave: `${range(areas.map((a) => a.wave_height_m), 1)}m`,
-    temp: `${range(areas.map((a) => a.water_temp_c), 0)}℃`,
-    level,
-  };
-}
 
 /** 장소의 권역 바다. 없으면 null (그 권역만 못 받았을 때) */
 export function seaOfArea(state: SeaState | null, area: string): SeaArea | null {

@@ -30,6 +30,7 @@ export const TRAVEL_FIELD_KEYS = [
   "fee",
   "parking",
   "restroom",
+  "shower",
   "pet",
   "stroller",
   "wheelchair",
