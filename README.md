@@ -89,10 +89,10 @@ AI 코딩 도구(Claude Code)로 코드를 만들었고, **무엇을 만들지 �
 
 | 번호 | 무엇 | 어디 |
 |---|---|---|
-| 0 | **발표용 PPT (7장)** · 대본 | [portfolio/badang_7slides.pptx](portfolio/badang_7slides.pptx) · [portfolio/presentation.md](portfolio/presentation.md) — 대본 · 예상 질문 · 노션 초안 |
+| 0 | **발표용 PPT (7장)** · 대본 | [portfolio/badang_7slides.pptx](portfolio/badang_7slides.pptx) ([PDF](portfolio/badang_7slides.pdf)) · [portfolio/presentation.md](portfolio/presentation.md) — 3분 대본 · 예상 질문 · 노션 초안 (글꼴: 웹과 같은 Pretendard, PPT 안에 넣어 둠) |
 | 1 | 포트폴리오 PPT (17장) | [portfolio/badang_portfolio.pptx](portfolio/badang_portfolio.pptx) — 소개 · 문제와 답 · 구조 · 주요 기능 5가지 · 앱 · 개인정보 동의 · 기술 · 테스트 · 배포와 켜는 법 · 다음 단계 |
 | 2 | 포트폴리오 PDF (A4 19쪽) | [portfolio/badang_portfolio.pdf](portfolio/badang_portfolio.pdf) · 원본 [badang_portfolio.html](portfolio/badang_portfolio.html) |
-| 3 | 기능 소개 영상 (1분 54초) | [portfolio/badang_intro.mp4](portfolio/badang_intro.mp4) — 실제 화면을 확대해 따라가며 누르는 모습과 자막으로 기능 설명 (1920×1080, 소리 없음) |
+| 3 | 기능 소개 영상 (1분 6초, 2026-12-08) | [portfolio/badang_intro.mp4](portfolio/badang_intro.mp4) — 운영 웹 · 태블릿 · 앱 화면을 천천히 확대하며 자막으로 기능 설명. 새로 고친 것(장소 카드 → 장소 정보, 태블릿 고르는 칸 스크롤)은 NEW 표시 (1920×1080, 소리 없음) |
 | 4 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs> |
 | 5 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
 
