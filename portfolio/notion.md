@@ -104,7 +104,7 @@
 | 무엇 | 주소 |
 |---|---|
 | 🌐 배포된 웹 | https://jeju-hanbakwi-web-five.vercel.app |
-| 🛠️ 서버 API 문서 | https://jeju-hanbakwi-api-nine.vercel.app/docs |
+| 🛠️ 서버 API 문서 | https://github.com/minjikang850-star/jeju-hanbakwi/blob/main/docs/api.md |
 | 💻 GitHub | https://github.com/minjikang850-star/jeju-hanbakwi |
-| 🎬 시연 영상 | https://github.com/minjikang850-star/jeju-hanbakwi/blob/my-jeju/portfolio/badang_intro.mp4 |
+| 🎬 발표 영상 (2분 58초, 목소리 · 자막) | https://github.com/minjikang850-star/jeju-hanbakwi/blob/main/portfolio/badang_talk.mp4 |
 | 📊 발표 PPT | https://github.com/minjikang850-star/jeju-hanbakwi/blob/my-jeju/portfolio/badang_7slides.pptx |

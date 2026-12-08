@@ -96,6 +96,7 @@ AI 코딩 도구(Claude Code)로 코드를 만들었고, **무엇을 만들지 �
 | 3 | 기능 소개 영상 (1분 6초, 2026-12-08) | [portfolio/badang_intro.mp4](portfolio/badang_intro.mp4) — 운영 웹 · 태블릿 · 앱 화면을 천천히 확대하며 자막으로 기능 설명. 새로 고친 것(장소 카드 → 장소 정보, 태블릿 고르는 칸 스크롤)은 NEW 표시 (1920×1080, 소리 없음) |
 | 4 | Vercel 배포 주소 | 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs> |
 | 5 | 웹 주소 QR 코드 | [portfolio/qr_web.png](portfolio/qr_web.png) |
+| 6 | 노션 프로젝트 한 장 (공개) | <https://flashy-balmoral-c4d.notion.site/430c0183651080bab1abd1da1e099731> · 원본 글 [portfolio/notion.md](portfolio/notion.md) |
 
 <img src="portfolio/qr_web.png" alt="바당올레 웹(https://jeju-hanbakwi-web-five.vercel.app/)으로 가는 QR 코드" width="180">
 

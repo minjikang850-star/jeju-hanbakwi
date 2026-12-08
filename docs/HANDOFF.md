@@ -28,7 +28,7 @@
   - ⑦ 다음 계획: 물때 맞춘 코스 · 외국인용 영어 화면 · 경로 안정화 (앱 출시는 뺌)
   - 글꼴 Pretendard 를 파일 안에 넣음(PowerPoint 로 저장)
 - **3분 대본 · 예상 질문** `portfolio/presentation.md` (예상 질문은 Q1~Q3 만 문서에 있음 — 채팅에서 Q4~Q13 을 더 뽑았지만 문서에는 아직 안 넣음)
-- **노션 한 장** `portfolio/notion.md`
+- **노션 한 장** 공개 주소 <https://flashy-balmoral-c4d.notion.site/430c0183651080bab1abd1da1e099731> (로그인 없이 열림 확인) · 원본 글 `portfolio/notion.md`
 - **발표 영상** `portfolio/badang_talk.mp4` (2분 58초, 18.8MB, 목소리 · 자막) · 자막 `badang_talk.srt`
   - 순서: 슬라이드 1 · 2 → 메인 첫 화면 → 오늘의 바당 추천 → 장소 카드 → 카드 눌러 상세 정보 → 추천코스 → 식당 찜하기 → 나만의 바당길(찜한 곳 넣기) → 검색 · 출발 시각 → 바당 도우미 → 앱 화면 → 슬라이드 4~7
   - 예전 무음 영상 `badang_intro.mp4`(1분 6초)는 남겨 둠
@@ -56,6 +56,7 @@
 | 4 | 발표 영상 소리를 처음부터 끝까지 들어 보기 | 사람이 직접 (장면 화면은 확인함) |
 | 5 | 서버 · 앱 의존성 취약점 검사 | `pip-audit` 설치 필요(설치 전 사용자에게 물어보기), 앱은 `flutter pub outdated` |
 | 6 | 실제 휴대폰에서 앱 지도 확대 · 축소, 저장소 확인 | 에뮬레이터 · 앱 웹 빌드로만 확인함 |
+| 7 | 노션 페이지 링크 모음 두 줄 고치기 (사람이 노션에서) | 시연 영상이 예전 무음 영상(badang_intro) → 발표 영상 badang_talk.mp4 로, 서버 API 문서가 운영 `/docs` → GitHub `docs/api.md` 로 (보안 고침을 배포하면 운영 `/docs` 는 404). `portfolio/notion.md` 에는 고쳐 둠. README 의 서버 `/docs` 주소도 배포할 때 함께 바꾸기 |
 
 ## 4. 알아 둘 것
 
