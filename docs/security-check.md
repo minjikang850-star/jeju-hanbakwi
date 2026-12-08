@@ -69,6 +69,17 @@
 | 4 | 낮음 | `api/services/chat_limits.py` | 키 확인 주소에도 1분 몇 번 제한 |
 | 5 | ⏳ | 의존성 | `pip-audit`(서버) · `flutter pub outdated`(앱) 로 확인 — `pip-audit` 는 새로 설치해야 함 |
 
+## 고친 것 (2026-12-08)
+
+| 문제 | 고친 곳 | 확인 |
+|---|---|---|
+| 큰 번호 → 500 | `routers/params.py` 의 `RowId`(1 ~ 2147483647)를 장소 · 바당길 · 찜 · 관리자 번호 칸에, 커서에도 같은 상한, `/coast/route` 의 번호는 9자리까지 | pytest(`test_security.py`) · 로컬 서버에서 `/coast/9223372036854775808` → 422 |
+| DB · 앞단 오류 → 500 | `main.py` 에서 Supabase 오류(`APIError` · 연결 오류)를 503 + 짧은 안내로, 내용은 로그에만 | pytest · 로컬 서버에서 `/coast?tag=' or 1=1--` → 503 |
+| 운영 `/docs` 공개 · 운영 localhost CORS | `config.py` 의 `show_docs` · `allow_localhost` — Vercel(`VERCEL=1`)에서는 기본으로 끔, 필요하면 `SHOW_DOCS=1` · `ALLOW_LOCALHOST=1` | pytest · `VERCEL=1` 로 켠 로컬 서버에서 `/docs` · `/openapi.json` 404, `localhost:5050` 허용 헤더 없음 |
+| 키 확인 · 길찾기 속도 제한 없음 | `services/rate_limit.py` (서버 메모리에서 셈): 키 확인 한 사람 1분 5번, `/coast/route` 같은 IP 1분 30번 → 429 + `Retry-After` | pytest (6번째 키 확인 429, 31번째 길찾기 429, 다른 IP 는 따로) |
+
+> 운영에 반영하려면 서버를 다시 배포해야 합니다. 운영 서버가 localhost 를 허용하지 않으므로, 앱 웹 빌드(localhost:5050)로 운영 서버를 확인하던 방식은 로컬 서버로 확인하거나 잠깐 `ALLOW_LOCALHOST=1` 을 넣어야 합니다. (휴대폰 앱은 CORS 와 상관없음)
+
 ## 확인하지 못한 것
 
 - 자동 취약점 스캐너(OWASP ZAP 등)로 전체 훑기 — 이번에는 손으로 요청을 보내 확인

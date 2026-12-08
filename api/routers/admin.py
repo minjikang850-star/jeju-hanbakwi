@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from auth import get_admin_user
 from repo import get_repo
+from routers.params import MAX_ROW_ID, RowId
 from schemas import AdminPlace, AdminPlacePage, PlaceArea, PlaceCreate, PlaceKind, PlacePatch
 from services import admin_places
 from services.paging import MAX_PAGE_SIZE, PAGE_SIZE
@@ -31,7 +32,7 @@ def list_places(
     area: PlaceArea | None = None,
     kind: PlaceKind | None = None,
     hidden: bool | None = Query(default=None, description="true = 숨긴 곳만, false = 보이는 곳만"),
-    cursor: int | None = Query(default=None, ge=0, description="앞 응답의 next_cursor"),
+    cursor: int | None = Query(default=None, ge=0, le=MAX_ROW_ID, description="앞 응답의 next_cursor"),
     size: int = Query(default=PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     repo=Depends(get_repo),
 ):
@@ -39,7 +40,7 @@ def list_places(
 
 
 @router.get("/places/{place_id}", response_model=AdminPlace)
-def get_place(place_id: int, repo=Depends(get_repo)):
+def get_place(place_id: RowId, repo=Depends(get_repo)):
     try:
         return admin_places.get_place(repo, place_id)
     except admin_places.NotFound:
@@ -52,7 +53,7 @@ def add_place(body: PlaceCreate, repo=Depends(get_repo)):
 
 
 @router.patch("/places/{place_id}", response_model=AdminPlace)
-def update_place(place_id: int, body: PlacePatch, repo=Depends(get_repo)):
+def update_place(place_id: RowId, body: PlacePatch, repo=Depends(get_repo)):
     changes = body.model_dump(exclude_unset=True)   # 보낸 칸만
     # 이름 · 종류 · 권역 · 숨김 · 태그는 비울 수 없는 칸이라 null 로 보내면 막습니다.
     if any(key in changes and changes[key] is None for key in ("title", "kind", "area", "hidden", "tags")):
@@ -66,7 +67,7 @@ def update_place(place_id: int, body: PlacePatch, repo=Depends(get_repo)):
 
 
 @router.delete("/places/{place_id}", status_code=204)
-def hide_place(place_id: int, repo=Depends(get_repo)):
+def hide_place(place_id: RowId, repo=Depends(get_repo)):
     """지우기 = 숨기기 (되살리려면 PATCH 로 hidden=false)"""
     try:
         admin_places.hide_place(repo, place_id)

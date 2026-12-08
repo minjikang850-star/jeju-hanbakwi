@@ -9,31 +9,54 @@
   deps.py    주소들이 함께 쓰는 "주입할 것"
 """
 
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from httpx import HTTPError
+from postgrest.exceptions import APIError
 
 from config import settings
 from routers import account, admin, chat, coast, my_courses, saved_places, spots, system, consent
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
+# 운영에서는 주소 설명 화면(/docs)을 끕니다 — 관리자 주소 목록까지 보여 주지 않게. (config.show_docs)
+app = FastAPI(
+    title="제주 한 바퀴 API",
+    version="1.1.0",
+    openapi_url="/openapi.json" if settings.show_docs else None,
+)
+log = logging.getLogger("api")
 
 # 개발 중에는 localhost 의 어떤 포트든 허용 (Flutter 웹은 실행할 때마다 포트가 바뀝니다)
 LOCAL_ORIGINS = r"http://(localhost|127\.0\.0\.1)(:\d+)?"
 
 
-def origin_regex(extra: str) -> str:
-    """localhost 허용 규칙에 .env 의 ALLOWED_ORIGIN_REGEX(배포 미리보기 주소 등)를 더합니다."""
-    return f"(?:{LOCAL_ORIGINS})|(?:{extra})" if extra else LOCAL_ORIGINS
+def origin_regex(extra: str, allow_local: bool = True) -> str | None:
+    """localhost 허용 규칙(개발에서만)에 .env 의 ALLOWED_ORIGIN_REGEX(배포 미리보기 주소 등)를 더합니다."""
+    parts = ([LOCAL_ORIGINS] if allow_local else []) + ([extra] if extra else [])
+    if not parts:
+        return None
+    return parts[0] if len(parts) == 1 else "|".join(f"(?:{p})" for p in parts)
 
 
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_origin_regex=origin_regex(settings.allowed_origin_regex),
+    allow_origin_regex=origin_regex(settings.allowed_origin_regex, settings.allow_localhost),
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# DB(Supabase)가 오류로 답하거나 닿지 않으면 500 대신 503 으로. 오류 내용은 화면에 보내지 않고 로그에만 남깁니다.
+@app.exception_handler(APIError)
+@app.exception_handler(HTTPError)
+async def data_unavailable(_request: Request, error: Exception):
+    log.warning("DB 응답 오류: %s", type(error).__name__)
+    return JSONResponse(status_code=503, content={"detail": "자료를 지금 가져올 수 없습니다."})
+
 
 # 주소 묶음을 끼웁니다. 새 주소 묶음을 만들면 여기에 한 줄 더합니다.
 app.include_router(system.router)   # /health

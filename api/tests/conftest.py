@@ -21,6 +21,15 @@ def no_real_keys(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "")  # 진짜 Gemini 도 부르지 않습니다
 
 
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """속도 제한 기록은 서버 메모리에 남으므로, 테스트끼리 섞이지 않게 비웁니다."""
+    from services import rate_limit
+
+    rate_limit.key_check_limit.hits.clear()
+    rate_limit.route_limit.hits.clear()
+
+
 @pytest.fixture
 def repo():
     return FakeRepo()

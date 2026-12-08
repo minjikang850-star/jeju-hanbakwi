@@ -3,11 +3,13 @@
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from constants import COAST_AREAS, COAST_KINDS
 from repo import get_repo
+from routers.params import RowId
 from schemas import CoastList, CoastPlace, CoastRoute, SeaState, SunTimes, TodayPick, TravelInfo
+from services.rate_limit import TooFast, client_ip, route_limit
 from services.road_route import PlaceNotFound, RouteUnavailable, coast_route
 from services.sea_state import SeaUnavailable, sea_state
 from services.sun_times import SunUnavailable, sun_times, today_kst
@@ -64,11 +66,16 @@ def get_sea_state():
 
 @router.get("/route", response_model=CoastRoute)
 def get_coast_route(
+    request: Request,
     # 숫자 2~10개를 쉼표로. 모양이 틀리면 FastAPI 가 422 로 돌려보냅니다.
-    ids: str = Query(pattern=r"^\d+(,\d+){1,9}$", examples=["12,9,41"]),
+    ids: str = Query(pattern=r"^\d{1,9}(,\d{1,9}){1,9}$", examples=["12,9,41"]),
     mode: str = Query("car", pattern=r"^(car|transit|walk)$"),
     repo=Depends(get_repo),
 ):
+    try:
+        route_limit.check(client_ip(request.headers, request.client.host if request.client else None))
+    except TooFast as slow:
+        raise HTTPException(status_code=429, detail="잠시 뒤 다시 시도해 주세요.", headers={"Retry-After": str(slow.retry_after)}) from None
     try:
         return coast_route(repo, [int(i) for i in ids.split(",")], mode)
     except PlaceNotFound as error:
@@ -78,7 +85,7 @@ def get_coast_route(
 
 
 @router.get("/{place_id}", response_model=CoastPlace)
-def get_coast_place(place_id: int, repo=Depends(get_repo)):
+def get_coast_place(place_id: RowId, repo=Depends(get_repo)):
     place = repo.get_coast_place(place_id)
     if place is None:
         raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.")
@@ -86,7 +93,7 @@ def get_coast_place(place_id: int, repo=Depends(get_repo)):
 
 
 @router.get("/{place_id}/info", response_model=TravelInfo)
-def get_coast_info(place_id: int, repo=Depends(get_repo)):
+def get_coast_info(place_id: RowId, repo=Depends(get_repo)):
     if repo.get_coast_place(place_id) is None:
         raise HTTPException(status_code=404, detail="해안·포구를 찾을 수 없습니다.")
     try:

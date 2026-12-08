@@ -16,6 +16,7 @@ from deps import get_chat_ask, get_key_checker
 from repo import get_repo
 from schemas import ChatQuota, ChatReply, ChatRequest, KeyCheck, User
 from services import chat_limits
+from services.rate_limit import TooFast, key_check_limit
 from services.chat import BadKey, ChatUnavailable, answer
 
 router = APIRouter(prefix="/coast", tags=["해안·포구"])
@@ -78,6 +79,10 @@ def chat_quota(user: User = Depends(get_current_user), repo=Depends(get_repo)):
 @router.post("/chat/key-check", response_model=KeyCheck)
 def key_check(user_key: RequiredUserKey, user: User = Depends(get_current_user), check=Depends(get_key_checker)):
     """설정의 "확인" 단추. 키가 쓸 수 있는 키인지만 알려 주고, 키는 저장하지 않습니다."""
+    try:
+        key_check_limit.check(user.id)
+    except TooFast as slow:
+        raise fail(429, "rate_limit", "잠시 뒤 다시 확인해 주세요.", slow.retry_after) from None
     try:
         ok = check(user_key)
     except ChatUnavailable:

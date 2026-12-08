@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from auth import get_current_user
 from repo import get_repo
+from routers.params import MAX_ROW_ID, RowId
 from schemas import MyCourse, MyCourseIn, MyCourseList, User
 from services.my_courses import MAX_COURSES, PlaceMissing, TooMany, save_course
 from services.paging import MAX_PAGE_SIZE, PAGE_SIZE, cut_page
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/me/courses", tags=["나만의 바당길"])
 
 @router.get("", response_model=MyCourseList)
 def list_courses(
-    cursor: int | None = Query(default=None, ge=0, description="앞 응답의 next_cursor"),
+    cursor: int | None = Query(default=None, ge=0, le=MAX_ROW_ID, description="앞 응답의 next_cursor"),
     size: int = Query(default=PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
     user: User = Depends(get_current_user),
     repo=Depends(get_repo),
@@ -38,7 +39,7 @@ def add_course(body: MyCourseIn, user: User = Depends(get_current_user), repo=De
 
 
 @router.delete("/{course_id}", status_code=204)
-def delete_course(course_id: int, user: User = Depends(get_current_user), repo=Depends(get_repo)):
+def delete_course(course_id: RowId, user: User = Depends(get_current_user), repo=Depends(get_repo)):
     if not repo.delete_my_course(user.id, course_id):
         raise HTTPException(status_code=404, detail="바당길을 찾을 수 없습니다.")
     return Response(status_code=204)

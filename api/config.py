@@ -17,6 +17,18 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+# Vercel 은 배포한 서버에 VERCEL=1 을 넣어 줍니다. 운영인지 개발인지 따로 적지 않아도 알 수 있습니다.
+DEPLOYED = bool(os.getenv("VERCEL"))
+
+
+def _flag(name: str, dev_default: bool) -> bool:
+    """켜기/끄기 값. 비어 있으면 개발에서는 dev_default, 운영에서는 끔(안전한 쪽)."""
+    value = _env(name)
+    if not value:
+        return dev_default and not DEPLOYED
+    return value.lower() in ("1", "true", "yes")
+
+
 class Settings:
     # Supabase (DB)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
@@ -28,6 +40,12 @@ class Settings:
     # 배포할 때마다 바뀌는 화면 주소(Vercel 미리보기·배포별 주소)를 허용하는 정규식. 비우면 쓰지 않습니다.
     # 예: ^https://jeju-hanbakwi-[a-z0-9-]+-내계정\.vercel\.app$  (내 계정 주소만 맞도록 끝을 계정 이름으로 고정)
     allowed_origin_regex = _env("ALLOWED_ORIGIN_REGEX")
+
+    # localhost 의 아무 포트나 허용할지. 개발 편의용이라 운영에서는 기본으로 끕니다. (켜려면 ALLOW_LOCALHOST=1)
+    allow_localhost = _flag("ALLOW_LOCALHOST", dev_default=True)
+
+    # /docs · /openapi.json (주소 설명 화면). 운영에서는 관리자 주소 목록까지 보이므로 기본으로 끕니다. (켜려면 SHOW_DOCS=1)
+    show_docs = _flag("SHOW_DOCS", dev_default=True)
 
     # 한국천문연구원 출몰시각(공공데이터포털) 인증키 — 비밀 값. Decoding 인증키를 넣습니다.
     kasi_api_key = _env("KASI_API_KEY")
