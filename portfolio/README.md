@@ -4,7 +4,7 @@ main 브랜치의 `portfolio/jeju_portfolio.pdf`(수업 샘플 「제주 한 바
 
 | 파일 | 설명 |
 |---|---|
-| [badang_7slides.pptx](badang_7slides.pptx) | **발표용 7장 요약** (2026-12-08) — 한 줄 소개 · 문제 · 시연 · 구조 · 내가 한 일 · 막힌 것과 해결 · 다음 계획. 장마다 슬라이드 노트에 3분 대본. 글꼴은 웹과 같은 Pretendard(파일 안에 넣어 둠 — 글꼴 없는 PC 에서도 같게 보임), 앱 화면은 현재 앱. 같은 내용 [PDF](badang_7slides.pdf) |
+| [badang_7slides.pptx](badang_7slides.pptx) | **발표용 7장 요약** (2026-12-08) — 노션 한 장과 같은 순서: 한 줄 소개 · 왜 만들었나 · 시연 · 구조 · 결과 · 배운 점 · 다음 계획. 장마다 슬라이드 노트에 3분 대본. 글꼴은 웹과 같은 Pretendard(파일 안에 넣어 둠 — 글꼴 없는 PC 에서도 같게 보임), 앱 화면은 현재 앱. 같은 내용 [PDF](badang_7slides.pdf) |
 | [presentation.md](presentation.md) | 발표 대본(약 5분) · 시연 순서 · AI 가 만든 부분과 내가 한 부분 · 예상 질문 3개 · 노션 한 장 초안 · 링크 모음 |
 | [badang_portfolio.pptx](badang_portfolio.pptx) | 발표용 PPT 17장 — 브라우저 · 휴대폰 틀에 넣은 화면, 큰 숫자 카드 (2026-12-04, 장소 135곳 · 테스트 418건 = 서버 132 · 웹 122 · 앱 164 기준) |
 | [notion.md](notion.md) | 노션 프로젝트 한 장 — 왜 만들었나 · 무엇 · 어떻게 · 결과 · 배운 점 · 링크 모음 (노션에 붙여 넣기용) |
