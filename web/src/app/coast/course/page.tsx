@@ -34,8 +34,12 @@ export default function CoursePage() {
       </section>
 
       <div className="grid gap-8 lg:grid-cols-[20rem_1fr]">
-        {/* 고르는 곳 */}
-        <section aria-label="코스 조건" className="space-y-5 self-start rounded-card border border-line bg-surface p-5 lg:sticky lg:top-6">
+        {/* 고르는 곳. 넓은 화면에서는 옆에 붙어 따라오는데, 태블릿 가로처럼 화면 높이가 낮으면 아래가 잘려서
+            화면 높이까지만 쓰고 그 안에서 따로 스크롤되게 함 */}
+        <section
+          aria-label="코스 조건"
+          className="space-y-5 self-start rounded-card border border-line bg-surface p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain"
+        >
           <Choice label="얼마나">
             {DURATIONS.map((d) => (
               <button key={d} type="button" onClick={() => c.setDuration(d)} aria-pressed={c.duration === d} className={chip(c.duration === d)}>
