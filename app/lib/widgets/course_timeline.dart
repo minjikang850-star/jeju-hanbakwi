@@ -9,6 +9,7 @@ import 'travel_mode_picker.dart';
 import '../logic/keep_all.dart';
 
 /// 코스를 시간 순서대로 세로 줄에 늘어놓습니다. 번호는 지도 핀 번호와 같습니다. (웹의 CourseTimeline)
+/// 카드를 누르면 장소 정보로, 왼쪽 번호를 누르면 지도가 그 장소로 옮겨 갑니다.
 /// 장소 사이에는 "① → ② 차로 약 N분 · 거리 · 떠나는 시각 → 닿는 시각" 과 길찾기 링크를 둡니다.
 class CourseTimeline extends StatelessWidget {
   const CourseTimeline({
@@ -19,6 +20,7 @@ class CourseTimeline extends StatelessWidget {
     this.mode = 'car',
     required this.active,
     required this.onSelect,
+    required this.onOpen,
   });
 
   final List<CourseStop> stops;
@@ -26,7 +28,8 @@ class CourseTimeline extends StatelessWidget {
   final bool road; // true 면 실제 도로 거리, false 면 직선 어림
   final String mode; // 이동수단 (구간 글과 아이콘)
   final int? active;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<int> onSelect; // 번호: 지도에서 보기
+  final ValueChanged<int> onOpen; // 카드: 장소 정보 열기
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,8 @@ class CourseTimeline extends StatelessWidget {
             road: road,
             mode: mode,
             selected: active == i,
-            onTap: () => onSelect(i),
+            onSelect: () => onSelect(i),
+            onOpen: () => onOpen(i),
           ),
       ],
     );
@@ -55,7 +59,8 @@ class _StopRow extends StatelessWidget {
     required this.road,
     required this.mode,
     required this.selected,
-    required this.onTap,
+    required this.onSelect,
+    required this.onOpen,
   });
 
   final int no;
@@ -64,7 +69,8 @@ class _StopRow extends StatelessWidget {
   final bool road;
   final String mode;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback onSelect;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -81,10 +87,18 @@ class _StopRow extends StatelessWidget {
               children: [
                 Text(stop.time, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                CircleAvatar(
-                  radius: 14,
-                  backgroundColor: selected ? AppColors.ink : color,
-                  child: Text('$no', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
+                // 번호: 누르면 지도가 이 장소로 옮겨 갑니다. (카드는 장소 정보로 가서 지도 고르기를 여기로 옮김)
+                Tooltip(
+                  message: CourseText.showOnMap(no, stop.place.title),
+                  child: InkResponse(
+                    onTap: onSelect,
+                    radius: 20,
+                    child: CircleAvatar(
+                      radius: 14,
+                      backgroundColor: selected ? AppColors.ink : color,
+                      child: Text('$no', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
+                    ),
+                  ),
                 ),
                 if (leg != null) const Expanded(child: VerticalDivider(width: 1, thickness: 1, color: AppColors.line)),
               ],
@@ -97,14 +111,14 @@ class _StopRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 카드 전체를 누르면 지도가 이 장소로 옮겨 갑니다.
+                  // 카드 전체를 누르면 장소 정보로 갑니다. (뒤로 가면 같은 코스 그대로)
                   Card(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.card),
                       side: BorderSide(color: selected ? AppColors.ink : AppColors.line, width: selected ? 2 : 1),
                     ),
                     child: InkWell(
-                      onTap: onTap,
+                      onTap: onOpen,
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Column(
@@ -136,6 +150,13 @@ class _StopRow extends StatelessWidget {
                                 Expanded(
                                   child: Text(keepAll(stop.place.address), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                                 ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            const Row(
+                              children: [
+                                Text(CourseText.placeInfo, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.secondary)),
+                                Icon(Icons.chevron_right, size: 15, color: AppColors.secondary),
                               ],
                             ),
                           ],

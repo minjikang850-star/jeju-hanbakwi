@@ -8,6 +8,7 @@ import 'package:jeju_hanbakwi/models/coast_place.dart';
 import 'package:jeju_hanbakwi/models/sea_state.dart';
 import 'package:jeju_hanbakwi/screens/place_detail_screen.dart';
 import 'package:jeju_hanbakwi/screens/today_screen.dart';
+import 'package:jeju_hanbakwi/theme.dart';
 import 'package:jeju_hanbakwi/logic/official.dart';
 import 'package:jeju_hanbakwi/widgets/card_grid.dart';
 import 'package:jeju_hanbakwi/widgets/coast_card.dart';
@@ -305,6 +306,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('서부 하루 코스'), findsOneWidget);
     expect(api.routeCalls, hasLength(3));
+  });
+
+  testWidgets('코스 탭: 장소 카드를 누르면 장소 정보, 뒤로 오면 같은 코스 · 번호를 누르면 지도에서 고르기', (tester) async {
+    await pumpApp(tester, FakeApi(places: placesWithoutPhotos()));
+    await tester.tap(findText(CourseText.short));
+    await tester.pumpAndSettle();
+    final page = find.byType(Scrollable).first;
+    final info = find.text(CourseText.placeInfo).first;
+    await tester.scrollUntilVisible(info, 200, scrollable: page);
+    expect(find.byType(PlaceDetailScreen), findsNothing);
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceDetailScreen), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceDetailScreen), findsNothing);
+    expect(findText('동부 하루 코스'), findsOneWidget);
+    // 번호(1)를 누르면 지도에서 그 장소를 고름 — 장소 정보로 가지 않음
+    final no = find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').startsWith('1번 ')).first;
+    await tester.ensureVisible(no);
+    await tester.tap(no);
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceDetailScreen), findsNothing);
+    final avatar = tester.widget<CircleAvatar>(find.descendant(of: no, matching: find.byType(CircleAvatar)));
+    expect(avatar.backgroundColor, AppColors.ink);
   });
 
   testWidgets('나만의 바당길 탭: 장소를 고르면 지도 아래에 정보 카드(소개 · 넣기 · 자세히 보기)', (tester) async {

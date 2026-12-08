@@ -181,6 +181,8 @@ class CourseText {
   };
   static const orderNote = '함께 가는 순서대로 이어 드렸어요';
   static const reshuffle = '다른 코스 보기';
+  static const placeInfo = '장소 정보 보기';
+  static String showOnMap(int no, String title) => '$no번 $title 지도에서 보기';
   static const share = '공유 링크 복사';
   static const copied = '코스 링크를 복사했어요. 받은 사람은 웹에서 같은 조건의 코스를 볼 수 있어요.';
   // 거리·시간의 근거 안내 (CourseController 의 도로 상태별)

@@ -9,6 +9,7 @@ import '../controllers/load_status.dart';
 import '../logic/course.dart';
 import '../models/coast_place.dart';
 import '../theme.dart';
+import 'place_detail_screen.dart';
 import '../widgets/card_grid.dart';
 import '../widgets/course_map.dart';
 import '../widgets/course_timeline.dart';
@@ -41,7 +42,7 @@ class _CourseScreenState extends State<CourseScreen> {
     super.dispose();
   }
 
-  // 일정 카드를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
+  // 일정의 번호를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
   void _selectFromList(int index) {
     _c.select(index);
     final target = _mapKey.currentContext;
@@ -366,7 +367,16 @@ class _Result extends StatelessWidget {
         // 거리·시간이 무엇을 기준으로 했는지 늘 밝힙니다.
         _RoadNote(status: c.roadStatus, mode: c.mode),
         const SizedBox(height: 12),
-        CourseTimeline(stops: stops, legs: summary.legs, road: course.isRoad, mode: c.mode, active: c.active, onSelect: onSelect),
+        CourseTimeline(
+          stops: stops,
+          legs: summary.legs,
+          road: course.isRoad,
+          mode: c.mode,
+          active: c.active,
+          onSelect: onSelect,
+          // 카드를 누르면 장소 정보로 (웹의 /coast/번호 와 같음)
+          onOpen: (i) => PlaceDetailScreen.open(context, place: stops[i].place, all: c.places),
+        ),
         notice,
       ],
     );
