@@ -7,6 +7,7 @@ main 브랜치의 `portfolio/jeju_portfolio.pdf`(수업 샘플 「제주 한 바
 | [badang_7slides.pptx](badang_7slides.pptx) | **발표용 7장 요약** (2026-12-08) — 한 줄 소개 · 문제 · 시연 · 구조 · 내가 한 일 · 막힌 것과 해결 · 다음 계획. 장마다 슬라이드 노트에 3분 대본. 글꼴은 웹과 같은 Pretendard(파일 안에 넣어 둠 — 글꼴 없는 PC 에서도 같게 보임), 앱 화면은 현재 앱. 같은 내용 [PDF](badang_7slides.pdf) |
 | [presentation.md](presentation.md) | 발표 대본(약 5분) · 시연 순서 · AI 가 만든 부분과 내가 한 부분 · 예상 질문 3개 · 노션 한 장 초안 · 링크 모음 |
 | [badang_portfolio.pptx](badang_portfolio.pptx) | 발표용 PPT 17장 — 브라우저 · 휴대폰 틀에 넣은 화면, 큰 숫자 카드 (2026-12-04, 장소 135곳 · 테스트 418건 = 서버 132 · 웹 122 · 앱 164 기준) |
+| [notion.md](notion.md) | 노션 프로젝트 한 장 — 왜 만들었나 · 무엇 · 어떻게 · 결과 · 배운 점 · 링크 모음 (노션에 붙여 넣기용) |
 | [badang_intro.mp4](badang_intro.mp4) | 기능 소개 영상 1분 6초 (2026-12-08, 1920×1080, 소리 없음, Pretendard 자막) — 운영 웹(메인 · 추천코스 · 장소 정보 · 나만의 바당길 · 바당 도우미), 태블릿 가로 1024×600, 현재 앱 3화면. 새로 고친 장면은 NEW 표시 |
 | [qr_web.png](qr_web.png) | 배포 웹 주소 QR |
 | [badang_portfolio.pdf](badang_portfolio.pdf) | A4 19쪽. 개요 · 목적 · 도입 배경 · 아키텍처 · 도구 · 유스케이스 · 흐름도 · 기능 명세 · 화면 명세 · DB · API · 주요 기능 · 테스트 · 배포 · 한계 |
