@@ -4,12 +4,14 @@ main 브랜치의 `portfolio/jeju_portfolio.pdf`(수업 샘플 「제주 한 바
 
 | 파일 | 설명 |
 |---|---|
+| [badang_7slides.pptx](badang_7slides.pptx) | **발표용 7장 요약** (2026-12-08) — 한 줄 소개 · 문제 · 시연 · 구조 · 내가 한 일 · 막힌 것과 해결 · 다음 계획. 장마다 슬라이드 노트에 대본 |
+| [presentation.md](presentation.md) | 발표 대본(약 5분) · 시연 순서 · AI 가 만든 부분과 내가 한 부분 · 예상 질문 3개 · 노션 한 장 초안 · 링크 모음 |
 | [badang_portfolio.pptx](badang_portfolio.pptx) | 발표용 PPT 17장 — 브라우저 · 휴대폰 틀에 넣은 화면, 큰 숫자 카드 (2026-12-04, 장소 135곳 · 테스트 418건 = 서버 132 · 웹 122 · 앱 164 기준) |
 | [badang_intro.mp4](badang_intro.mp4) | 기능 소개 영상 1분 54초 (1920×1080, 소리 없음, 자막) — 배포 웹 · 로컬 앱 화면을 Edge 로 눌러 가며 캡처해 확대 · 커서 · 자막을 입혀 만듦 |
 | [qr_web.png](qr_web.png) | 배포 웹 주소 QR |
 | [badang_portfolio.pdf](badang_portfolio.pdf) | A4 19쪽. 개요 · 목적 · 도입 배경 · 아키텍처 · 도구 · 유스케이스 · 흐름도 · 기능 명세 · 화면 명세 · DB · API · 주요 기능 · 테스트 · 배포 · 한계 |
 | [badang_portfolio.html](badang_portfolio.html) | PDF 의 원본. 글을 고치려면 이 파일을 고친 뒤 아래 방법으로 PDF 를 다시 만듭니다 |
-| `img/` | 화면 캡처 — `web-*` 배포 웹(1280px), `m-*` 배포 웹(휴대폰 폭 390px), `app-*` 안드로이드 에뮬레이터 앱(배포 서버 연결) |
+| `img/` | 화면 캡처 — `readme-*` 2026-12-08 배포 웹(1280px, README · 7장 PPT 에 씀), `web-*` 배포 웹(1280px), `m-*` 배포 웹(휴대폰 폭 390px), `app-*` 안드로이드 에뮬레이터 앱(배포 서버 연결) |
 
 - 배포 주소: 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs>
 - PDF 의 화면은 2026-12-02 에 배포 서버에 연결해 캡처했습니다. PDF 의 숫자(테스트 184건, 장소 47곳)도 그날 기준이고, 지금 숫자는 PPT 를 봅니다.
