@@ -425,7 +425,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 발표 영상 소리 끝까지 듣기 | ⏳ 사람이 |
 | 서버(pip-audit) · 앱 의존성 검사, 실제 휴대폰 확인 | ⏳ 도구 설치 · 기기 필요 |
 | 영상 · PPT 만드는 스크립트를 저장소로 옮기기 | ⏳ 지금은 임시 폴더에만 있음 (결과물만 portfolio/) |
-| 노션 한 장 공개 주소 `https://flashy-balmoral-c4d.notion.site/430c0183651080bab1abd1da1e099731` — README · portfolio/README · HANDOFF 에 기록 | ✅ 로그인하지 않은 브라우저에서 처음부터 링크 모음까지 열림, 이메일 · 전화번호 · 키 없음 / ⏳ 노션의 링크 두 줄(영상 · API 문서)은 사람이 노션에서 고치기 — notion.md 에는 고쳐 둠 |
+| 노션 한 장 공개 주소 `https://flashy-balmoral-c4d.notion.site/430c0183651080bab1abd1da1e099731` — README · portfolio/README · HANDOFF 에 기록 | ✅ 로그인하지 않은 브라우저에서 처음부터 링크 모음까지 열림, 이메일 · 전화번호 · 키 없음 / ✅ 사용자가 노션에서 링크 두 줄을 고침 — 공개 주소에서 누르면 발표 영상(badang_talk.mp4) · GitHub docs/api.md 로 가는 것 확인(둘 다 200). 화면에 보이는 글자는 예전 주소 그대로 |
 
 ### my-jeju — OWASP 보안 점검 (2026-12-08)
 
