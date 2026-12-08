@@ -206,6 +206,12 @@ class TravelText {
 }
 
 /// 찜한 곳(♥) 문구 (웹의 brand.ts SAVED_TEXT 와 같음). 저장은 docs/api.md 의 /me/saved-places
+/// 지도 위 확대 · 축소 버튼 (화면 읽기 프로그램용 이름)
+class MapText {
+  static const zoomIn = '지도 확대';
+  static const zoomOut = '지도 축소';
+}
+
 class SavedText {
   static const save = '찜하기';
   static const saved = '찜했어요';

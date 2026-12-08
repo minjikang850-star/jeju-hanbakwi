@@ -19,4 +19,11 @@ void main() {
       expect(AppColors.category[k], isNotNull, reason: k);
     }
   });
+
+  test('지도 점 크기: 섬 전체(확대 10 아래)는 작게, 당길수록 크게', () {
+    expect(dotRadiusFor(9.3), 4.5);
+    expect(dotRadiusFor(10), 6);
+    expect(dotRadiusFor(11.9), 6);
+    expect(dotRadiusFor(13), 8);
+  });
 }

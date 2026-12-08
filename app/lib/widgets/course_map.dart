@@ -115,6 +115,7 @@ class _CourseMapState extends State<CourseMap> {
               ),
           ],
         ),
+        const MapZoomButtons(),
         osmAttribution,
       ],
     );

@@ -125,28 +125,31 @@ class _MyCourseMapState extends State<MyCourseMap> {
             ],
           ),
         // 아직 고르지 않은 곳: 종류별 색 점. 흐린 그림자 대신 흰 테두리만 (그림자는 점마다 그리는 값이 커서)
-        CircleLayer(
+        // 점 크기는 확대 정도를 따라감 — 섬 전체에서는 작게 (크면 해안을 따라 겹쳐 덩어리로 보임). Builder 는 카메라가 바뀔 때 다시 그림
+        Builder(
+          builder: (context) => CircleLayer(
           circles: [
             for (final p in dots)
               if (p.id != widget.active)
                 CircleMarker(
                   point: LatLng(p.lat, p.lng),
-                  radius: 8,
+                  radius: dotRadiusFor(MapCamera.of(context).zoom),
                   color: AppColors.category[mapCategoryOf(kind: p.kind, tags: p.tags)]!,
                   borderColor: Colors.white,
-                  borderStrokeWidth: 2,
+                  borderStrokeWidth: 1.5,
                 ),
             // 고른 점은 크게, 진한 테두리로 (다른 점보다 위에 그리려고 맨 뒤에)
             for (final p in dots)
               if (p.id == widget.active)
                 CircleMarker(
                   point: LatLng(p.lat, p.lng),
-                  radius: 11,
+                  radius: dotRadiusFor(MapCamera.of(context).zoom) + 3,
                   color: AppColors.category[mapCategoryOf(kind: p.kind, tags: p.tags)]!,
                   borderColor: AppColors.ink,
                   borderStrokeWidth: 3,
                 ),
           ],
+          ),
         ),
         // 찜한 곳(♥): 점보다 크고 위에
         MarkerLayer(
@@ -189,6 +192,7 @@ class _MyCourseMapState extends State<MyCourseMap> {
               ),
           ],
         ),
+        const MapZoomButtons(),
         osmAttribution,
       ],
     );

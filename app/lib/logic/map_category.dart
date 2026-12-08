@@ -19,3 +19,11 @@ String mapCategoryOf({required String kind, required List<String> tags}) {
   }
   return 'port';
 }
+
+/// 지도 점 반지름(화면 픽셀). 섬 전체를 볼 때(확대 10 아래)는 점 수백 개가 해안을 따라 겹쳐 덩어리로 보여서 작게,
+/// 당겨 볼수록 손가락으로 누르기 좋게 크게 합니다.
+double dotRadiusFor(double zoom) {
+  if (zoom < 10) return 4.5;
+  if (zoom < 12) return 6;
+  return 8;
+}

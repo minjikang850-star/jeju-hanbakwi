@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../brand.dart';
 import '../theme.dart';
 
 /// 지도 바탕 그림(타일)을 받을지. 위젯 테스트에서는 인터넷에 나가지 않도록 false 로 바꿉니다.
@@ -73,4 +74,55 @@ class NumberPin extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 지도 왼쪽 위 확대(+) · 축소(−) 버튼 (웹 지도 Leaflet 의 +/− 와 같은 자리).
+/// 두 손가락으로 벌리기 어려운 곳(에뮬레이터, 앱 웹 빌드, 한 손으로 쓸 때)에서도 확대 · 축소할 수 있게 합니다.
+/// FlutterMap 의 children 안에 두어야 MapController · MapCamera 를 찾습니다.
+class MapZoomButtons extends StatelessWidget {
+  const MapZoomButtons({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = MapController.of(context);
+    final camera = MapCamera.of(context);
+    void zoomBy(double step) => controller.move(camera.center, (camera.zoom + step).clamp(mapMinZoom, mapMaxZoom));
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Material(
+          color: Colors.white,
+          elevation: 2,
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ZoomButton(icon: Icons.add, label: MapText.zoomIn, onTap: () => zoomBy(1)),
+              const SizedBox(width: 36, child: Divider(height: 1, color: AppColors.line)),
+              _ZoomButton(icon: Icons.remove, label: MapText.zoomOut, onTap: () => zoomBy(-1)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ZoomButton extends StatelessWidget {
+  const _ZoomButton({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(width: 36, height: 36, child: Icon(icon, size: 20, color: AppColors.ink)),
+        ),
+      );
 }

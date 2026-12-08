@@ -48,6 +48,7 @@ class PlaceMap extends StatelessWidget {
             ),
           ],
         ),
+        const MapZoomButtons(),
         osmAttribution,
       ],
     );
