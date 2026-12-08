@@ -98,8 +98,13 @@ export default function MyCoursePage() {
             </div>
           </section>
 
-          {/* 내 코스 */}
-          <section aria-label={T.listTitle} aria-live="polite" className="space-y-4 self-start lg:sticky lg:top-20">
+          {/* 내 코스. 넓은 화면에서는 옆에 붙어 따라오는데, 장소가 많거나 화면 높이가 낮으면(태블릿 가로) 아래가 잘려서
+              화면 높이까지만 쓰고 그 안에서 따로 스크롤되게 함 (추천코스 고르는 칸과 같은 방식) */}
+          <section
+            aria-label={T.listTitle}
+            aria-live="polite"
+            className="space-y-4 self-start lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+          >
             {c.shared && <p className="rounded-card bg-sand px-4 py-3 text-sm font-medium">{T.sharedNote}</p>}
             <div className="flex items-baseline justify-between">
               <h2 className="text-xl font-extrabold">{T.listTitle}</h2>
