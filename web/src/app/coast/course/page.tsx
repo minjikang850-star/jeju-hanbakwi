@@ -19,7 +19,7 @@ export default function CoursePage() {
   const road = c.course.basis === "road";
   const tasteLine = tasteSummary(c.groups, c.tastes, c.picked);
 
-  // 일정 카드를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
+  // 일정의 번호를 누르면 지도가 화면에 보이도록 올려 준 뒤 그 장소로 옮깁니다. (휴대폰에서는 지도가 위에 있어서)
   const selectFromList = (i: number) => {
     c.select(i);
     document.getElementById("course-map")?.scrollIntoView({ behavior: "smooth", block: "nearest" });

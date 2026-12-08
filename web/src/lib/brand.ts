@@ -373,6 +373,8 @@ export const COURSE_TEXT = {
   copied: "코스 링크를 복사했어요. 받은 사람도 같은 조건의 코스를 볼 수 있어요.",
   copyFail: "링크를 복사하지 못했어요. 주소창의 주소를 복사해 보내 주세요.",
   mapLabel: "코스 지도",
+  placeInfo: "장소 정보 보기",
+  showOnMap: (no: number, title: string) => `${no}번 ${title} 지도에서 보기`,
   // 거리·시간의 근거 안내 (hooks/useRoadRoute 의 상태별)
   roadNote: {
     idle: "",
