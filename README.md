@@ -291,6 +291,7 @@ $env:VERCEL_PROJECT_ID = (Get-Content web\.vercel\project.json | ConvertFrom-Jso
 | [개인정보 처리방침 · 동의 절차](docs/privacy.md) | 무엇을 왜 모으는지, 동의 받는 흐름 |
 | [앱 스토어 출시](docs/store-release.md) | 구글 플레이 · 앱 스토어 올리기 |
 | [보안 점검](docs/security-check.md) | OWASP Top 10 · Mobile Top 10 기준 진단 결과와 고칠 것 |
+| [인수인계](docs/HANDOFF.md) | 지금 상태 · 2026-12-08 한 일 · 남은 일 · 알아 둘 것 |
 | [체크리스트](docs/CHECKLIST.md) | 무엇을 확인했고 무엇이 남았는지 |
 | [사진 출처](docs/photo-credits.md) | 사진의 저작자와 라이선스 |
 | [앱 실행 · 구조](app/README.md) | Flutter 앱 실행, 폴더 안내 |
