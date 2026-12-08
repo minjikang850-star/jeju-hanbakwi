@@ -18,4 +18,9 @@ Thumbs.db
 # 도구가 만드는 작업 폴더
 .omc/
 .claude/
-tmp_video/
+
+# Vercel CLI 가 만드는 연결 정보 (내 계정·프로젝트 번호)
+.vercel/
+
+# scripts/start.ps1 이 켠 프로그램 번호와 기록
+.run/

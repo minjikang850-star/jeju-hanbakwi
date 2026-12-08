@@ -10,13 +10,12 @@ class Config {
 
   static const String _webUrl = String.fromEnvironment('WEB_URL');
 
-  /// 웹(Next.js) 주소. 3D 지도처럼 웹에서 만든 화면을 앱에 끼워 넣을 때 씁니다. 규칙은 [resolveWebUrl].
+  /// 웹 사이트 주소. 나만의 바당길 공유 링크(웹의 /coast/my)를 만들 때 앞에 붙입니다. 비밀 값이 아닙니다.
   static String get webUrl => resolveWebUrl(_webUrl, isWeb: kIsWeb);
 
+  /// 구글 로그인용 Supabase 주소와 공개 키(anon). 비밀 값이 아닙니다. 비어 있으면 로그인만 꺼집니다.
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-  /// 로그인 설정이 채워져 있는지. false 면 로그인 버튼 대신 안내를 보여 줍니다.
   static bool get hasSupabase => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }
 
@@ -31,7 +30,7 @@ const String emulatorHost = '10.0.2.2';
 /// - 그 밖의 주소(배포 주소, 실제 폰용 PC IP 등)는 적힌 그대로 씁니다.
 String resolveApiUrl(String defined, {required bool isWeb}) => _resolveLocalUrl(defined, isWeb: isWeb, port: 8000);
 
-/// `env.json` 의 `WEB_URL` 로 웹 주소를 고릅니다. 규칙은 [resolveApiUrl] 과 같고, 기본 포트만 3000 입니다.
+/// 웹 사이트 주소도 같은 규칙. 비어 있으면 로컬 웹(3000번 포트)
 String resolveWebUrl(String defined, {required bool isWeb}) => _resolveLocalUrl(defined, isWeb: isWeb, port: 3000);
 
 String _resolveLocalUrl(String defined, {required bool isWeb, required int port}) {

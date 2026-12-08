@@ -1,18 +1,30 @@
-# 제출물 — 「제주 한 바퀴」 최종 프로젝트 예시
+# 포트폴리오 — 「바당올레」 (웹 · 앱)
 
-수업의 최종 프로젝트에서 내는 것과 같은 묶음을 샘플로 만들어 둔 폴더입니다. 내 프로젝트의 제출물을 모을 때 이 모양을 참고하세요.
+main 브랜치의 `portfolio/jeju_portfolio.pdf`(수업 샘플 「제주 한 바퀴」)와 같은 목차 구성으로 만든 바당올레의 포트폴리오입니다.
 
-| 번호 | 제출 항목 | 파일 · 주소 | 설명 |
-|---|---|---|---|
-| 1 | 기능 구현 · 소개 영상 | [jeju_intro.mp4](jeju_intro.mp4) | 1분 47초. 배포된 웹을 실제 브라우저로 조작하며 녹화하고, 무료 음성 합성으로 해설과 자막을 붙임 |
-| 2 | 포트폴리오 | [jeju_portfolio.pdf](jeju_portfolio.pdf) | A4 31쪽. 개요 · 구조 · 기능 · 화면 · DB · 테스트 · 배포 |
-| 3 | Vercel 배포 주소와 QR 코드 | 웹 <https://jeju-hanbakwi-web.vercel.app> · 서버 <https://jeju-hanbakwi-api.vercel.app/docs> · [qr_web.png](qr_web.png) | QR 을 휴대폰 카메라로 찍으면 웹이 열림 |
-| 4 | 포트폴리오 pptx | [jeju_portfolio.pptx](jeju_portfolio.pptx) | 16:9, 38장. 발표할 때 화면에 띄우는 자료 |
-| 5 | GitHub 코드 | <https://github.com/lsy3709/jeju-hanbakwi> | 이 저장소 |
+| 파일 | 설명 |
+|---|---|
+| [badang_7slides.pptx](badang_7slides.pptx) | **발표용 7장 요약** (2026-12-08) — ① 한 줄 소개 · ② 풀려는 문제 · ③ 시연 · ④ 구조 · ⑤ 내가 한 일 · ⑥ 막힌 것과 해결 · ⑦ 다음 계획(물때 코스 · 영어 화면 · 경로 안정화). 장마다 슬라이드 노트에 3분 대본. 글꼴은 웹과 같은 Pretendard(파일 안에 넣어 둠 — 글꼴 없는 PC 에서도 같게 보임), 앱 화면은 현재 앱. 같은 내용 [PDF](badang_7slides.pdf) |
+| [presentation.md](presentation.md) | 발표 대본(약 5분) · 시연 순서 · AI 가 만든 부분과 내가 한 부분 · 예상 질문 3개 · 노션 한 장 초안 · 링크 모음 |
+| [badang_portfolio.pptx](badang_portfolio.pptx) | 발표용 PPT 17장 — 브라우저 · 휴대폰 틀에 넣은 화면, 큰 숫자 카드 (2026-12-04, 장소 135곳 · 테스트 418건 = 서버 132 · 웹 122 · 앱 164 기준) |
+| [notion.md](notion.md) | 노션 프로젝트 한 장 — 왜 만들었나 · 무엇 · 어떻게 · 결과 · 배운 점 · 링크 모음 (노션에 붙여 넣기용) |
+| [badang_talk.mp4](badang_talk.mp4) | **발표 영상 2분 58초** (2026-12-08, 1920×1080, 목소리 = edge-tts 한국어 SunHi, Pretendard 자막 — 화면 아래쪽에 작게) — PPT 7장 흐름 그대로. 시연은 운영 웹을 실제로 누르며 녹화: 메인 첫 화면 → 오늘의 바당 추천 카드 → 추천 장소, 메인 장소 카드(테마 · 권역 · 물놀이 → 카드를 눌러 상세 정보), 추천코스(서부 · 연인과 · 풍경 → 카드 → 장소 정보), 식당(로맨틱새우)에서 찜하기 → 나만의 바당길에서 찜한 곳(한담 산책로 · 곽지 · 식당) 넣기 · 검색으로 넣기 · 출발 시각, 바당 도우미 질문 → 답의 장소 카드 → 장소 정보 (로그인한 Chrome 전체 화면, 이메일 · 키 표시는 가림). 자막 파일 [badang_talk.srt](badang_talk.srt) |
+| [badang_intro.mp4](badang_intro.mp4) | 기능 소개 영상 1분 6초 (2026-12-08, 1920×1080, 소리 없음, Pretendard 자막 — 화면 아래쪽에 작게) — 운영 웹(메인 · 추천코스 · 장소 정보 · 나만의 바당길 · 바당 도우미), 태블릿 가로 1024×600, 현재 앱 3화면. 새로 고친 장면은 NEW 표시 |
+| [qr_web.png](qr_web.png) | 배포 웹 주소 QR |
+| [badang_portfolio.pdf](badang_portfolio.pdf) | A4 19쪽. 개요 · 목적 · 도입 배경 · 아키텍처 · 도구 · 유스케이스 · 흐름도 · 기능 명세 · 화면 명세 · DB · API · 주요 기능 · 테스트 · 배포 · 한계 |
+| [badang_portfolio.html](badang_portfolio.html) | PDF 의 원본. 글을 고치려면 이 파일을 고친 뒤 아래 방법으로 PDF 를 다시 만듭니다 |
+| `img/` | 화면 캡처 — `readme-*` 2026-12-08 배포 웹(1280px, README · 7장 PPT 에 씀), `web-*` 배포 웹(1280px), `m-*` 배포 웹(휴대폰 폭 390px), `app-*` 안드로이드 에뮬레이터 앱(배포 서버 연결) |
 
-![웹으로 가는 QR 코드](qr_web.png)
+- 배포 주소: 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs>
+- PDF 의 화면은 2026-12-02 에 배포 서버에 연결해 캡처했습니다. PDF 의 숫자(테스트 184건, 장소 47곳)도 그날 기준이고, 지금 숫자는 PPT 를 봅니다.
 
-- 영상은 GitHub 화면에서 파일을 누른 뒤 "View raw" 로 내려받아 봅니다.
-- 영상의 목소리는 사람이 아니라 합성 음성이고, 앱(에뮬레이터) 화면은 들어 있지 않습니다.
-- 영상을 다시 만드는 방법은 [docs/live-test.md](../docs/live-test.md)의 "기능 구현 영상", 스크립트는 [tools/make_video.py](../tools/make_video.py) 입니다.
-- 포트폴리오의 숫자 일부(테스트 198건 등)는 2026-11-20 기준이고, 2026-11-26 에 3D 지도 · 판타지 지도 · 편의 시설 · 실측 테스트를 더했습니다.
+## PDF 다시 만들기 (Windows, 크롬)
+
+이 폴더에서 실행합니다. 글꼴(Pretendard)을 인터넷에서 받아 오므로 인터넷이 연결된 상태에서 만듭니다.
+
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --virtual-time-budget=15000 `
+  --print-to-pdf="$PWD\badang_portfolio.pdf" "file:///$($PWD -replace '\\','/')/badang_portfolio.html"
+```
+
+한 쪽의 내용이 A4 한 장보다 길어지면 PDF 에 반쯤 빈 쪽이 생깁니다. 그때는 그 쪽의 표나 그림을 줄이거나 `<section class="page">` 로 쪽을 나눕니다.

@@ -1,0 +1,6 @@
+# 스토어용 서명 키 정보. 이 파일을 key.properties 로 복사해 값을 채웁니다. (key.properties 와 .jks 는 git 에 올리지 않음)
+# 만드는 법: docs/store-release.md 의 "업로드 키 만들기"
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=C:/Users/내이름/keys/badang-upload.jks

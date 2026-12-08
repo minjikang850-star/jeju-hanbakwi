@@ -9,8 +9,10 @@ abstract class KeyVault {
 }
 
 /// 기기 보안 저장소(안드로이드 Keystore · iOS Keychain)에 키를 둡니다.
+/// [name] 을 바꾸면 다른 값도 둘 수 있습니다 (예: 개인정보 동의 버전 'badang-consent').
 class SecureKeyVault implements KeyVault {
-  static const _name = 'jeju_hanbakwi_ai_key';
+  SecureKeyVault({String name = 'jeju_hanbakwi_ai_key'}) : _name = name;
+  final String _name;
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   @override
@@ -37,8 +39,8 @@ class MemoryKeyVault implements KeyVault {
   Future<void> delete() async => _value = null;
 }
 
-/// 사용자가 설정 화면에 넣은 자기 AI(Gemini) 키.
-/// 키는 이 기기에만 두고, 일정 요청 때 X-Gemini-Key 헤더로 서버에 보냅니다(ApiClient 의 aiKeyProvider).
+/// 사용자가 바당 도우미의 "내 Gemini 키" 칸에 넣은 자기 AI(Gemini) 키.
+/// 키는 이 기기에만 두고, 바당 도우미에게 물을 때 X-Gemini-Key 헤더로 서버에 보냅니다(ApiClient.sendChat).
 /// 서버는 그 요청에만 쓰고 저장하지 않습니다(docs/api.md).
 class AiKeyStore extends ChangeNotifier {
   AiKeyStore(this._vault);

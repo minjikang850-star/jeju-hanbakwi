@@ -1,9 +1,8 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
-import datetime as dt  # 필드 이름 date 와 겹치지 않게 dt 로 부릅니다
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Spot(BaseModel):
@@ -23,16 +22,10 @@ class Spot(BaseModel):
     indoor: bool = False
 
 
-class NearbySpot(Spot):
-    """가까운 곳 한 건. 기준이 된 곳에서의 직선 거리가 붙습니다."""
-    distance_km: float
-
-
 class SpotList(BaseModel):
-    """관광지 한 묶음. next_cursor 를 다음 요청의 cursor 로 보내면 이어지는 묶음을 받습니다."""
     items: list[Spot]
-    next_cursor: int | None = None   # None 이면 끝
-    total: int | None = None         # 조건에 맞는 전체 개수. 첫 묶음에서만 셉니다
+    total: int
+    page: int
     size: int
 
 
@@ -40,413 +33,317 @@ class Meta(BaseModel):
     themes: list[str]
     areas: list[str]
     categories: list[str]
-    place_categories: list[str] = []  # 편의 시설 분류(숙소 · 병원 · 약국 …). 골랐을 때만 목록에 나옵니다
-    food_categories: list[str] = []   # 추천 식당 분류(한식 · 해산물 …). 골랐을 때만 목록에 나옵니다
 
 
-class WeatherDay(BaseModel):
-    date: dt.date
-    label: str
-    icon: Literal["sun", "cloud", "rain", "snow", "fog"]
-    temp_min: float | None = None
-    temp_max: float | None = None
-    rain_prob: int | None = None
-
-
-class WeatherArea(BaseModel):
-    area: str
-    days: list[WeatherDay]
-
-
-class Weather(BaseModel):
-    rainy_today: bool
-    message: str
-    areas: list[WeatherArea]
-
-
-class PlanRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=500)
-    days: int = Field(default=2, ge=1, le=3)
-    companions: str | None = Field(default=None, max_length=20)
-    start_date: dt.date | None = None
-
-
-class PlanItem(BaseModel):
-    time: Literal["오전", "점심", "오후", "저녁"]
-    spot_id: int
-    title: str
-    reason: str = ""
-
-
-class PlanDay(BaseModel):
-    day: int
-    date: dt.date | None = None
-    weather: str | None = None
-    items: list[PlanItem]
-
-
-class SavedTrip(BaseModel):
-    """자동 저장된 일정을 가리키는 값."""
+class CoastPlace(BaseModel):
+    """해안·포구 한 곳. 사진이 없으면 image_* 가 null 이고 화면이 대체 그림을 그립니다."""
 
     id: int
     title: str
+    kind: str          # 해변 · 해안 명소 · 포구 · 맛집
+    area: str          # 제주시 · 동부 · 서귀포시 · 서부
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    one_liner: str = ""
+    tags: list[str] = []
+    image_url: str | None = None
+    image_credit: str | None = None       # 사진 출처 표시 (저작자 · 라이선스)
+    image_source_url: str | None = None   # 사진 원본 설명 쪽 주소
 
 
-class PlanResponse(BaseModel):
-    mode: Literal["ai", "rule"]
-    answer: str
-    itinerary: list[PlanDay]
-    sources: list[Spot]
-    # 사용자가 보낸 자기 AI 키로 일정을 받지 못해 다른 방식으로 대신했을 때만 안내 글이 옵니다.
-    notice: str | None = None
-    # 로그인한 채로 불렀으면 "내 여행"에 자동 저장하고 그 일정의 번호와 제목을 돌려줍니다. 아니면 None.
-    saved_trip: SavedTrip | None = None
+class CoastList(BaseModel):
+    items: list[CoastPlace]
+    total: int
+
+
+# ---------- 관리자: 해안·포구 관리 (docs/api.md 의 /admin/places) ----------
+# 권역 · 종류는 정해 둔 값만 (constants.py 의 COAST_AREAS · COAST_KINDS 와 같아야 해서 테스트에서 비교)
+PlaceArea = Literal["제주시", "동부", "서귀포시", "서부"]
+PlaceKind = Literal["해변", "해안 명소", "포구", "맛집"]
+HTTPS_OR_EMPTY = r"^(https://.+)?$"
+
+
+class AdminPlace(CoastPlace):
+    """관리자가 보는 한 곳: 공개 칸 + 숨김 여부 · 어디서 왔나 · 고친 때"""
+    hidden: bool = False
+    source: str = ""
+    updated_at: str | None = None
+
+
+class AdminPlacePage(BaseModel):
+    items: list[AdminPlace]
+    next_cursor: int | None   # 다음 묶음을 받을 때 cursor 로 다시 보냄. null 이면 끝
+
+
+class PlaceFields(BaseModel):
+    """추가 · 수정에서 함께 쓰는 칸의 규칙 (좌표는 제주도 둘레만)"""
+    title: str = Field(min_length=1, max_length=40)
+    kind: PlaceKind
+    area: PlaceArea
+    address: str = Field(default="", max_length=120)
+    lat: float | None = Field(default=None, ge=33.0, le=34.0)
+    lng: float | None = Field(default=None, ge=126.0, le=127.0)
+    one_liner: str = Field(default="", max_length=80)
+    tags: list[str] = Field(default=[], max_length=10)
+    image_url: str | None = Field(default=None, max_length=500, pattern=HTTPS_OR_EMPTY)
+    image_credit: str | None = Field(default=None, max_length=120)
+    image_source_url: str | None = Field(default=None, max_length=500, pattern=HTTPS_OR_EMPTY)
+
+    @field_validator("title", "address", "one_liner")
+    @classmethod
+    def strip_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("title")
+    @classmethod
+    def not_blank(cls, value):
+        if value is not None and not value:
+            raise ValueError("이름을 적어 주세요.")
+        return value
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, value: list[str]) -> list[str]:
+        tags = [t.strip().lstrip("#") for t in value]
+        if any(not t or len(t) > 20 for t in tags):
+            raise ValueError("해시태그는 1~20글자로 적어 주세요.")
+        return list(dict.fromkeys(tags))   # 같은 태그는 한 번만
+
+
+class PlaceCreate(PlaceFields):
+    """POST /admin/places 본문. title · kind · area 는 꼭 있어야 함"""
+
+
+class PlacePatch(PlaceFields):
+    """PATCH /admin/places/{id} 본문. 보낸 칸만 고칩니다. hidden=false 면 되살리기"""
+    title: str | None = Field(default=None, min_length=1, max_length=40)
+    kind: PlaceKind | None = None
+    area: PlaceArea | None = None
+    tags: list[str] | None = Field(default=None, max_length=10)
+    hidden: bool | None = None
+
+    @field_validator("tags")
+    @classmethod
+    def clean_tags(cls, value):
+        return None if value is None else PlaceFields.clean_tags(value)
+
+
+class TodayWeather(BaseModel):
+    summary: str        # "흐림"
+    temp: int           # ℃
+    wind: float         # m/s
+    rain: bool          # 비 · 눈이 오는 중
+    source: str
+    source_url: str
+
+
+class TodayWave(BaseModel):
+    min_m: float        # 섬 둘레 가장 낮은 파도
+    max_m: float        # 가장 높은 파도
+    level: Literal["calm", "moderate", "high", "rough"]
+
+
+class TodayTheme(BaseModel):
+    key: str            # shelter · night · sunrise · sunset · swim · boat · walk · scenic
+    title: str
+    reason: str
+    tag: str            # 화면의 "더 보기"가 거를 대표 해시태그
+
+
+class TodayPick(BaseModel):
+    """docs/api.md 의 GET /coast/today"""
+    date: str
+    season: str         # 봄 · 여름 · 가을 · 겨울
+    time_label: str     # 아침 · 낮 · 오후 · 해 질 녘 · 밤
+    situation: str      # "지금 제주 · 겨울 낮 · 흐림 12℃ · 바람 6m/s"
+    weather: TodayWeather | None
+    wave: TodayWave | None
+    theme: TodayTheme
+    places: list[CoastPlace]
+    sources: list[str]
+
+
+class TravelFields(BaseModel):
+    """공식 글 그대로(없으면 None). docs/api.md 의 GET /coast/{id}/info"""
+    contact: str | None = None      # 문의
+    hours: str | None = None        # 운영시간
+    closed: str | None = None       # 쉬는 날
+    fee: str | None = None          # 입장료·이용료
+    parking: str | None = None      # 주차 (장애인 주차 포함)
+    restroom: str | None = None     # 화장실
+    shower: str | None = None       # 샤워장 (비짓제주에서 확인한 해수욕장만)
+    pet: str | None = None          # 반려동물 동반
+    stroller: str | None = None     # 유모차
+    wheelchair: str | None = None   # 휠체어
+    access: str | None = None       # 길·출입구 (경사로·턱)
+    transit: str | None = None      # 대중교통
+    family: str | None = None       # 수유실·유아 편의
+
+
+class TravelInfo(BaseModel):
+    place_id: int
+    status: str                     # official · shops · none
+    official_title: str | None
+    fields: TravelFields
+    source: str
+    updated: str | None             # 공식 정보 수정일 "2026-11-24"
+
+
+class User(BaseModel):
+    """로그인한 사람. id 는 Supabase 가 토큰으로 확인해 준 값만 씁니다."""
+    id: str
+    email: str | None = None
+
+
+class MyCourseIn(BaseModel):
+    """docs/api.md 의 POST /me/courses 요청. 장소 번호는 들르는 순서대로."""
+    title: str = Field(min_length=1, max_length=40)
+    place_ids: list[int] = Field(min_length=1, max_length=10)
+
+    @field_validator("title")
+    @classmethod
+    def strip_title(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("제목을 적어 주세요.")
+        return value
+
+    @field_validator("place_ids")
+    @classmethod
+    def no_repeat(cls, value: list[int]) -> list[int]:
+        if len(set(value)) != len(value):
+            raise ValueError("같은 장소를 두 번 넣을 수 없어요.")
+        return value
+
+
+class MyCourse(BaseModel):
+    id: int
+    title: str
+    place_ids: list[int]
+    created_at: str
+
+
+class MyCourseList(BaseModel):
+    items: list[MyCourse]
+    next_cursor: int | None = None   # 커서 페이징: 다음 묶음을 받을 때 cursor 로. null 이면 끝
+
+
+class SavedPlace(BaseModel):
+    """docs/api.md 의 /me/saved-places 한 곳 (찜한 장소)"""
+    place_id: int
+    created_at: str
+
+
+class SavedPlaceList(BaseModel):
+    items: list[SavedPlace]
+    next_cursor: int | None = None   # 커서 페이징 (items 에는 줄 번호를 내보내지 않음)
+
+
+class ConsentState(BaseModel):
+    """docs/api.md 의 GET · PUT /me/consent"""
+    current: str              # 지금 동의서 버전
+    version: str | None       # 내가 마지막으로 동의한 버전 (없으면 None)
+    agreed_at: str | None
+
+
+class ConsentRequest(BaseModel):
+    version: str = Field(min_length=1, max_length=20)
+
+
+class ChatQuota(BaseModel):
+    """docs/api.md 의 GET /coast/chat/quota"""
+    free_limit: int
+    free_used: int
+    free_left: int
+    per_minute: int
+    per_day: int
+    today_used: int
 
 
 class KeyCheck(BaseModel):
-    """POST /agent/key-check 응답. 키 값은 담지 않습니다."""
-
+    """POST /coast/chat/key-check 응답. 키 값은 담지 않습니다."""
     ok: bool
     message: str
 
 
-class User(BaseModel):
-    id: str
-    email: str | None = None
+class ChatTurn(BaseModel):
+    role: Literal["user", "model"]
+    text: str = Field(min_length=1, max_length=2000)
 
 
-class Me(User):
-    """GET /me 응답. 화면이 관리자 메뉴와 이용 정지 안내를 보여 줄지 정하는 데 씁니다."""
-    is_admin: bool = False
-    suspended: bool = False
+class ChatRequest(BaseModel):
+    """docs/api.md 의 POST /coast/chat"""
+    message: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default=[], max_length=12)
 
 
-class FavoriteIn(BaseModel):
-    spot_id: int
-
-
-class TripIn(BaseModel):
-    title: str = Field(min_length=1, max_length=60)
-    itinerary: list[PlanDay] = Field(min_length=1, max_length=3)
-
-
-class Trip(BaseModel):
+class ChatPlace(BaseModel):
     id: int
     title: str
-    itinerary: list[PlanDay]
-    created_at: str
-
-
-class FavoritePage(BaseModel):
-    items: list[Spot]
-    next_cursor: int | None = None
-
-
-class TripPage(BaseModel):
-    items: list[Trip]
-    next_cursor: int | None = None
-
-
-# ---------------------------------------------------------------- 관리자
-
-class AdminUser(BaseModel):
-    id: str
-    email: str | None = None
-    suspended: bool
-    created_at: str
-    favorite_count: int
-    trip_count: int
-
-
-class AdminUserPage(BaseModel):
-    items: list[AdminUser]
-    next_cursor: int | None = None
-
-
-class AdminUserPatch(BaseModel):
-    suspended: bool
-
-
-class AdminSpot(Spot):
-    hidden: bool = False
-    source: str = ""
-
-
-class AdminSpotPage(BaseModel):
-    items: list[AdminSpot]
-    next_cursor: int | None = None
-    total: int | None = None
-
-
-# 사진 주소: 바깥 사진(https://...) 이거나, 이 서버의 사진 폴더 안 파일(/photos/S001.jpg)만 받습니다.
-# 폴더 이름 칸에 점(.)을 못 쓰게 해서 /photos/../ 처럼 폴더 밖으로 나가는 주소를 막습니다.
-PHOTO_URL = r"^(https://\S+|/photos/[\w-]+(/[\w-]+)*\.(jpg|jpeg|png|webp))$"
-
-
-class SpotCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=60)
-    category: str
+    kind: str
     area: str
-    address: str = Field(default="", max_length=120)
-    one_liner: str = Field(default="", max_length=120)
-    overview: str = Field(default="", max_length=2000)
-    theme_tags: list[str] = Field(default=[], max_length=5)
-    indoor: bool = False
-    lat: float | None = Field(default=None, ge=32.5, le=34.5)    # 제주 근처만
-    lng: float | None = Field(default=None, ge=125.5, le=127.5)
-    image_url: str | None = Field(default=None, max_length=300, pattern=PHOTO_URL)
-    image_credit: str | None = Field(default=None, max_length=200)     # 저작자 · 라이선스
-    image_source_url: str | None = Field(default=None, max_length=300, pattern=r"^https://")
 
 
-class SpotPatch(BaseModel):
-    """보낸 칸만 고칩니다. 숨김(hidden)도 여기로 바꿉니다."""
-    title: str | None = Field(default=None, min_length=1, max_length=60)
-    category: str | None = None
-    area: str | None = None
-    address: str | None = Field(default=None, max_length=120)
-    one_liner: str | None = Field(default=None, max_length=120)
-    overview: str | None = Field(default=None, max_length=2000)
-    theme_tags: list[str] | None = Field(default=None, max_length=5)
-    indoor: bool | None = None
-    hidden: bool | None = None
-    # 사진도 바꿀 수 있습니다. 여러 곳이 같은 사진을 쓰고 있을 때 한 곳씩 다른 사진으로 고치는 용도입니다.
-    image_url: str | None = Field(default=None, max_length=300, pattern=PHOTO_URL)
-    # 출처 두 칸은 빈 글자("")로 보내면 지워집니다. 사진을 바꿀 때 옛 사진의 출처가 남지 않게 하려는 것입니다.
-    image_credit: str | None = Field(default=None, max_length=200)
-    image_source_url: str | None = Field(default=None, max_length=300, pattern=r"^(https://\S+)?$")
-
-
-class UsageSummary(BaseModel):
-    """AI 사용량을 더한 값. server_tokens_total 은 서버 키로 쓴 토큰(서비스가 내는 몫)입니다."""
-
-    requests: int
-    ai_requests: int
-    rule_requests: int
-    user_key_requests: int
-    server_key_requests: int
-    tokens_in: int
-    tokens_out: int
-    tokens_total: int
-    server_tokens_total: int
-
-
-class UsageDay(UsageSummary):
-    date: str
-
-
-class UsageUser(UsageSummary):
-    user_id: str | None = None   # 로그인하지 않은 요청은 None 한 줄로 묶임
-    email: str | None = None
-
-
-class UsageReport(BaseModel):
-    days: int
-    total: UsageSummary
-    today: UsageSummary
-    by_day: list[UsageDay]
-    by_user: list[UsageUser] | None = None   # 관리자 주소에만 있음
-    truncated: bool = False
-
-
-class Status(BaseModel):
-    """운영 확인용 응답. 키 값은 담지 않고 "있다/없다"만 담습니다."""
-
-    database: Literal["ok", "error"]
-    spots: int | None = None
-    ai: Literal["ai", "rule"]
-    login: Literal["on", "off"]
-    photos: int
-
-
-# ---------- 기업 주제 (routers/topics.py) ----------
-class TopicBrief(BaseModel):
-    """기업이 과제 소개에서 내건 조건. 화면은 주제 화면 맨 위에 접어 두고 보여 줍니다."""
-    scope: str            # 범위
-    target: str           # 대상
-    format: str           # 형식
-    story: str            # 이 샘플이 담은 제주 이야기
-    rules: list[str]      # 만들 때 지킬 것
-    present: list[str]    # 발표에서 보여 줄 것(심사에서 보는 것)
-    notice: str           # "학습용 결과물" 표시
-
-
-class Topic(BaseModel):
-    """기업이 낸 주제 하나와, 그것을 푼 샘플 기능의 이름."""
-    id: Literal["coast", "global", "local"]
-    company: str
-    field: str
-    question: str
-    title: str
-    summary: str
-    brief: TopicBrief
-
-
-class CoastSpot(Spot):
-    kind: Literal["포구 · 항", "해변", "해안 명소"]
-    section: Literal["north", "east", "south", "west"]
-
-
-class CoastSection(BaseModel):
-    id: Literal["north", "east", "south", "west"]
-    label: str
-    count: int
-
-
-class CoastWord(BaseModel):
-    word: str
-    meaning: str
-
-
-class CoastStory(BaseModel):
-    """해안 화면이 담은 제주 이야기 — 해녀의 바다 낱말."""
-    title: str
-    intro: str
-    words: list[CoastWord]
-
-
-class OfficialLink(BaseModel):
-    label: str
-    what: str     # 그 사이트에서 확인할 것
-    url: str
-
-
-class CoastOfficial(BaseModel):
-    """운항 시간 · 요금 · 개방 여부는 적지 않고 공식 안내로 보냅니다."""
-    note: str
-    links: list[OfficialLink]
-
-
-class CoastTour(BaseModel):
-    """해안 한 바퀴. items 는 북쪽에서 시작해 시계 방향 순서입니다."""
-    sections: list[CoastSection]
-    kinds: list[str]
-    items: list[CoastSpot]
-    story: CoastStory
-    manners: list[str]        # 보기만 할 곳 안내
-    official: CoastOfficial
-
-
-class GuideText(BaseModel):
-    title: str
-    body: str
-
-
-class GuideLang(BaseModel):
-    code: str
-    label: str
-
-
-class GuidePick(BaseModel):
-    theme: str
-    name: str
-    blurb: str
-    korean: str                # 우리말 이름 — 택시 · 식당에서 보여 줄 수 있게
-    seogwipo: bool             # 서귀포시에 있는 곳인지
-    maps_url: str | None = None   # 구글 지도에서 여는 주소. 위치를 모르면 None
-    spot: Spot | None = None   # DB 에서 같은 이름을 못 찾았으면 None (글만 보여 줍니다)
-
-
-class MenuCard(BaseModel):
-    """번역 앱이 틀리는 제주 음식 한 가지."""
-    korean: str
-    roman: str
-    wrong: str | None = None   # 번역 앱이 내놓는 틀린 이름. 없으면 None
-    name: str                  # 그 말로 된 알맞은 이름
-    what: str                  # 무엇인지 한두 문장
-
-
-class GuideLink(BaseModel):
+class ChatLink(BaseModel):
     label: str
     url: str
 
 
-class QuizOption(BaseModel):
-    theme: str
-    label: str
+class ChatReply(BaseModel):
+    reply: str
+    places: list[ChatPlace]
+    is_course: bool
+    sources: list[str]
+    links: list[ChatLink] = []   # 바뀌는 정보를 확인할 공식 링크 (서버가 정함)
 
 
-class QuizQuestion(BaseModel):
-    id: str
-    text: str
-    options: list[QuizOption]
-
-
-class GlobalGuide(BaseModel):
-    """외국인용 소개 한 벌. 모든 글이 lang 으로 되어 있습니다."""
-    lang: str
-    langs: list[GuideLang]
-    labels: dict[str, str]    # 화면의 제목 · 단추 글자
-    hero: GuideText
-    reasons: list[GuideText]
-    tips: list[GuideText]
-    themes: dict[str, str]    # 우리말 테마 → 그 말로 된 이름
-    picks: list[GuidePick]
-    menu: list[MenuCard]
-    links: list[GuideLink]    # 공식 사이트 — 바뀌는 정보는 여기서 확인
-    quiz: list[QuizQuestion]
-
-
-class LocalDrink(BaseModel):
-    id: str
-    name: str
-    kind: str
-    strength: str
-    story: str
-    taste: str
-    pairing: list[str]
-
-
-class LocalProduct(BaseModel):
-    id: str
-    name: str
-    kind: str
-    area: str
-    months: list[int]
-    note: str
-    in_season: bool
-
-
-class Brewery(BaseModel):
-    id: str
-    name: str
-    area: str
-    town: str
-    lat: float
-    lng: float
-    drinks: list[str]
-    note: str
-
-
-class LocalLineup(BaseModel):
-    group: str
-    items: list[str]
-
-
-class LocalCompany(BaseModel):
-    """주제를 낸 양조장 소개. 과제 소개 영상에 나온 것만 담습니다."""
-    name: str
-    where: str
-    name_story: str
-    history: list[str]
-    lineup: list[LocalLineup]
+class SunTimes(BaseModel):
+    date: str           # "2026-12-01"
+    location: str       # "제주" (한국천문연구원 지역 이름)
+    sunrise: str        # "07:24"
+    sunset: str         # "17:25"
     source: str
-    confirm: str    # 여기 적지 않은 것(도수 · 원료 · 판매처)은 회사에 확인하라는 안내
+    source_url: str
 
 
-class LocalFlower(BaseModel):
-    id: str
-    name: str
-    months: list[int]
-    story: str
-    in_bloom: bool
+class SeaTide(BaseModel):
+    now_m: float              # 지금 해수면 높이 (평균 해수면 기준, m)
+    trend: Literal["rising", "falling"]
+    next_high: str | None     # 다음 만조 "15:00" (추정)
+    next_low: str | None      # 다음 간조 "21:00" (추정)
 
 
-class LocalGuide(BaseModel):
-    month: int
-    notice: str
-    company: LocalCompany
-    flowers: list[LocalFlower]
-    drinks: list[LocalDrink]
-    products: list[LocalProduct]   # 제철인 것이 앞에 옵니다
-    breweries: list[Brewery]
+class SeaArea(BaseModel):
+    area: str                 # 권역 이름 (COAST_AREAS)
+    wave_height_m: float
+    wave_period_s: float | None
+    wave_level: Literal["calm", "moderate", "high", "rough"]
+    water_temp_c: float
+    water_feel: Literal["cold", "cool", "warm"]
+    observed: bool            # true: 기상청 관측값, false: Open-Meteo 예측값
+    tide: SeaTide | None
+
+
+class SeaState(BaseModel):
+    areas: list[SeaArea]
+    updated: str              # "2026-12-07T13:00" (한국 시각)
+    source: str
+    source_url: str
+    tide_url: str             # 공식 물때 (국립해양조사원 바다누리)
+
+
+class RouteLeg(BaseModel):
+    from_id: int
+    to_id: int
+    km: float          # 도로 거리 (소수 첫째 자리)
+    minutes: int       # 고른 이동수단으로 가는 시간 (올림한 분)
+
+
+class CoastRoute(BaseModel):
+    source: str                 # 어디서 계산했나 ("osrm")
+    mode: str                   # 이동수단 car · transit · walk
+    legs: list[RouteLeg]
+    path: list[list[float]]     # 지도에 그릴 도로 선 [[위도, 경도], ...]
+    total_km: float
+    total_minutes: int

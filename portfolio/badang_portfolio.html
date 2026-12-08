@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바당올레 포트폴리오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 바당올레 디자인 토큰 (web/src/app/globals.css 와 같은 값) */
+  :root {
+    --ocean: #164b55; --ocean-dark: #0f3a42; --stone: #9a6342; --jejustone: #b77b55;
+    --seaglass: #83bfc0; --ink: #34433c; --muted: #63706a; --line: #e8e3d7;
+    --sand: #f7f5ef; --surface: #ffffff; --stone-soft: #f3e9e1; --sea-soft: #e3f0ef;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif; font-size: 10pt; line-height: 1.55; }
+  .page { width: 210mm; min-height: 296mm; padding: 13mm 14mm 11mm; break-after: page; position: relative; }
+  .page:last-child { break-after: auto; }
+  h1, h2, h3 { margin: 0; color: var(--ink); line-height: 1.3; }
+  .num { color: var(--stone); font-weight: 800; font-size: 11pt; letter-spacing: .5px; }
+  h2 { font-size: 22pt; font-weight: 800; margin: 2px 0 6px; }
+  h3 { font-size: 12pt; font-weight: 800; margin: 14px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 14px; }
+  p { margin: 0 0 8px; }
+  code { font-family: Consolas, "D2Coding", monospace; font-size: 8.6pt; background: #f1eee6; padding: 1px 5px; border-radius: 4px; }
+  .small { font-size: 8.8pt; color: var(--muted); }
+
+  /* 표 */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 8.8pt; margin: 6px 0 4px; }
+  th { background: #efebe2; text-align: left; font-weight: 700; padding: 5px 9px; }
+  td { padding: 5px 9px; border-top: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+
+  /* 카드·숫자 */
+  .grid { display: grid; gap: 10px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); break-inside: avoid; }
+  .card h4 { margin: 0 0 6px; font-size: 11pt; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; } .card li { margin: 2px 0; }
+  .stat b { display: block; font-size: 24pt; color: var(--ocean); font-weight: 800; line-height: 1.1; }
+  .stat span { font-size: 9pt; color: var(--muted); }
+  .pill { display: inline-block; font-size: 8.5pt; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
+  .pill.ocean { background: var(--sea-soft); color: var(--ocean); } .pill.stone { background: var(--stone-soft); color: var(--stone); }
+  .note { background: var(--sea-soft); border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 9.6pt; break-inside: avoid; }
+  .note.warm { background: var(--stone-soft); }
+
+  /* 흐름 상자 */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 6px 0; break-inside: avoid; }
+  .flow .box { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 8px 9px; font-size: 8.4pt; background: #fff; }
+  .flow .box b { display: block; font-size: 9.6pt; margin-bottom: 2px; }
+  .flow .box.ui { background: var(--stone-soft); border-color: #e3cdbd; }
+  .flow .box.srv { background: #eef1f0; }
+  .flow .box.db { background: var(--sea-soft); border-color: #bcdad9; }
+  .flow .arr { width: 18px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12pt; }
+  .panel { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; break-inside: avoid; }
+  .panel > h4 { margin: 0 0 8px; font-size: 11pt; }
+
+  /* 표지 */
+  .cover { background: #10333a; color: #fff; padding: 0; }
+  .cover .inner { padding: 22mm 15mm 0; }
+  .cover .kicker { color: #e3b48f; font-weight: 800; letter-spacing: .5px; }
+  .cover h1 { color: #fff; font-size: 40pt; font-weight: 800; margin: 6px 0 8px; }
+  .cover .sub { color: #d7e4e3; font-size: 12pt; max-width: 165mm; }
+  .cover .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 16px; }
+  .cover .meta div { background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; font-size: 9.4pt; color: #e9f1f0; }
+  .cover .meta b { display: block; color: #fff; font-size: 10pt; margin-bottom: 3px; }
+  .cover .shots { display: flex; gap: 10px; align-items: flex-end; padding: 0 15mm 0; }
+  .cover .shots .wide { flex: 1; }
+  .cover .foot { position: absolute; bottom: 12mm; left: 15mm; right: 15mm; color: #a9c1bf; font-size: 8.8pt; }
+
+  /* 캡처 */
+  .browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; break-inside: avoid; }
+  .browser .bar { background: #efebe2; padding: 5px 10px; font-family: Consolas, monospace; font-size: 8pt; color: var(--muted); }
+  .browser .bar::before { content: "● ● ●  "; color: #c9c3b6; }
+  .browser img { display: block; width: 100%; }
+  .phone { border: 4px solid #2b3330; border-radius: 18px; overflow: hidden; background: #fff; break-inside: avoid; }
+  .phone img { display: block; width: 100%; }
+  figure { margin: 0; break-inside: avoid; }
+  figcaption { text-align: center; font-size: 8.4pt; color: var(--muted); margin-top: 4px; }
+  .shots-row { display: grid; gap: 10px; align-items: start; }
+  .phones6 { grid-template-columns: repeat(6, 1fr); }
+  .phones4 { grid-template-columns: repeat(4, 1fr); }
+  .cover .phone { border-color: #3d4a47; }
+  .tight pre { font-size: 8pt; line-height: 1.45; padding: 10px 12px; }
+
+  /* 기능 소개 */
+  .feature { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px; align-items: center; margin: 8px 0 10px; break-inside: avoid; }
+  .feature.rev > :first-child { order: 2; }
+  .feature ul { margin: 4px 0 0; padding-left: 18px; } .feature li { margin: 3px 0; }
+  .feature h3 { margin-top: 4px; }
+  .feature .phone { max-width: 36mm; margin: 0 auto; }
+
+  /* 코드·터미널 */
+  pre { background: #1f2a2c; color: #e5eeec; border-radius: 12px; padding: 12px 14px; font-size: 8.4pt; line-height: 1.55; margin: 6px 0; white-space: pre-wrap; break-inside: avoid; font-family: Consolas, monospace; }
+  pre .c { color: #8fa9a6; } pre .ok { color: #9fd8b4; }
+
+  /* 목차 */
+  .toc { columns: 2; column-gap: 24px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; }
+  .toc div { break-inside: avoid; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 11pt; }
+  .toc b { color: var(--stone); margin-right: 8px; }
+
+  /* 토큰 견본 */
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.08); }
+
+  /* ERD */
+  .erd { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; align-items: start; }
+  .tbl { border: 1.5px solid var(--ocean); border-radius: 12px; overflow: hidden; font-size: 8.8pt; break-inside: avoid; }
+  .tbl .hd { background: var(--sea-soft); padding: 6px 10px; font-weight: 800; color: var(--ocean); }
+  .tbl .row { padding: 3px 10px; border-top: 1px solid var(--line); }
+  .tbl .row i { color: var(--muted); font-style: normal; }
+  .tbl .made { background: var(--stone-soft); }
+  .tbl.gray { border-color: #c9cfcc; } .tbl.gray .hd { background: #eef1f0; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="page cover">
+  <div class="inner">
+    <div class="kicker">PORTFOLIO · 풀스택 웹·앱 프로젝트</div>
+    <h1>바당올레</h1>
+    <div class="sub">바당길 따라 걷는 제주 — 제주의 해변·해안 명소·포구·바닷가 맛집을 찾고, 섬을 도는 순서로 나만의 해안 코스를 짜 주는 서비스. 웹과 앱이 배포된 서버 하나를 함께 씁니다.</div>
+    <div class="meta">
+      <div><b>만든 사람</b>Kang Minji</div>
+      <div><b>제작 기간</b>2026. 11. 24 ~ 12. 02</div>
+      <div><b>구성</b>웹 · 앱 · 서버 · DB</div>
+      <div><b>저장소</b>github.com/minjikang850-star/jeju-hanbakwi (my-jeju)</div>
+    </div>
+  </div>
+  <div class="shots">
+    <div class="browser wide"><div class="bar">jeju-hanbakwi-web-five.vercel.app</div><img src="img/web-main.jpg" alt="웹 메인"></div>
+    <div class="phone" style="width:47mm"><img src="img/app-main.png" alt="앱 메인"></div>
+    <div class="phone" style="width:47mm"><img src="img/app-course-2.png" alt="앱 코스"></div>
+  </div>
+  <div class="foot">"바당"은 바다, "올레"는 집으로 이어지는 좁은 길을 뜻하는 제주어입니다. 화면은 모두 배포된 서버에 연결해 2026-12-02 에 캡처했습니다.</div>
+</section>
+
+<!-- 01 개요 · 02 목차 -->
+<section class="page">
+  <div class="num">01</div>
+  <h2>개요</h2>
+  <p class="lead">「바당올레」는 수업 샘플 「제주 한 바퀴」의 구조(웹·앱 → 서버 → DB)를 그대로 따르면서, 주제를 <b>제주의 바다</b>로 바꿔 직접 만든 서비스입니다. 해안 장소를 둘러보고, 섬을 도는 순서로 반나절·하루 코스를 짜고, 실제 도로 기준 이동 시간과 오늘의 일출·일몰 시각을 함께 보여 줍니다.</p>
+  <div class="grid g4">
+    <div class="card stat"><b>47</b><span>해안·포구 장소 (해변 12 · 명소 12 · 포구 10 · 맛집 13), 사진 15곳</span></div>
+    <div class="card stat"><b>5</b><span>해안 서버 주소(API) — 웹과 앱이 함께 사용</span></div>
+    <div class="card stat"><b>184</b><span>자동 테스트 (서버 32 · 웹 68 · 앱 84)</span></div>
+    <div class="card stat"><b>2</b><span>배포 주소 (Vercel 서버 · 웹) + Supabase(서울)</span></div>
+  </div>
+  <table>
+    <tr><th style="width:22%">항목</th><th>내용</th></tr>
+    <tr><td>서비스</td><td>해안 장소 둘러보기(종류·권역·해시태그·검색) + 장소 상세(공식 안내·주의·가까운 곳) + 해안 코스 만들기(시간·권역·동행·테마) + 오늘 일출·일몰</td></tr>
+    <tr><td>사용자 화면</td><td>웹(Next.js, 휴대폰·PC 대응) · 앱(Flutter, 안드로이드 에뮬레이터에서 확인)</td></tr>
+    <tr><td>서버·DB</td><td>FastAPI(Python) · Supabase(PostgreSQL, 서울) — 테이블 <code>coast_places</code></td></tr>
+    <tr><td>외부 서비스</td><td>한국천문연구원 출몰시각(일출·일몰) · OSRM(OpenStreetMap 도로 자료, 실제 도로 거리·시간) · OpenStreetMap(지도) · 카카오맵(길찾기 링크) — 모두 무료</td></tr>
+    <tr><td>배포</td><td>서버 <code>jeju-hanbakwi-api-nine.vercel.app</code> · 웹 <code>jeju-hanbakwi-web-five.vercel.app</code> (Vercel, 서울 icn1)</td></tr>
+    <tr><td>제작 방식</td><td>기능 하나씩: 단위 테스트 → 로컬 실행 → 화면 확인 → 커밋. AI 코딩 도구(Claude Code)와 협업하고, 결과는 테스트와 실제 실행으로 검증. 확인하지 못한 것은 ⏳ 로 남김(<code>docs/CHECKLIST.md</code>)</td></tr>
+  </table>
+
+  <div class="num" style="margin-top:22px">02</div>
+  <h2>목차</h2>
+  <div class="toc">
+    <div><b>01</b>개요</div><div><b>03</b>목적</div><div><b>04</b>도입 배경</div><div><b>05</b>아키텍처 구조</div>
+    <div><b>06</b>사용한 도구와 환경</div><div><b>07</b>유스케이스</div><div><b>08</b>기능 흐름도</div><div><b>09</b>기능 명세서</div>
+    <div><b>10</b>화면 명세서</div><div><b>11</b>데이터베이스 구조도</div><div><b>12</b>스키마 · API 명세</div><div><b>13</b>주요 기능 소개 (실측 화면)</div>
+    <div><b>14</b>테스트와 품질</div><div><b>15</b>배포 · 운영 · 수정</div><div><b>16</b>한계와 다음 단계</div><div>&nbsp;</div>
+  </div>
+</section>
+
+<!-- 03 목적 · 04 도입 배경 -->
+<section class="page">
+  <div class="num">03</div>
+  <h2>목적</h2>
+  <p class="lead">쓸 만한 해안 여행 서비스를 만드는 것과, 수업에서 배운 구조를 내 주제로 끝까지 옮겨 보는 것 — 두 가지를 함께 목표로 했습니다.</p>
+  <div class="grid g2">
+    <div class="card"><span class="pill stone">서비스 목적</span><h4>바다를 고르고, 섬을 도는 하루를 짠다</h4>
+      <ul><li>해변·해안 명소·포구·맛집을 한 화면에서 고른다</li><li>오늘의 일출·일몰 시각과 일출·일몰 명소를 바로 본다</li><li>시간·권역·동행·테마만 고르면 섬을 도는 순서로 코스가 나온다</li><li>이동 시간은 직선이 아니라 실제 도로 기준으로 보여 준다</li></ul></div>
+    <div class="card"><span class="pill ocean">학습 목적</span><h4>샘플 구조를 내 주제로 옮긴다</h4>
+      <ul><li>화면 → 서버 → DB 의 층 나누기를 해안 주제로 다시 만든다</li><li>웹에서 만든 화면·계산을 앱(Flutter)으로 옮긴다</li><li>Supabase · Vercel 에 실제로 배포하고 앱까지 붙여 본다</li><li>막힌 곳과 해결을 문서로 남긴다</li></ul></div>
+  </div>
+  <h3>목표와 달성 기준</h3>
+  <table>
+    <tr><th style="width:27%">목표</th><th style="width:28%">달성 기준</th><th>결과</th></tr>
+    <tr><td>웹과 앱이 같은 서버를 쓴다</td><td>배포 서버 주소 하나로 두 화면이 동작</td><td>로컬 서버를 끈 채로 배포 웹 · 에뮬레이터 앱 모두 배포 서버에서 동작 확인</td></tr>
+    <tr><td>웹과 앱이 같은 코스를 짠다</td><td>같은 데이터 · 같은 기대값으로 시험</td><td>웹 <code>course.ts</code> ↔ 앱 <code>course.dart</code> 를 같은 시험 데이터(47곳)로 테스트</td></tr>
+    <tr><td>비밀 키가 화면에 없다</td><td>DB · 천문연구원 키는 서버에만</td><td>화면은 서버만 호출. 키는 <code>api/.env</code> · Vercel 환경변수에만. DB 는 RLS 로 공개 키 접근 차단</td></tr>
+    <tr><td>바깥 서비스가 멈춰도 화면이 산다</td><td>실패할 때의 대체 표시</td><td>일출·일몰 실패 → "--:--" + 공식 사이트 링크, 도로 경로 실패 → 직선 어림값, 서버 꺼짐 → 오류 안내 + 다시 시도</td></tr>
+  </table>
+
+</section>
+
+<section class="page">
+  <div class="num">04</div>
+  <h2>도입 배경</h2>
+  <div class="grid g3">
+    <div class="card"><h4>흩어진 바다 정보</h4>해변, 포구, 바닷가 식당, 일출 명소가 서로 다른 곳에 있어 "오늘 어느 바다로 갈지" 정하는 데 여러 화면을 오가야 합니다.</div>
+    <div class="card"><h4>섬 일주 동선</h4>해안을 따라 섬을 도는 여행은 순서가 중요합니다. 지도에서 직선으로 가깝게 보여도 도로로는 멀 수 있습니다.</div>
+    <div class="card"><h4>현장에서 필요한 정보</h4>일출·일몰 시각, 보호구역·해녀 마을어장 같은 주의, 배 운항 시간처럼 현장에서 꼭 알아야 할 것이 있습니다.</div>
+  </div>
+  <h3>해결 방향</h3>
+  <table>
+    <tr><th style="width:27%">문제</th><th>이 프로젝트의 답</th></tr>
+    <tr><td>정보가 흩어져 있음</td><td>해안 장소 47곳을 종류·권역·해시태그로 정리해 DB 에 넣고, 일출·일몰·지도와 한 화면에 묶음</td></tr>
+    <tr><td>동선 짜기가 어려움</td><td>정해진 틀(어떤 종류를 몇 분씩)에 장소를 채우고 섬을 시계 방향으로 도는 순서로 정렬. 이동 시간은 서버가 OSRM 에 물어 실제 도로 기준으로</td></tr>
+    <tr><td>현장 정보</td><td>한국천문연구원 공식 일출·일몰 값, 장소별 공식 안내 링크(비짓제주 등)와 보호구역·해녀 주의 문구, 카카오맵 길찾기</td></tr>
+  </table>
+  <div class="note">이름과 문구는 제주어로 정했습니다 — 서비스 이름 "바당올레", 배너 "오늘은 어느 바당 가젠 마씸?(오늘은 어느 바다로 갈까요?)". 색은 deep ocean · sea glass · sand beige · warm ivory · jeju stone · forest green 으로 바다와 현무암을 담았고, 사진은 공개 라이선스(CC0 · 공공누리 제1유형) 자료를 출처와 함께 씁니다.</div>
+</section>
+
+<!-- 05 아키텍처 -->
+<section class="page">
+  <div class="num">05</div>
+  <h2>아키텍처 구조</h2>
+  <p class="lead">화면(웹·앱)은 서버만 부르고, 서버만 DB 와 바깥 서비스를 부릅니다. 장소 좌표도 화면이 보내지 않고 서버가 DB 에서 꺼내 길찾기 서비스에 묻습니다.</p>
+  <div class="panel">
+    <div style="display:grid;grid-template-columns:1fr 18px 1.15fr 18px 1fr;gap:0;align-items:stretch">
+      <div style="background:var(--stone-soft);border-radius:12px;padding:10px">
+        <div style="font-weight:800;color:var(--stone);font-size:9pt;margin-bottom:6px">화면 (프론트)</div>
+        <div class="card" style="padding:8px 10px;margin-bottom:8px"><b>웹 — Next.js 16</b><div class="small">app/ 화면 → hooks/ 상태 → lib/api.ts (유일한 서버 호출) · Tailwind 4 · Leaflet 지도</div></div>
+        <div class="card" style="padding:8px 10px"><b>앱 — Flutter 3.50</b><div class="small">screens/ → controllers/ → api/api_client.dart · Material 3 · flutter_map</div></div>
+      </div>
+      <div class="arr" style="display:flex;align-items:center;justify-content:center;color:var(--muted)">→</div>
+      <div style="background:#eef1f0;border-radius:12px;padding:10px">
+        <div style="font-weight:800;font-size:9pt;margin-bottom:6px">서버 (FastAPI · Vercel 서울)</div>
+        <div class="card" style="padding:7px 10px;margin-bottom:6px"><b>routers/coast.py — 주소</b><div class="small">/coast · /coast/{id} · /coast/meta · /coast/sun · /coast/route</div></div>
+        <div class="card" style="padding:7px 10px;margin-bottom:6px"><b>services/ — 일</b><div class="small">sun_times.py (천문연구원 응답 해석·기억) · road_route.py (OSRM 도로 경로·기억)</div></div>
+        <div class="card" style="padding:7px 10px"><b>repo.py — DB 는 여기서만</b><div class="small">list_coast · get_coast_place · get_coast_places</div></div>
+      </div>
+      <div class="arr" style="display:flex;align-items:center;justify-content:center;color:var(--muted)">→</div>
+      <div style="background:var(--sea-soft);border-radius:12px;padding:10px">
+        <div style="font-weight:800;color:var(--ocean);font-size:9pt;margin-bottom:6px">DB · 바깥 서비스</div>
+        <div class="card" style="padding:7px 10px;margin-bottom:6px"><b>Supabase PostgreSQL</b><div class="small">coast_places 47곳 · RLS: 서버만 접근</div></div>
+        <div class="card" style="padding:7px 10px;margin-bottom:6px"><b>한국천문연구원</b><div class="small">출몰시각 (공공데이터포털 키)</div></div>
+        <div class="card" style="padding:7px 10px;margin-bottom:6px"><b>OSRM</b><div class="small">실제 도로 거리·시간·경로 선</div></div>
+        <div class="card" style="padding:7px 10px"><b>OpenStreetMap · 카카오맵</b><div class="small">지도 타일(화면) · 길찾기 링크</div></div>
+      </div>
+    </div>
+    <p class="small" style="margin:8px 0 0;text-align:center">지도 바탕 그림(타일)과 카카오맵 링크는 데이터가 아니라 그림·링크라서 화면이 직접 엽니다. 데이터와 비밀 키가 필요한 호출은 모두 서버를 거칩니다.</p>
+  </div>
+  <h3>층 나누기 — 세 폴더가 같은 생각으로</h3>
+  <table>
+    <tr><th style="width:20%">층</th><th>서버 <code>api/</code></th><th>웹 <code>web/src/</code></th><th>앱 <code>app/lib/</code></th></tr>
+    <tr><td>바깥에서 들어오는 곳</td><td><code>routers/coast.py</code></td><td><code>app/</code> 화면 (page.tsx)</td><td><code>screens/</code></td></tr>
+    <tr><td>상태 · 일을 하는 곳</td><td><code>services/</code></td><td><code>hooks/</code> (useCoastPlaces, useCourse, useRoadRoute, useSunTimes …)</td><td><code>controllers/</code> (coast · course · sun)</td></tr>
+    <tr><td>순수 계산</td><td>—</td><td><code>lib/coast.ts</code> · <code>course.ts</code> · <code>place.ts</code> · <code>official.ts</code></td><td><code>logic/</code> (같은 이름의 .dart)</td></tr>
+    <tr><td>바깥으로 나가는 곳</td><td><code>repo.py</code> · 바깥 호출 함수</td><td><code>lib/api.ts</code></td><td><code>api/api_client.dart</code></td></tr>
+    <tr><td>함께 쓰는 것</td><td><code>schemas.py</code> · <code>config.py</code> · <code>deps.py</code></td><td><code>components/</code> · <code>brand.ts</code> · <code>globals.css</code></td><td><code>widgets/</code> · <code>brand.dart</code> · <code>theme.dart</code></td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <div class="num">05</div>
+  <h3 style="margin-top:2px">적용한 설계 패턴</h3>
+  <table>
+    <tr><th style="width:20%">패턴</th><th style="width:36%">어디에</th><th>풀려는 문제</th></tr>
+    <tr><td>저장소 (Repository)</td><td><code>api/repo.py</code></td><td>DB 호출을 한 파일에 모아, 테스트에서는 가짜 저장소로 바꿔 끼움</td></tr>
+    <tr><td>의존성 주입 (DI)</td><td><code>api/deps.py</code>, <code>Depends(get_repo)</code></td><td>주소가 DB 를 직접 만들지 않아 테스트에서 가짜를 넣을 수 있음</td></tr>
+    <tr><td>어댑터 (Adapter)</td><td><code>sun_times.parse_kasi</code>, <code>road_route</code></td><td>천문연구원 XML · OSRM 응답을 경계에서 우리 모양(JSON)으로 바꿈</td></tr>
+    <tr><td>퍼사드 (Facade)</td><td><code>lib/api.ts</code>, <code>api_client.dart</code></td><td>서버와 통하는 문을 하나로 — 주소 · 오류 처리가 한 곳에</td></tr>
+    <tr><td>관찰자 (Observer)</td><td>앱 <code>ChangeNotifier</code> 컨트롤러, 웹 훅</td><td>코스 조건이 바뀌면 지도 · 일정 · 합계가 함께 다시 그려짐</td></tr>
+    <tr><td>대체 경로 (Fallback)</td><td>일출 "--:--" + 공식 링크, 직선 어림, 사진 대체 그림</td><td>바깥 서비스가 실패해도 화면이 비지 않음</td></tr>
+    <tr><td>기억해 두기 (Cache)</td><td><code>sun_times</code> · <code>road_route</code></td><td>같은 날짜 · 같은 순서는 다시 묻지 않아 무료 한도와 응답 시간을 아낌</td></tr>
+  </table>
+  <h3>웹 → 앱 옮기기 대응표</h3>
+  <p class="small" style="margin:0 0 4px">웹을 먼저 완성한 뒤, 같은 층 나누기로 파일마다 짝을 맞춰 앱으로 옮겼습니다. 한쪽을 고치면 짝도 함께 고칩니다.</p>
+  <table>
+    <tr><th style="width:24%">하는 일</th><th style="width:38%">웹 (<code>web/src/</code>)</th><th>앱 (<code>app/lib/</code>)</th></tr>
+    <tr><td>메인 화면</td><td><code>app/page.tsx</code> · <code>components/CoastMain.tsx</code></td><td><code>screens/coast_screen.dart</code></td></tr>
+    <tr><td>장소 상세</td><td><code>app/coast/[id]/page.tsx</code></td><td><code>screens/place_detail_screen.dart</code></td></tr>
+    <tr><td>코스 만들기</td><td><code>app/coast/course/page.tsx</code></td><td><code>screens/course_screen.dart</code></td></tr>
+    <tr><td>메뉴 · 탭</td><td><code>components/Header.tsx</code></td><td><code>screens/home_shell.dart</code> (하단 탭 / 왼쪽 메뉴)</td></tr>
+    <tr><td>상태 · 불러오기</td><td><code>hooks/useCoastPlaces</code> · <code>useCourse</code> · <code>useRoadRoute</code> · <code>useSunTimes</code></td><td><code>controllers/coast_controller</code> · <code>course_controller</code> · <code>sun_controller</code></td></tr>
+    <tr><td>거르기 · 코스 · 가까운 곳 · 공식 안내</td><td><code>lib/coast.ts</code> · <code>course.ts</code> · <code>place.ts</code> · <code>official.ts</code></td><td><code>logic/coast_filter</code> · <code>course</code> · <code>place</code> · <code>official.dart</code></td></tr>
+    <tr><td>지도</td><td><code>components/CourseMap</code> · <code>PlaceMap</code> (Leaflet)</td><td><code>widgets/course_map</code> · <code>place_map</code> (flutter_map)</td></tr>
+    <tr><td>서버 호출 · 응답 모양</td><td><code>lib/api.ts</code> · <code>lib/coast.ts</code> 의 타입</td><td><code>api/api_client.dart</code> · <code>models/</code></td></tr>
+    <tr><td>문구 · 색</td><td><code>lib/brand.ts</code> · <code>app/globals.css</code></td><td><code>brand.dart</code> · <code>theme.dart</code></td></tr>
+    <tr><td>시험 데이터</td><td><code>lib/coast-sample.json</code></td><td><code>test/fixtures/coast_sample.json</code> (같은 파일을 복사)</td></tr>
+  </table>
+</section>
+
+<!-- 06 도구와 환경 -->
+<section class="page">
+  <div class="num">06</div>
+  <h2>사용한 도구와 환경</h2>
+  <p class="lead">모두 무료로 쓸 수 있는 도구와 무료 등급 서비스입니다. 내 PC(로컬)에서 끝까지 확인한 뒤 올리는 순서를 따랐습니다.</p>
+  <table>
+    <tr><th style="width:13%">구분</th><th style="width:36%">도구</th><th style="width:18%">버전</th><th>쓰임</th></tr>
+    <tr><td>웹</td><td>Next.js (App Router) · React</td><td>16.4 · 19.3</td><td>화면, 경로, 서버 렌더링</td></tr>
+    <tr><td></td><td>Tailwind CSS</td><td>4.3</td><td>디자인 토큰(색·모서리)과 스타일</td></tr>
+    <tr><td></td><td>Leaflet · react-leaflet</td><td>1.9 · 5.0</td><td>코스 지도 · 장소 지도 (OpenStreetMap 타일)</td></tr>
+    <tr><td>앱</td><td>Flutter (Material 3) · Dart</td><td>3.50.1</td><td>안드로이드 앱 · 웹 빌드</td></tr>
+    <tr><td></td><td>flutter_map · http · url_launcher</td><td>8.3 · 1.6 · 6.3</td><td>지도, 서버 호출, 공식 안내 · 카카오맵 링크 열기</td></tr>
+    <tr><td></td><td>Android Gradle Plugin · Gradle · Kotlin · JDK</td><td>9.3.1 · 9.5 · 2.4.20 · 21</td><td>안드로이드 빌드 (Flutter 3.50 요구에 맞춤)</td></tr>
+    <tr><td>서버</td><td>FastAPI · Uvicorn</td><td>0.115+ · 0.32+</td><td>API 서버, 자동 문서(<code>/docs</code>)</td></tr>
+    <tr><td></td><td>supabase-py · httpx</td><td>2.10+ · 0.27+</td><td>DB 접근, 천문연구원 · OSRM 호출</td></tr>
+    <tr><td>DB</td><td>Supabase (PostgreSQL, 서울)</td><td>무료 등급</td><td>coast_places 저장, 행 단위 보안(RLS)</td></tr>
+    <tr><td>테스트</td><td>pytest · vitest · flutter_test</td><td>—</td><td>서버 · 웹 · 앱 단위 · 위젯 테스트</td></tr>
+    <tr><td>개발 환경</td><td>VS Code · Docker(로컬 DB) · Android 에뮬레이터 (Medium Phone API 37)</td><td>—</td><td>편집 · 로컬 연습 DB · 앱 화면 확인</td></tr>
+    <tr><td>배포</td><td>Vercel(CLI) · GitHub</td><td>무료 등급</td><td>서버 · 웹 배포, 코드 공개</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:12px">
+    <pre><span class="c">$ python -m pytest -q                  # 서버</span>
+32 passed in 0.18s
+<span class="c">$ npm test                             # 웹</span>
+ Test Files  6 passed (6)
+      Tests  68 passed (68)
+<span class="c">$ flutter test                         # 앱</span>
++84: All tests passed!
+<span class="c">$ curl …api-nine.vercel.app/coast/sun   # 배포 서버</span>
+{"date":"2026-12-02","sunrise":"07:20",
+ "sunset":"17:26","source":"한국천문연구원"}</pre>
+    <div>
+      <h3 style="margin-top:0">개발 환경 구성</h3>
+      <div class="flow"><div class="box"><b>VS Code</b>코드 편집 · 검사</div><div class="arr">→</div><div class="box db"><b>로컬 서버 8000 · 웹 3000</b>내 PC 에서 켜서 확인</div></div>
+      <div class="flow"><div class="box"><b>에뮬레이터</b>앱이 <code>10.0.2.2:8000</code> 으로 같은 서버 호출</div><div class="arr">→</div><div class="box ui"><b>Vercel CLI</b>확인이 끝난 것만 배포 · 앱은 <code>env.json</code> 의 <code>API_URL</code> 만 배포 주소로</div></div>
+      <p class="small">실제 실행 결과 (2026-12-02). 앱의 서버 주소는 빌드할 때 <code>--dart-define-from-file=env.json</code> 으로 넣어 코드에 적지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 유스케이스 -->
+<section class="page">
+  <div class="num">07</div>
+  <h2>유스케이스</h2>
+  <p class="lead">로그인 없이 모든 기능을 쓸 수 있습니다. 운영자는 데이터 넣기와 배포 · 상태 확인을 맡습니다.</p>
+  <div class="panel">
+    <svg viewBox="0 0 760 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="12">
+      <rect x="170" y="10" width="380" height="310" rx="16" fill="#f7f5ef" stroke="#e8e3d7"/>
+      <text x="360" y="32" text-anchor="middle" font-weight="800" fill="#34433c">바당올레</text>
+      <!-- 방문자 -->
+      <g stroke="#34433c" stroke-width="2" fill="none"><circle cx="70" cy="95" r="14"/><line x1="70" y1="109" x2="70" y2="145"/><line x1="45" y1="122" x2="95" y2="122"/><line x1="70" y1="145" x2="50" y2="175"/><line x1="70" y1="145" x2="90" y2="175"/></g>
+      <text x="70" y="195" text-anchor="middle" font-weight="700" fill="#34433c">방문자</text>
+      <!-- 운영자 -->
+      <g stroke="#34433c" stroke-width="2" fill="none"><circle cx="690" cy="225" r="14"/><line x1="690" y1="239" x2="690" y2="275"/><line x1="665" y1="252" x2="715" y2="252"/><line x1="690" y1="275" x2="670" y2="305"/><line x1="690" y1="275" x2="710" y2="305"/></g>
+      <text x="690" y="324" text-anchor="middle" font-weight="700" fill="#34433c">운영자</text>
+      <!-- 방문자 쓰임 -->
+      <g fill="#f3e9e1" stroke="#b77b55">
+        <ellipse cx="290" cy="60" rx="100" ry="16"/><ellipse cx="290" cy="98" rx="100" ry="16"/><ellipse cx="290" cy="136" rx="100" ry="16"/>
+        <ellipse cx="290" cy="174" rx="100" ry="16"/><ellipse cx="290" cy="212" rx="100" ry="16"/><ellipse cx="290" cy="250" rx="100" ry="16"/>
+      </g>
+      <g fill="#34433c" text-anchor="middle">
+        <text x="290" y="64">바다 둘러보기 · 일출·일몰</text><text x="290" y="102">종류·권역·태그·검색 거르기</text><text x="290" y="140">장소 상세 · 가까운 곳</text>
+        <text x="290" y="178">코스 만들기 · 다른 코스</text><text x="290" y="216">도로 기준 이동 시간 보기</text><text x="290" y="254">길찾기 · 공식 안내 열기</text>
+      </g>
+      <g stroke="#34433c" stroke-width="1"><line x1="95" y1="122" x2="190" y2="60"/><line x1="95" y1="122" x2="190" y2="98"/><line x1="95" y1="122" x2="190" y2="136"/><line x1="95" y1="122" x2="190" y2="174"/><line x1="95" y1="122" x2="190" y2="212"/><line x1="95" y1="122" x2="190" y2="250"/></g>
+      <!-- 운영 쓰임 -->
+      <g fill="#eef1f0" stroke="#9aa5a1"><ellipse cx="470" cy="215" rx="70" ry="16"/><ellipse cx="470" cy="253" rx="70" ry="16"/><ellipse cx="470" cy="291" rx="70" ry="16"/></g>
+      <g fill="#34433c" text-anchor="middle"><text x="470" y="219">데이터 넣기 (SQL)</text><text x="470" y="257">배포 · 환경변수</text><text x="470" y="295">상태 · 실측 확인</text></g>
+      <g stroke="#34433c" stroke-width="1"><line x1="665" y1="252" x2="540" y2="215"/><line x1="665" y1="252" x2="540" y2="253"/><line x1="665" y1="252" x2="540" y2="291"/></g>
+      <!-- 바깥 -->
+      <g fill="#fff" stroke="#164b55"><rect x="600" y="40" width="140" height="30" rx="8"/><rect x="600" y="85" width="140" height="30" rx="8"/><rect x="600" y="130" width="140" height="30" rx="8"/></g>
+      <g fill="#164b55" text-anchor="middle" font-size="11.5"><text x="670" y="60">한국천문연구원</text><text x="670" y="105">OSRM 도로 경로</text><text x="670" y="150">카카오맵 · 비짓제주</text></g>
+      <g stroke="#164b55" stroke-width="1" stroke-dasharray="4 3"><line x1="390" y1="60" x2="600" y2="55"/><line x1="390" y1="212" x2="600" y2="100"/><line x1="390" y1="250" x2="600" y2="145"/></g>
+    </svg>
+    <p class="small" style="text-align:center;margin:4px 0 0">유스케이스 — 주황: 방문자 · 회색: 운영자 · 점선: 바깥 서비스</p>
+  </div>
+  <table>
+    <tr><th style="width:9%">번호</th><th style="width:19%">유스케이스</th><th style="width:9%">행위자</th><th>기본 흐름</th><th style="width:26%">예외</th></tr>
+    <tr><td>UC-01</td><td>바다 둘러보기</td><td>방문자</td><td>메인을 열면 사진 배너, 오늘 일출·일몰, 테마 배너, 권역 카드, 종류별 카드 줄이 보인다</td><td>서버가 꺼지면 오류 안내 + "다시 시도"</td></tr>
+    <tr><td>UC-02</td><td>거르기 · 검색</td><td>방문자</td><td>종류 아이콘 · 권역 · 해시태그 · 검색어로 좁힌다. 같은 칩을 다시 누르면 풀린다</td><td>결과 없음 → "조건 풀기"</td></tr>
+    <tr><td>UC-03</td><td>장소 상세</td><td>방문자</td><td>카드를 누르면 기본 정보, 일출·일몰 명소 시각, 주의, 공식 안내, 지도, 가까운 곳 4곳을 본다</td><td>없는 번호면 안내 화면</td></tr>
+    <tr><td>UC-04</td><td>코스 만들기</td><td>방문자</td><td>반나절/하루 · 권역 · 동행 · 테마를 고르면 섬을 도는 순서의 일정과 지도가 나온다. "다른 코스 보기"로 바꾼다</td><td>조건에 맞는 곳이 적으면 있는 만큼 채움</td></tr>
+    <tr><td>UC-05</td><td>도로 기준 이동 시간</td><td>방문자</td><td>구간마다 "차로 약 N분 · 도로 Nkm", 출발·도착 시각, 지도 위 도로 선</td><td>경로 서비스 실패 → 직선 어림 + 안내</td></tr>
+    <tr><td>UC-06</td><td>길찾기 · 공식 안내</td><td>방문자</td><td>카카오맵 길찾기, 비짓제주 · 여객선 예약 등 공식 링크를 새 창으로 연다</td><td>—</td></tr>
+    <tr><td>UC-07</td><td>데이터 넣기</td><td>운영자</td><td>Supabase SQL Editor 에서 003 · seed 실행 (여러 번 실행해도 한 줄 유지)</td><td>—</td></tr>
+    <tr><td>UC-08</td><td>배포 · 상태 확인</td><td>운영자</td><td>Vercel CLI 로 서버 · 웹 배포, 배포 주소로 <code>/coast</code> · <code>/coast/sun</code> · <code>/coast/route</code> 호출</td><td>500/503 → 로그 · 환경변수 확인</td></tr>
+  </table>
+</section>
+
+<!-- 08 기능 흐름도 -->
+<section class="page">
+  <div class="num">08</div>
+  <h2>기능 흐름도</h2>
+  <p class="lead">주요 기능 세 가지가 화면에서 DB · 바깥 서비스까지 어떻게 흘러가는지 보여 줍니다.</p>
+  <div class="panel"><h4>① 바다 둘러보기 · 거르기</h4>
+    <div class="flow">
+      <div class="box ui"><b>화면</b>메인 · 장소 카드</div><div class="arr">→</div>
+      <div class="box"><b>훅 / 컨트롤러</b>useCoastPlaces · CoastController 가 한 번 불러옴</div><div class="arr">→</div>
+      <div class="box srv"><b>GET /coast</b>routers/coast.py — 권역·종류 값 검사(틀리면 422)</div><div class="arr">→</div>
+      <div class="box srv"><b>repo.list_coast</b>id 순서로 47곳</div><div class="arr">→</div>
+      <div class="box db"><b>DB</b>coast_places (태그 GIN 색인)</div><div class="arr">→</div>
+      <div class="box ui"><b>화면</b>거르기·묶기는 순수 함수(coast.ts · coast_filter.dart)로 즉시</div>
+    </div>
+    <p class="small" style="margin:4px 0 0">47곳은 한 번에 받아 두고, 칩을 누를 때마다 서버에 다시 묻지 않고 화면에서 거릅니다 — 반응이 빠르고 서버 호출이 줄어듭니다.</p>
+  </div>
+  <div class="panel"><h4>② 코스 만들기 — 순서</h4>
+    <svg viewBox="0 0 740 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="11">
+      <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#34433c"/></marker>
+            <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a6342"/></marker></defs>
+      <g font-weight="700" text-anchor="middle">
+        <rect x="10" y="8" width="110" height="26" rx="8" fill="#f3e9e1" stroke="#b77b55"/><text x="65" y="25">화면</text>
+        <rect x="160" y="8" width="130" height="26" rx="8" fill="#eef1f0" stroke="#c9cfcc"/><text x="225" y="25">course.ts / .dart</text>
+        <rect x="330" y="8" width="130" height="26" rx="8" fill="#eef1f0" stroke="#c9cfcc"/><text x="395" y="25">GET /coast/route</text>
+        <rect x="490" y="8" width="100" height="26" rx="8" fill="#e3f0ef" stroke="#83bfc0"/><text x="540" y="25">DB</text>
+        <rect x="620" y="8" width="110" height="26" rx="8" fill="#e3f0ef" stroke="#83bfc0"/><text x="675" y="25">OSRM</text>
+      </g>
+      <g stroke="#c9cfcc" stroke-dasharray="4 4"><line x1="65" y1="34" x2="65" y2="292"/><line x1="225" y1="34" x2="225" y2="292"/><line x1="395" y1="34" x2="395" y2="292"/><line x1="540" y1="34" x2="540" y2="292"/><line x1="675" y1="34" x2="675" y2="292"/></g>
+      <g stroke="#34433c" fill="none" marker-end="url(#a)">
+        <line x1="65" y1="58" x2="222" y2="58"/><line x1="65" y1="122" x2="392" y2="122"/><line x1="395" y1="146" x2="537" y2="146"/><line x1="395" y1="182" x2="672" y2="182"/>
+      </g>
+      <g stroke="#34433c" fill="none" stroke-dasharray="5 3" marker-end="url(#a)"><line x1="225" y1="96" x2="68" y2="96"/><line x1="540" y1="164" x2="398" y2="164"/><line x1="675" y1="200" x2="398" y2="200"/><line x1="395" y1="232" x2="68" y2="232"/></g>
+      <g fill="#34433c">
+        <text x="72" y="52">시간 · 권역 · 동행 · 테마</text>
+        <text x="232" y="78">틀에 장소 채우기 → 섬을 시계 방향 순서로</text>
+        <text x="72" y="90">일정 · 시각(5분 단위) · 직선 어림</text>
+        <text x="72" y="116">?ids=12,9,41 (번호만 — 좌표는 보내지 않음)</text>
+        <text x="402" y="140">번호로 좌표 꺼냄</text>
+        <text x="402" y="176">실제 도로 경로 요청</text>
+        <text x="402" y="196">km · 분 · 경로 선</text>
+        <text x="72" y="226">legs · path · total → 시각 다시 계산, 지도에 도로 선</text>
+      </g>
+      <line x1="65" y1="262" x2="392" y2="262" stroke="#9a6342" marker-end="url(#b)"/>
+      <text x="72" y="256" fill="#9a6342">경로 서비스가 응답하지 않으면 503 → 화면은 직선 어림값 그대로 + "도로 정보를 못 받았어요"</text>
+      <text x="402" y="284" fill="#63706a">같은 순서는 서버가 기억해 두었다가 다시 묻지 않음</text>
+    </svg>
+    <p class="small" style="margin:2px 0 0">코스 짜기는 화면의 순수 함수가 하고, 서버는 "실제 도로로 얼마나 걸리나"만 답합니다. 계산 규칙이 웹과 앱에 하나씩 있어 같은 시험 데이터로 둘을 함께 테스트합니다.</p>
+  </div>
+  <div class="panel"><h4>③ 오늘 일출 · 일몰</h4>
+    <div class="flow">
+      <div class="box ui"><b>화면</b>메인 · 일출/일몰 명소 상세</div><div class="arr">→</div>
+      <div class="box srv"><b>GET /coast/sun</b>날짜 없으면 한국 날짜로 오늘</div><div class="arr">→</div>
+      <div class="box srv"><b>sun_times.py</b>같은 날짜면 기억해 둔 값</div><div class="arr">→</div>
+      <div class="box db"><b>한국천문연구원</b>출몰시각 (키는 서버에만)</div><div class="arr">→</div>
+      <div class="box srv"><b>parse_kasi</b>XML → { sunrise, sunset }</div><div class="arr">→</div>
+      <div class="box ui"><b>화면</b>07:20 · 17:26, 실패면 "--:--" + 공식 링크</div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 기능 명세서 -->
+<section class="page">
+  <div class="num">09</div>
+  <h2>기능 명세서</h2>
+  <p class="lead">기능마다 입력 · 처리 · 출력과, 웹 · 앱 중 어디에 있는지 적었습니다.</p>
+  <table>
+    <tr><th style="width:7%">번호</th><th style="width:14%">기능</th><th style="width:20%">입력</th><th>처리</th><th style="width:19%">출력</th><th style="width:8%">화면</th></tr>
+    <tr><td>F-01</td><td>해안 목록</td><td><code>area</code> · <code>kind</code> · <code>tag</code> (선택)</td><td>값 검사(틀리면 422) → id 순 조회</td><td><code>{ items, total }</code></td><td>웹 · 앱</td></tr>
+    <tr><td>F-02</td><td>거르기 · 묶기</td><td>종류 · 권역 · 태그 · 검색어</td><td>순수 함수로 거르고 종류별로 묶음, 권역별 개수</td><td>종류별 카드 줄</td><td>웹 · 앱</td></tr>
+    <tr><td>F-03</td><td>장소 상세</td><td>장소 번호</td><td>한 곳 조회, 없으면 404</td><td>CoastPlace (사진 출처 포함)</td><td>웹 · 앱</td></tr>
+    <tr><td>F-04</td><td>가까운 곳</td><td>장소 + 전체 목록</td><td>직선거리 순 4곳 (자기 자신 제외)</td><td>번호 목록 + 지도 핀</td><td>웹 · 앱</td></tr>
+    <tr><td>F-05</td><td>공식 안내 · 주의</td><td>장소 이름</td><td>안내 표(official)에서 링크 · 확인할 것 · 보호구역/해녀 주의</td><td>안내 상자 · 주의 띠</td><td>웹 · 앱</td></tr>
+    <tr><td>F-06</td><td>일출 · 일몰</td><td><code>date</code> (선택)</td><td>천문연구원 호출 · 기억, 실패면 503</td><td><code>{ sunrise, sunset, source }</code></td><td>웹 · 앱</td></tr>
+    <tr><td>F-07</td><td>코스 만들기</td><td>반나절/하루 · 권역 · 동행 · 테마</td><td>틀(종류 · 머무는 시간)에 채우고, 동행 · 테마 태그를 먼저, 섬을 도는 순서로 정렬</td><td>일정 · 합계</td><td>웹 · 앱</td></tr>
+    <tr><td>F-08</td><td>다른 코스 보기</td><td>현재 조건</td><td>같은 조건에서 다른 장소 조합</td><td>새 일정</td><td>웹 · 앱</td></tr>
+    <tr><td>F-09</td><td>도로 기준 이동</td><td><code>ids</code> 2~10개</td><td>DB 좌표 → OSRM → 구간 km · 분 · 경로 선, 기억</td><td><code>{ legs, path, total_km, total_minutes }</code></td><td>웹 · 앱</td></tr>
+    <tr><td>F-10</td><td>길찾기 · 지도 링크</td><td>장소 좌표 · 이름</td><td>카카오맵 길찾기 · 장소 보기 주소 만들기</td><td>새 창 링크</td><td>웹 · 앱</td></tr>
+    <tr><td>F-11</td><td>사진 · 출처</td><td>—</td><td>사진 없으면 종류별 대체 그림, 있으면 저작자 · 라이선스 표시</td><td>사진 + 출처 글자</td><td>웹 · 앱</td></tr>
+    <tr><td>F-12</td><td>넓은 화면 배치</td><td>화면 폭</td><td>휴대폰: 하단 탭 / 넓은 화면: 위 메뉴(웹) · 왼쪽 메뉴(앱), 코스 2단</td><td>배치</td><td>웹 · 앱</td></tr>
+  </table>
+  <h3>기능별 확인 결과</h3>
+  <table>
+    <tr><th style="width:24%">기능</th><th style="width:15%">단위 테스트</th><th>실측 (배포 서버 → DB · 바깥 서비스)</th><th style="width:22%">화면 확인</th></tr>
+    <tr><td>목록 · 거르기 · 상세 (F-01~05)</td><td>통과</td><td><code>/coast</code> 47곳(사진 15), 종류 · 권역 값 검사, 없는 번호 404</td><td>배포 웹 · 에뮬레이터</td></tr>
+    <tr><td>일출 · 일몰 (F-06)</td><td>통과</td><td>2026-12-02 07:20 · 17:26 (한국천문연구원)</td><td>배포 웹 · 에뮬레이터</td></tr>
+    <tr><td>코스 · 도로 기준 이동 (F-07~09)</td><td>통과 (웹 · 앱 같은 기대값)</td><td>동부 하루 코스 6곳, 도로 41.9km · 1시간 20분 (OSRM)</td><td>배포 웹 · 에뮬레이터</td></tr>
+    <tr><td>실패 대체 (F-06 · F-09)</td><td>통과 (가짜 서버)</td><td>로컬 서버를 끈 상태에서 "--:--" + 안내, 앱이 죽지 않음</td><td>에뮬레이터</td></tr>
+    <tr><td>링크 열기 (F-10)</td><td>—</td><td>—</td><td>⏳ 앱에서 바깥 브라우저 열림은 눈으로 확인 전</td></tr>
+  </table>
+</section>
+
+<!-- 10 화면 명세서 -->
+<section class="page">
+  <div class="num">10</div>
+  <h2>화면 명세서</h2>
+  <p class="lead">웹 · 앱 모두 화면 3개(메인 · 장소 상세 · 코스 만들기)입니다. 같은 디자인 토큰을 <code>globals.css</code> 와 <code>theme.dart</code> 에서 한 번씩 정의해 씁니다. 아래 그림은 모두 배포 서버에 연결해 캡처한 화면입니다.</p>
+  <table>
+    <tr><th style="width:7%">번호</th><th style="width:12%">화면</th><th style="width:20%">경로 (웹) / 탭 (앱)</th><th>구성 요소</th><th style="width:24%">동작</th></tr>
+    <tr><td>S-01</td><td>바다 둘러보기</td><td><code>/</code> · 첫 번째 탭</td><td>사진 배너(제주어 제목 · 검색), 종류 아이콘 5개, 오늘 일출·일몰, 테마 배너 3개, 권역 카드 4개, 해시태그 12개, 종류별 카드 줄</td><td>칩 · 아이콘으로 거르기, 카드 → 상세, "코스 짜기" → 코스 탭</td></tr>
+    <tr><td>S-02</td><td>장소 상세</td><td><code>/coast/[id]</code> · 카드에서 열기</td><td>사진 + 출처, 종류 · 권역 · 일출/일몰 명소 표시, 기본 정보, 일출·일몰 시각, 보호구역 · 해녀 주의, 공식 안내, 길찾기 · 카카오맵 · 코스로 가기, 지도, 가까운 곳 4곳</td><td>가까운 곳 → 그 장소 상세, 링크는 새 창</td></tr>
+    <tr><td>S-03</td><td>나만의 코스 만들기</td><td><code>/coast/course</code> · 두 번째 탭</td><td>얼마나(반나절/하루) · 어디로(권역 4) · 누구와(5) · 이런 바다(태그 8), 코스 제목 · 다른 코스 보기, 합계(일정 · 곳 · 차로 이동), 지도(번호 핀 · 도로 선 · 구간 시간), 일정 타임라인</td><td>조건을 바꾸면 즉시 다시 짜고 도로 정보를 다시 받음, 일정 카드 → 지도 이동</td></tr>
+  </table>
+  <h3>웹 — 넓은 화면 (1280px)</h3>
+  <div class="grid g2">
+    <figure><div class="browser"><div class="bar">S-01 바다 둘러보기 · /</div><img src="img/web-main.jpg"></div><figcaption>S-01 — 사진 배너 · 종류 아이콘 · 오늘 일출·일몰</figcaption></figure>
+    <figure><div class="browser"><div class="bar">S-01 · 아래로 내림</div><img src="img/web-main-2.jpg"></div><figcaption>S-01 — 테마 배너 · 권역 카드 · 해시태그</figcaption></figure>
+    <figure><div class="browser"><div class="bar">S-02 장소 상세 · /coast/7</div><img src="img/web-detail.jpg"></div><figcaption>S-02 — 성산일출봉: 일출 명소 · 사진 출처 · 지도</figcaption></figure>
+    <figure><div class="browser"><div class="bar">S-03 코스 만들기 · /coast/course</div><img src="img/web-course.jpg"></div><figcaption>S-03 — 조건 2단 배치, 도로 선과 구간 "약 N분"</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">웹 — 휴대폰 폭 (390px)</h3>
+  <div class="shots-row phones4">
+    <figure><div class="phone"><img src="img/m-main.jpg"></div><figcaption>S-01 메인</figcaption></figure>
+    <figure><div class="phone"><img src="img/m-detail.jpg"></div><figcaption>S-02 상세</figcaption></figure>
+    <figure><div class="phone"><img src="img/m-course.jpg"></div><figcaption>S-03 코스 조건</figcaption></figure>
+    <figure><div class="phone"><img src="img/m-course-2.jpg"></div><figcaption>S-03 지도 · 일정</figcaption></figure>
+  </div>
+  <h3>앱 — 안드로이드 에뮬레이터 (배포 서버 연결)</h3>
+  <div class="shots-row phones6">
+    <figure><div class="phone"><img src="img/app-main.png"></div><figcaption>S-01 메인</figcaption></figure>
+    <figure><div class="phone"><img src="img/app-main-3.png"></div><figcaption>S-01 종류별 카드</figcaption></figure>
+    <figure><div class="phone"><img src="img/app-detail.png"></div><figcaption>S-02 상세</figcaption></figure>
+    <figure><div class="phone"><img src="img/app-detail-2.png"></div><figcaption>S-02 안내 · 지도</figcaption></figure>
+    <figure><div class="phone"><img src="img/app-course.png"></div><figcaption>S-03 코스 조건</figcaption></figure>
+    <figure><div class="phone"><img src="img/app-course-2.png"></div><figcaption>S-03 지도 · 일정</figcaption></figure>
+  </div>
+  <div class="note">앱은 웹의 화면 · 문구 · 계산을 그대로 옮겼습니다. 화면을 잇는 방법만 다릅니다 — 웹은 위 메뉴(휴대폰 폭은 하단 탭)와 주소, 앱은 하단 탭 2개(넓은 화면은 왼쪽 메뉴)와 화면 쌓기입니다.</div>
+  <h3>디자인 기준</h3>
+  <table>
+    <tr><th style="width:30%">토큰</th><th style="width:28%">값</th><th>쓰는 곳</th></tr>
+    <tr><td>주 색 (deep ocean)</td><td><span class="sw" style="background:#164b55"></span><code>#164B55</code></td><td>주요 버튼, 선택된 칩, 구경할 곳 핀, 코스 선</td></tr>
+    <tr><td>보조 색 (jeju stone)</td><td><span class="sw" style="background:#9a6342"></span><code>#9A6342</code> · <span class="sw" style="background:#b77b55"></span><code>#B77B55</code></td><td>링크 · 태그 글자, 식사 핀 / 일출·일몰 · 주의 바탕</td></tr>
+    <tr><td>sea glass</td><td><span class="sw" style="background:#83bfc0"></span><code>#83BFC0</code></td><td>해변 · 바다 느낌의 옅은 강조</td></tr>
+    <tr><td>글자 (forest green) · 보조 글자</td><td><span class="sw" style="background:#34433c"></span><code>#34433C</code> · <span class="sw" style="background:#63706a"></span><code>#63706A</code></td><td>본문 · 어두운 바탕 / 보조 글자 (대비 4.5:1 이상)</td></tr>
+    <tr><td>바탕 (warm ivory) · 테두리 (sand beige)</td><td><span class="sw" style="background:#f7f5ef"></span><code>#F7F5EF</code> · <span class="sw" style="background:#e8e3d7"></span><code>#E8E3D7</code></td><td>페이지 바탕 · 카드 테두리</td></tr>
+    <tr><td>모서리</td><td>카드 16px · 칩 999px</td><td>카드, 버튼, 칩</td></tr>
+  </table>
+</section>
+
+<!-- 11 DB 구조도 -->
+<section class="page">
+  <div class="num">11</div>
+  <h2>데이터베이스 구조도</h2>
+  <p class="lead">바당올레의 데이터는 테이블 하나(<code>coast_places</code>)입니다. 수업 샘플의 <code>spots</code>(관광지)와 분류 칸이 달라 따로 두었고, 같은 Supabase 프로젝트에 함께 있습니다.</p>
+  <div class="panel">
+    <div class="erd">
+      <div>
+        <div class="tbl">
+          <div class="hd">coast_places — 해안 · 포구</div>
+          <div class="row">🔑 id <i>bigint</i></div>
+          <div class="row">source · source_id <i>text (함께 유일)</i></div>
+          <div class="row">title <i>text</i></div>
+          <div class="row made">kind <i>text — 해변 · 해안 명소 · 포구 · 맛집</i></div>
+          <div class="row made">area <i>text — 제주시 · 동부 · 서귀포시 · 서부 (색인)</i></div>
+          <div class="row">address <i>text</i></div>
+          <div class="row">lat · lng <i>double precision</i></div>
+          <div class="row made">one_liner <i>text — 한 줄 소개</i></div>
+          <div class="row made">tags <i>text[] — 해시태그 (GIN 색인)</i></div>
+          <div class="row">image_url · image_credit · image_source_url <i>text</i></div>
+          <div class="row">updated_at <i>timestamptz</i></div>
+        </div>
+        <p class="small" style="margin:6px 0 0">색칠한 칸: 화면에서 거르고 코스를 짜는 데 쓰는, 우리 기준으로 붙인 칸</p>
+      </div>
+      <div>
+        <div class="tbl gray" style="margin-bottom:10px">
+          <div class="hd">spots — 수업 샘플 관광지 (같은 DB, 바당올레 화면은 쓰지 않음)</div>
+          <div class="row">id · source · source_id · title · category · area · theme_tags · indoor …</div>
+        </div>
+        <div class="card" style="margin-bottom:10px"><h4>따로 둔 이유</h4>해안 화면은 종류(kind)와 해시태그(tags)로 거릅니다. spots 의 분류(category · theme_tags · indoor)와 칸이 달라, 한 테이블에 섞으면 빈 칸과 예외 규칙이 늘어납니다.</div>
+        <div class="card" style="margin-bottom:10px"><h4>보안 — DB 와 서버 두 겹</h4>RLS 를 켜고 정책을 만들지 않아 공개 키로는 읽기 · 쓰기가 막힙니다. 비밀 키를 가진 서버만 접근하고, DB 호출은 <code>repo.py</code> 에만 있습니다.</div>
+        <div class="card"><h4>번호를 웹 시험 데이터와 같게</h4>시드(<code>seed_coast.sql</code>)의 id 를 웹 · 앱 시험 데이터(<code>coast-sample.json</code>)와 같게 넣어, 같은 장소가 어디서나 같은 번호입니다. 여러 번 실행해도 <code>(source, source_id)</code> 로 한 줄만 유지됩니다.</div>
+      </div>
+    </div>
+  </div>
+  <h3>데이터 구성 (배포 DB, 2026-12-02)</h3>
+  <table>
+    <tr><th style="width:18%">기준</th><th>개수</th></tr>
+    <tr><td>종류</td><td>맛집 13 · 해변 12 · 해안 명소 12 · 포구 10 — 합계 47곳</td></tr>
+    <tr><td>권역</td><td>서부 17 · 동부 15 · 서귀포시 8 · 제주시 7</td></tr>
+    <tr><td>해시태그 (많은 순)</td><td>산책 13 · 해수욕 12 · 노을 11 · 지질 7 · 배 타기 5 · 카페 4 · 해산물 4 · 일출 3 · 회 3 · 서핑 2 · 해녀 2 · 시장 2</td></tr>
+    <tr><td>사진</td><td>15곳 — 위키미디어 공용 CC0 · 공공누리 제1유형, 저작자 · 라이선스를 DB 와 화면에 함께 (나머지는 종류별 대체 그림)</td></tr>
+  </table>
+</section>
+
+<!-- 12 스키마 · API -->
+<section class="page">
+  <div class="num">12</div>
+  <h2>스키마 · API 명세</h2>
+  <h3 style="margin-top:6px">테이블: <code>coast_places</code></h3>
+  <table>
+    <tr><th style="width:26%">칸</th><th style="width:17%">자료형</th><th style="width:27%">제약</th><th>설명</th></tr>
+    <tr><td>id</td><td>bigint</td><td>기본 키, 자동 증가</td><td>장소 번호 (시드는 웹 JSON 과 같은 번호)</td></tr>
+    <tr><td>source · source_id</td><td>text</td><td>필수, 둘이 함께 유일</td><td>데이터 출처와 원본 번호 — 다시 넣어도 한 줄</td></tr>
+    <tr><td>kind</td><td>text</td><td>필수</td><td>해변 · 해안 명소 · 포구 · 맛집</td></tr>
+    <tr><td>area</td><td>text</td><td>필수, 색인</td><td>제주시 · 동부 · 서귀포시 · 서부</td></tr>
+    <tr><td>title · address · one_liner</td><td>text</td><td>title 필수, 나머지 기본 ''</td><td>이름 · 주소 · 한 줄 소개</td></tr>
+    <tr><td>lat · lng</td><td>double precision</td><td>—</td><td>좌표 (지도 핀 · 도로 경로)</td></tr>
+    <tr><td>tags</td><td>text[]</td><td>기본 '{}', GIN 색인</td><td>해시태그</td></tr>
+    <tr><td>image_url · image_credit · image_source_url</td><td>text</td><td>—</td><td>사진 주소 · 저작자와 라이선스 · 원본 설명 주소</td></tr>
+    <tr><td>updated_at</td><td>timestamptz</td><td>기본 now()</td><td>갱신 시각</td></tr>
+  </table>
+  <h3>API 명세 — 웹과 앱이 함께 쓰는 약속 (배포 서버 기준)</h3>
+  <table>
+    <tr><th style="width:9%">방법</th><th style="width:22%">주소</th><th>설명</th><th style="width:36%">주요 응답</th></tr>
+    <tr><td>GET</td><td><code>/health</code></td><td>서버가 살아 있는지</td><td><code>{ status: "ok" }</code></td></tr>
+    <tr><td>GET</td><td><code>/coast/meta</code></td><td>종류 · 권역 선택지</td><td><code>{ kinds, areas }</code></td></tr>
+    <tr><td>GET</td><td><code>/coast</code></td><td>해안 목록 (<code>area</code> · <code>kind</code> · <code>tag</code>)</td><td><code>{ items: [CoastPlace], total }</code> · 틀린 값 422</td></tr>
+    <tr><td>GET</td><td><code>/coast/{id}</code></td><td>해안 한 곳</td><td>CoastPlace · 없으면 404</td></tr>
+    <tr><td>GET</td><td><code>/coast/sun</code></td><td>제주 일출 · 일몰 (<code>date</code> 선택)</td><td><code>{ date, sunrise, sunset, source, source_url }</code> · 503</td></tr>
+    <tr><td>GET</td><td><code>/coast/route</code></td><td>코스의 실제 도로 거리 · 시간 (<code>ids</code> 2~10개)</td><td><code>{ source, legs, path, total_km, total_minutes }</code> · 404 · 503</td></tr>
+    <tr><td>GET</td><td><code>/meta</code> · <code>/spots</code> · <code>/spots/{id}</code></td><td>수업 샘플(2일차)에서 이어진 관광지 주소</td><td>바당올레 화면은 쓰지 않음</td></tr>
+  </table>
+  <div class="grid g2 tight" style="margin-top:6px">
+    <div><h3 style="margin-top:4px">CoastPlace 의 모양</h3>
+<pre>{ "id": 7,
+  "title": "성산일출봉",
+  "kind": "해안 명소", "area": "동부",
+  "address": "서귀포시 성산읍",
+  "lat": 33.4581, "lng": 126.9426,
+  "tags": ["일출", "지질"],
+  "image_credit": "Bernard Gagnon · CC0",
+  … }</pre></div>
+    <div><h3 style="margin-top:4px"><code>/coast/route?ids=1,2,3</code> (실측)</h3>
+<pre>{ "source": "osrm",
+  "legs": [
+    { "from_id": 1, "to_id": 2,
+      "km": 49.0, "minutes": 56 },
+    { "from_id": 2, "to_id": 3,
+      "km": 56.1, "minutes": 64 } ],
+  "path": [[33.5426, 126.66], …],
+  "total_km": 105.1, "total_minutes": 120 }</pre></div>
+  </div>
+</section>
+
+<!-- 13 주요 기능 소개 -->
+<section class="page">
+  <div class="num">13</div>
+  <h2>주요 기능 소개 — 실측 화면</h2>
+  <p class="lead">아래 화면은 모두 배포된 서버(Vercel) · DB(Supabase) · 바깥 서비스(천문연구원 · OSRM)에 연결해 실행한 결과입니다.</p>
+  <div class="feature">
+    <div><span class="pill stone">기능 1</span><h3>오늘 어느 바다로 갈까 — 메인</h3>
+      <ul><li>사진 배너에 제주어 제목 "오늘은 어느 바당 가젠 마씸?"과 검색창</li><li>종류 아이콘(해변 · 해안 명소 · 포구 · 맛집 · 코스 짜기)으로 바로 거르기</li><li>테마 배너(노을 · 해수욕 · 일출)와 권역 카드(장소 수 표시), 해시태그 12개</li><li>47곳을 한 번 받아 두고 화면에서 즉시 거름 — 칩을 눌러도 서버에 다시 묻지 않음</li></ul></div>
+    <div class="browser"><div class="bar">jeju-hanbakwi-web-five.vercel.app</div><img src="img/web-main-2.jpg"></div>
+  </div>
+  <div class="feature rev">
+    <div><span class="pill ocean">기능 2</span><h3>공식 값으로 보는 오늘 일출 · 일몰</h3>
+      <ul><li>한국천문연구원 출몰시각을 서버가 받아 옴 — 2026-12-02 07:20 · 17:26</li><li>일출 명소(성산일출봉 등) · 일몰 명소 상세에는 그 시각을 함께</li><li>섬 끝은 몇 분 다를 수 있어 장소별 시각 계산 공식 링크를 함께 둠</li><li>키가 없거나 응답이 이상하면 시각을 지어내지 않고 "--:--" + 공식 링크</li></ul></div>
+    <div class="grid g2"><div class="phone"><img src="img/app-main.png"></div><div class="phone"><img src="img/app-detail.png"></div></div>
+  </div>
+  <div class="feature">
+    <div><span class="pill stone">기능 3</span><h3>현장에서 필요한 안내 — 장소 상세</h3>
+      <ul><li>보호구역(성산일출봉 · 사계해안 · 수월봉 등) · 해녀 마을어장 주의 문구</li><li>배 운항 시간 · 입장료처럼 바뀌는 정보는 지어내지 않고 공식 안내(비짓제주 · 여객선 예약) 링크로</li><li>카카오맵 길찾기 · 장소 보기, "코스 짜기로 가기"</li><li>지도에 ★(이 장소)와 가까운 곳 번호, 직선거리 순 4곳</li></ul></div>
+    <div class="grid g2"><div class="phone"><img src="img/app-detail-2.png"></div><div class="phone"><img src="img/m-detail.jpg"></div></div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="feature">
+    <div><span class="pill ocean">기능 4</span><h3>섬을 도는 순서로 짜는 해안 코스</h3>
+      <ul><li>반나절(3곳) · 하루(6곳) 틀: 어떤 종류를 몇 분 머물지 정해 두고 권역 안의 장소로 채움</li><li>누구와(혼자 · 친구 · 연인 · 아이와 가족 · 부모님)에 따라 좋아할 만한 태그를 먼저 — 예: 연인과 → 노을 · 산책 · 카페</li><li>섬을 시계 방향으로 도는 순서로 정렬해 되돌아가는 길을 줄임</li><li>"다른 코스 보기"로 같은 조건의 다른 조합, 시각은 5분 단위로 넉넉히</li></ul></div>
+    <div class="browser"><div class="bar">/coast/course — 동부 하루 코스</div><img src="img/web-course.jpg"></div>
+  </div>
+  <div class="feature rev">
+    <div><span class="pill stone">기능 5</span><h3>직선이 아니라 실제 도로로</h3>
+      <ul><li>서버가 OSRM(OpenStreetMap 도로 자료)에 물어 구간별 km · 분과 도로 선을 받음</li><li>"1 → 2 · 차로 약 30분 · 도로 21.6km, 10:30 출발 → 11:00 도착"</li><li>동부 하루 코스 실측: 6곳, 09:00 ~ 17:50, 차로 1시간 20분 · 41.9km</li><li>경로 서비스가 멈추면 직선 어림값 + 안내 — 코스는 그대로 보임</li></ul>
+      <div class="note warm">막히는 길 · 신호 · 주차는 빠진 값이라 화면에 그 사실을 함께 적었습니다.</div></div>
+    <div class="grid g2"><div class="phone"><img src="img/app-course-2.png"></div><div class="phone"><img src="img/m-course-2.jpg"></div></div>
+  </div>
+  <div class="feature">
+    <div><span class="pill ocean">기능 6</span><h3>같은 서버 · 같은 계산을 쓰는 앱</h3>
+      <ul><li>웹과 같은 배포 서버 주소를 호출 — 서버를 한 번 고치면 웹 · 앱에 함께 반영</li><li>웹 <code>lib/*.ts</code> 의 계산을 앱 <code>logic/*.dart</code> 로 옮기고, 웹과 같은 시험 데이터 · 기대값으로 테스트</li><li>화면(screens) · 상태(controllers) · 서버 호출(api_client)을 나눠 컨트롤러를 화면 없이 테스트</li><li>서버 주소는 <code>env.json</code> 하나만 바꾸면 로컬 ↔ 배포 전환</li></ul></div>
+    <div class="grid g2"><div class="phone"><img src="img/app-course.png"></div><div class="phone"><img src="img/app-main-3.png"></div></div>
+  </div>
+  <div class="panel"><h4>기능 7 — 사진은 공개 라이선스만, 출처와 함께</h4>
+    사진은 위키미디어 공용(CC0)과 대한민국역사박물관 현대사아카이브(공공누리 제1유형) 자료만 쓰고, 저작자 · 라이선스를 DB 칸(<code>image_credit</code>)에 넣어 웹 · 앱 화면의 사진 위에 함께 표시합니다. 사진이 없는 곳은 종류별 색과 아이콘으로 대체 그림을 그려 화면이 비지 않습니다. 출처 목록은 <code>docs/photo-credits.md</code> 에 있습니다.
+  </div>
+</section>
+
+<!-- 14 테스트와 품질 -->
+<section class="page">
+  <div class="num">14</div>
+  <h2>테스트와 품질</h2>
+  <p class="lead">기능 하나를 끝낼 때마다 "단위 테스트 → 로컬 실행 → 화면 확인 → 커밋" 순서를 지키고, 결과를 <code>docs/CHECKLIST.md</code> 에 ✅ / ⏳ 로 남겼습니다.</p>
+  <div class="grid g4">
+    <div class="card stat"><b>32</b><span>서버 테스트 (pytest)</span></div>
+    <div class="card stat"><b>68</b><span>웹 테스트 (vitest)</span></div>
+    <div class="card stat"><b>84</b><span>앱 테스트 (flutter test) · analyze 오류·경고 0</span></div>
+    <div class="card stat"><b>3</b><span>배포 주소 실측 (/coast · /coast/sun · /coast/route 모두 200)</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:10px">
+    <table>
+      <tr><th style="width:44%">무엇을</th><th>어떻게</th></tr>
+      <tr><td>순수 계산 (거르기 · 코스 · 가까운 곳 · 시각)</td><td>시험 데이터 47곳을 넣고 결과 비교 — 웹과 앱이 같은 기대값</td></tr>
+      <tr><td>주소의 약속</td><td>가짜 저장소를 끼우고 주소 호출 (422 · 404 포함)</td></tr>
+      <tr><td>바깥 서비스를 부르는 곳</td><td>천문연구원 XML · OSRM 응답을 가짜로 넣어 해석 · 기억 · 실패(503) 확인</td></tr>
+      <tr><td>화면 상태</td><td>앱 컨트롤러를 화면 없이, 위젯 테스트로 오류 · 빈 결과 · 넓은 화면</td></tr>
+      <tr><td>진짜로 연결됐는지</td><td>배포 주소를 실제로 호출하고 배포 웹 · 에뮬레이터 화면 확인</td></tr>
+    </table>
+    <pre><span class="c">$ flutter analyze && flutter test</span>
+23 issues found. <span class="c">(모두 info — 사용 중단 예고 안내)</span>
+<span class="ok">+84: All tests passed!</span>
+<span class="c">$ flutter build apk --debug</span>
+<span class="ok">√ Built build\app\outputs\flutter-apk\app-debug.apk</span>
+<span class="c">$ curl https://jeju-hanbakwi-api-nine.vercel.app/…</span>
+<span class="ok">/coast 200</span>        47곳, 사진 15
+<span class="ok">/coast/sun 200</span>    07:20 · 17:26 한국천문연구원
+<span class="ok">/coast/route 200</span>  source: osrm, legs 2</pre>
+  </div>
+  <h3>만들면서 막힌 곳과 해결</h3>
+  <table>
+    <tr><th style="width:28%">문제</th><th style="width:33%">원인</th><th>해결</th></tr>
+    <tr><td>운영 빌드에서 코스 지도 선이 기본 파랑</td><td>개발 모드와 운영 빌드의 스타일 적용 차이</td><td>지도 선에 className 을 따로 주어 바다색으로 고정, 다시 배포</td></tr>
+    <tr><td>Vercel 미리보기 주소에서 "해안 정보를 불러오지 못했어요"</td><td>미리보기 빌드에 서버 주소 환경변수가 없고, 서버가 고정 주소 하나만 허용(CORS)</td><td>Preview 에 <code>NEXT_PUBLIC_API_URL</code>, 서버에 내 계정 배포 주소만 허용하는 <code>ALLOWED_ORIGIN_REGEX</code> (pytest CORS 3건 추가)</td></tr>
+    <tr><td>Vercel CLI 를 api 폴더에서 돌리면 실패</td><td>프로젝트 Root Directory 가 <code>api</code></td><td>저장소 맨 위에서 프로젝트 번호로 배포, 맨 위 <code>.vercelignore</code> 로 <code>.env</code> 를 뺌</td></tr>
+    <tr><td>앱 안드로이드 빌드 실패</td><td>Java 25 ↔ Gradle 8.12, Flutter 3.50 은 Gradle 9.3.1 · AGP 9.1.1 이상 요구</td><td>JDK 21 지정, Gradle 9.5 · AGP 9.3.1 · Kotlin 2.4.20 (Flutter 3.50 템플릿과 같게)</td></tr>
+    <tr><td>배포 서버 <code>/coast</code> 500 · <code>/coast/sun</code> 503</td><td>Vercel 환경변수의 DB 키 · 천문연구원 키 값이 틀림 (서버 로그로 확인)</td><td>값을 출력하지 않고 로컬 값으로 바꾼 뒤 다시 배포 → 200</td></tr>
+    <tr><td>에뮬레이터가 부팅 중 멈춤</td><td>그래픽(OpenGL) 초기화 실패</td><td><code>-gpu swiftshader_indirect</code> 로 소프트웨어 그래픽, 콜드 부팅</td></tr>
+  </table>
+  <p class="small">※ 확인하지 못한 것: 실제 안드로이드 폰, 앱에서 바깥 링크가 열리는 모습, GitHub 푸시로 자동 배포(현재 Production 브랜치가 main 이라 CLI 로 배포).</p>
+</section>
+
+<!-- 15 배포 · 운영 · 수정 -->
+<section class="page">
+  <div class="num">15</div>
+  <h2>배포 · 운영 · 수정</h2>
+  <p class="lead">올리는 순서, 올린 뒤 살펴볼 것, 고칠 때 어디를 고치는지를 문서(<code>docs/deploy.md</code> · <code>operations.md</code> · <code>app/README.md</code>)로 남겼습니다.</p>
+  <div class="panel"><h4>배포 순서 — 앞 단계의 주소가 뒤 단계의 설정 값</h4>
+    <div class="flow">
+      <div class="box db"><b>① DB</b>Supabase(서울) SQL 001 · 002 · 003 → seed_coast 47곳</div><div class="arr">→</div>
+      <div class="box"><b>② 서버</b>Vercel, Root Directory <code>api</code>, 비밀 키는 환경변수에만</div><div class="arr">→</div>
+      <div class="box ui"><b>③ 웹</b>Vercel, Root Directory <code>web</code>, <code>NEXT_PUBLIC_API_URL</code> = 서버 주소</div><div class="arr">→</div>
+      <div class="box ui"><b>④ 앱</b><code>env.json</code> 의 <code>API_URL</code> = 서버 주소 → <code>flutter run</code> / APK</div><div class="arr">→</div>
+      <div class="box db"><b>⑤ 확인</b>배포 주소 호출 + 웹 · 에뮬레이터 화면</div>
+    </div>
+  </div>
+  <table>
+    <tr><th style="width:18%">대상</th><th>주소</th><th style="width:30%">비고</th></tr>
+    <tr><td>서버 (API)</td><td><code>https://jeju-hanbakwi-api-nine.vercel.app</code></td><td>자동 문서 <code>/docs</code></td></tr>
+    <tr><td>웹</td><td><code>https://jeju-hanbakwi-web-five.vercel.app</code></td><td>휴대폰 · PC</td></tr>
+    <tr><td>앱</td><td>에뮬레이터에서 <code>flutter run -d emulator-5554 --dart-define-from-file=env.json</code></td><td>로컬 서버 없이 배포 서버로</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h4>운영</h4>배포 주소로 <code>/coast</code> · <code>/coast/sun</code> · <code>/coast/route</code> 를 호출해 DB · 천문연구원 · 도로 경로 연결을 한 번에 봅니다. 500/503 이면 Vercel 서버 로그에서 원인을 찾습니다.</div>
+    <div class="card"><h4>수정</h4>서버를 고치면 웹 · 앱이 함께 바뀝니다. 응답 모양을 바꿀 때는 <code>docs/api.md</code> → 웹 <code>lib/api.ts</code> · 앱 <code>models/</code> · <code>api_client.dart</code> 를 함께 맞춥니다.</div>
+    <div class="card"><h4>사고 대응</h4>비밀 키가 새면 지우는 것이 아니라 재발급, 바깥 서비스가 멈추면 화면의 대체 표시가 동작하는지 확인, 빌드 캐시가 깨지면 Gradle 캐시를 지우고 다시 빌드.</div>
+  </div>
+  <h3>이걸 바꾸려면 어디를 — 웹과 앱의 짝</h3>
+  <table>
+    <tr><th style="width:30%">바꾸고 싶은 것</th><th>웹</th><th>앱</th></tr>
+    <tr><td>서비스 이름 · 화면 문구</td><td><code>web/src/lib/brand.ts</code></td><td><code>app/lib/brand.dart</code></td></tr>
+    <tr><td>색 · 모서리</td><td><code>globals.css</code></td><td><code>theme.dart</code> 의 <code>AppColors</code></td></tr>
+    <tr><td>코스 짜는 규칙 (틀 · 동행 태그 · 이동 시간)</td><td><code>lib/course.ts</code></td><td><code>lib/logic/course.dart</code></td></tr>
+    <tr><td>공식 안내 링크 · 주의를 붙일 장소</td><td><code>lib/official.ts</code></td><td><code>lib/logic/official.dart</code></td></tr>
+    <tr><td>장소 데이터</td><td colspan="2">DB <code>coast_places</code> (시드 <code>supabase/seed_coast.sql</code>) — 화면 코드는 고치지 않음</td></tr>
+  </table>
+</section>
+
+<!-- 16 한계와 다음 단계 -->
+<section class="page">
+  <div class="num">16</div>
+  <h2>한계와 다음 단계</h2>
+  <p class="lead">확인한 것과 아직 못 한 것을 구분해 적습니다.</p>
+  <div class="grid g2">
+    <div class="card"><span class="pill ocean">확인한 것</span>
+      <ul><li>Supabase · Vercel 실제 배포, 배포 서버에 웹 · 앱이 함께 연결</li><li>한국천문연구원 일출 · 일몰, OSRM 실제 도로 거리 · 시간</li><li>자동 테스트 184건 (서버 32 · 웹 68 · 앱 84)</li><li>웹 넓은 화면 · 휴대폰 폭, 안드로이드 에뮬레이터 화면</li><li>서버가 꺼졌을 때 앱이 죽지 않고 안내</li></ul></div>
+    <div class="card"><span class="pill stone">아직 확인하지 못한 것</span>
+      <ul><li>실제 안드로이드 폰에서의 실행</li><li>앱에서 공식 안내 · 카카오맵 링크가 바깥 브라우저로 열리는 모습</li><li>GitHub 푸시로 자동 배포 (Production 브랜치가 main)</li><li>33~47번 장소는 학습용 더미(소개 · 좌표 어림값)</li><li>OSRM 공개 시험 서버는 학습용 — 운영용 경로 서버는 아님</li></ul></div>
+  </div>
+  <h3>다음 단계</h3>
+  <table>
+    <tr><th style="width:8%">순서</th><th>할 일</th><th style="width:32%">기대 효과</th></tr>
+    <tr><td>1</td><td>Vercel Production 브랜치를 my-jeju 로 — 푸시하면 서버 · 웹 자동 배포</td><td>배포 실수 감소, 웹 · 앱 동시 반영</td></tr>
+    <tr><td>2</td><td>공공데이터(해수욕장 현황 등)로 더미 장소를 실제 값으로 바꾸기</td><td>정보 신뢰, 장소 수 확대</td></tr>
+    <tr><td>3</td><td>실제 폰에 APK 설치, 바깥 링크 · 지도 조작 확인</td><td>실기 동작 확인</td></tr>
+    <tr><td>4</td><td>도로 경로를 직접 띄운 서버나 정식 길찾기 API 로</td><td>안정성, 이용 조건 충족</td></tr>
+    <tr><td>5</td><td>물때 · 바람 같은 바다 날씨를 코스에 반영</td><td>해안 여행에 맞는 추천</td></tr>
+  </table>
+  <p class="small" style="margin-top:28px">바당올레 · 포트폴리오 문서 · 2026-12-02 · 화면 캡처는 배포 서버에 연결해 실행한 결과입니다. 사진은 위키미디어 공용(CC0)과 공공누리 제1유형 자료이며 출처는 저장소 <code>docs/photo-credits.md</code> 에 있습니다. 지도 © OpenStreetMap contributors. 일출 · 일몰 © 한국천문연구원. 이 프로젝트는 수업 샘플 「제주 한 바퀴」의 구조를 바탕으로 만들었습니다.</p>
+</section>
+
+</body>
+</html>

@@ -1,205 +1,188 @@
 // 서버와 통하는 유일한 문: 화면과 컨트롤러는 http 를 직접 부르지 않고 여기 메서드만 씁니다.
 // 새 서버 주소를 쓰려면 docs/api.md 를 먼저 고치고 이 파일에 메서드를 하나 더하세요.
+// (웹의 web/src/lib/api.ts 와 같은 주소를 부릅니다)
 
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
-import '../models/cursor_page.dart';
-import '../models/itinerary.dart';
-import '../models/spot.dart';
-import '../models/topic.dart';
-import '../models/trip.dart';
-import '../models/usage.dart';
-import '../models/weather.dart';
+import '../models/chat.dart';
+import '../models/coast_place.dart';
+import '../models/coast_route.dart';
+import '../models/consent.dart';
+import '../models/my_course.dart';
+import '../models/sea_state.dart';
+import '../models/sun_times.dart';
+import '../models/today_pick.dart';
+import '../models/travel_info.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
   final String message;
   final int? statusCode; // 서버에 닿지 못했으면 null
+  final String? code; // 서버가 준 오류 종류 (예: "free_limit", docs/api.md). 401 이면 "login"
 
-  const ApiException(this.message, {this.statusCode});
-
-  bool get isUnauthorized => statusCode == 401;
+  const ApiException(this.message, {this.statusCode, this.code});
 
   @override
   String toString() => message;
 }
 
-/// 로그인한 사용자의 액세스 토큰을 돌려주는 함수. 로그아웃 상태면 null.
-typedef TokenProvider = String? Function();
-
-/// 설정 화면에 넣은 내 AI 키를 돌려주는 함수. 넣지 않았으면 null.
-typedef AiKeyProvider = String? Function();
-
 /// 서버(FastAPI)와 통하는 **유일한 문**. docs/api.md 의 주소를 하나씩 메서드로 만들었습니다.
-/// 화면과 컨트롤러는 http 를 직접 부르지 않고 여기 메서드(getSpots, plan, saveTrip …)만 씁니다.
 /// 서버 오류는 모두 한국어 메시지를 담은 [ApiException] 으로 바뀌어 나옵니다.
 /// [client] 를 밖에서 넣을 수 있게 해 두면 테스트에서 가짜 서버를 꽂을 수 있습니다.
 class ApiClient {
   final http.Client _client;
   final String baseUrl;
-  final TokenProvider? tokenProvider;
-  final AiKeyProvider? aiKeyProvider;
 
-  ApiClient({http.Client? client, String? baseUrl, this.tokenProvider, this.aiKeyProvider})
+  ApiClient({http.Client? client, String? baseUrl})
       : _client = client ?? http.Client(),
         baseUrl = baseUrl ?? Config.apiUrl;
 
-  // ---- 공개 주소 ----
-
-  Future<Meta> getMeta() async => Meta.fromJson(await _get('/meta') as Map<String, dynamic>);
-
-  Future<SpotPage> getSpots({
-    String? q,
-    String? theme,
-    String? area,
-    String? category,
-    bool? indoor,
-    int? cursor, // 앞 응답의 next_cursor. 처음에는 null
-    int size = 20,
-  }) async {
-    // 비어 있는 조건은 아예 보내지 않습니다.
-    final query = <String, String>{
-      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
-      if (theme != null && theme.isNotEmpty) 'theme': theme,
-      if (area != null && area.isNotEmpty) 'area': area,
-      if (category != null && category.isNotEmpty) 'category': category,
-      if (indoor != null) 'indoor': indoor.toString(),
-      if (cursor != null) 'cursor': '$cursor',
-      'size': '$size',
-    };
-    return SpotPage.fromJson(await _get('/spots', query: query) as Map<String, dynamic>);
+  /// 해안·포구 전체 (GET /coast). 50곳이 안 되어 한 번에 받아 화면에서 거릅니다.
+  Future<List<CoastPlace>> getCoastPlaces() async {
+    final json = await _get('/coast') as Map<String, dynamic>;
+    final places = <CoastPlace>[];
+    for (final item in json['items'] as List) {
+      final place = CoastPlace.fromJson(item as Map<String, dynamic>);
+      // 좌표가 없는 곳(null)은 지도·거리 계산을 못 해서 뺍니다.
+      if (place != null) places.add(place);
+    }
+    return places;
   }
 
-  Future<Spot> getSpot(int id) async => Spot.fromJson(await _get('/spots/$id') as Map<String, dynamic>);
+  /// 오늘(한국 날짜) 제주 일출·일몰 (GET /coast/sun). 서버에 인증키가 없으면 503 → ApiException
+  Future<SunTimes> getSunTimes() async => SunTimes.fromJson(await _get('/coast/sun') as Map<String, dynamic>);
 
-  /// 이 장소에서 가까운 추천 식당(가까운 순).
-  Future<List<NearbySpot>> getNearbyRestaurants(int id, {int size = 4}) async {
-    final json = await _get('/spots/$id/restaurants', query: {'size': '$size'}) as List;
-    return json.map((e) => NearbySpot.fromJson(e as Map<String, dynamic>)).toList();
+  /// 지금 바다 상태 — 권역별 파도 · 수온 · 물때 (GET /coast/sea). 못 받으면 503 → ApiException
+  Future<SeaState> getSeaState() async => SeaState.fromJson(await _get('/coast/sea') as Map<String, dynamic>);
+
+  /// 오늘의 바당 추천 — 지금 시각 · 계절 · 날씨로 서버가 고른 주제와 장소 (GET /coast/today)
+  Future<TodayPick> getTodayPick() async => TodayPick.fromJson(await _get('/coast/today') as Map<String, dynamic>);
+
+  /// 장소 한 곳의 운영시간·쉬는 날·주차 … (GET /coast/{id}/info). 서버가 못 구하면(503) ApiException
+  Future<TravelInfo> getPlaceInfo(int id) async => TravelInfo.fromJson(await _get('/coast/$id/info') as Map<String, dynamic>);
+
+  /// 들르는 순서대로 장소 번호 2~10개의 실제 도로 거리·시간 (GET /coast/route). mode 는 car · transit · walk
+  /// 서버가 못 구하면(503) ApiException 을 던지고, 화면은 직선 어림값을 씁니다.
+  Future<CoastRoute> getCoastRoute(List<int> ids, {String mode = 'car'}) async =>
+      CoastRoute.fromJson(await _get('/coast/route', query: {'ids': ids.join(','), 'mode': mode}) as Map<String, dynamic>);
+
+  // ---- 바당 도우미 (로그인 필요, docs/api.md 의 POST /coast/chat) ----
+  // token: 로그인 토큰(Authorization: Bearer). aiKey: 이 폰에 보관한 내 Gemini 키(X-Gemini-Key) — 서버는 이 요청에만 씁니다.
+
+  /// 바당 도우미에게 묻기. 무료를 다 썼으면 code "free_limit", 너무 빠르면 "rate_limit", 키가 틀리면 "bad_key" 인 ApiException.
+  /// AI 가 도구를 부르며 답을 만들어서 다른 주소보다 오래 기다립니다.
+  Future<ChatReply> sendChat(String message, List<ChatTurn> history, {required String token, String? aiKey}) async {
+    final body = {'message': message, 'history': [for (final t in history) t.toJson()]};
+    final json = await _post('/coast/chat', body, timeout: const Duration(seconds: 60), headers: _auth(token, aiKey));
+    return ChatReply.fromJson(json as Map<String, dynamic>);
   }
 
-  Future<Weather> getWeather() async => Weather.fromJson(await _get('/weather') as Map<String, dynamic>);
+  /// 무료 남은 횟수 · 오늘 쓴 횟수 (GET /coast/chat/quota)
+  Future<ChatQuota> getChatQuota(String token) async =>
+      ChatQuota.fromJson(await _get('/coast/chat/quota', headers: _auth(token, null)) as Map<String, dynamic>);
 
-  Future<PlanResult> plan({
-    required String message,
-    int days = 2,
-    String? companions,
-    String? startDate,
-  }) async {
-    final body = <String, dynamic>{
-      'message': message,
-      'days': days,
-      if (companions != null && companions.isNotEmpty) 'companions': companions,
-      if (startDate != null && startDate.isNotEmpty) 'start_date': startDate,
-    };
-    // 내 AI 키가 있으면 이 요청에만 함께 보냅니다(다른 주소에는 붙이지 않습니다). 서버는 저장하지 않습니다.
-    final aiKey = aiKeyProvider?.call();
-    final headers = (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
-    return PlanResult.fromJson(await _send('POST', '/agent/plan', body: body, headers: headers) as Map<String, dynamic>);
+  /// 내 키를 쓸 수 있는지 (POST /coast/chat/key-check). 키는 저장되지 않습니다.
+  Future<KeyCheck> checkAiKey(String token, String aiKey) async => KeyCheck.fromJson(
+        await _post('/coast/chat/key-check', null, timeout: const Duration(seconds: 20), headers: _auth(token, aiKey))
+            as Map<String, dynamic>,
+      );
+
+  // ---- 나만의 바당길 (로그인 필요, docs/api.md 의 /me/courses) ----
+
+  /// 내가 저장한 바당길 한 묶음(20개). 새로 저장한 것이 먼저. cursor 는 앞 묶음의 nextCursor (커서 페이징)
+  Future<CoursePage> getMyCourses(String token, {int? cursor}) async {
+    final query = {'size': '20', if (cursor != null) 'cursor': '$cursor'};
+    final json = await _get('/me/courses', query: query, headers: _auth(token, null)) as Map<String, dynamic>;
+    return CoursePage.fromJson(json);
   }
 
-  /// 내 AI 키가 쓸 수 있는 키인지 서버에 묻습니다.
-  Future<({bool ok, String message})> checkAiKey(String key) async {
-    final json = await _send('POST', '/agent/key-check', headers: {'X-Gemini-Key': key}) as Map<String, dynamic>;
-    return (ok: json['ok'] == true, message: (json['message'] ?? '') as String);
+  /// 저장. 없는 장소면 404, 너무 많이 저장했으면 code "too_many" 인 ApiException
+  Future<MyCourse> saveMyCourse(String token, String title, List<int> placeIds) async => MyCourse.fromJson(
+        await _post('/me/courses', {'title': title, 'place_ids': placeIds}, timeout: const Duration(seconds: 20), headers: _auth(token, null))
+            as Map<String, dynamic>,
+      );
+
+  Future<void> deleteMyCourse(String token, int id) async {
+    final uri = Uri.parse('$baseUrl/me/courses/$id');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
   }
 
-  // ---- 기업 주제 (로그인 없이) ----
+  // ---- 찜한 곳 (로그인 필요, docs/api.md 의 /me/saved-places) ----
 
-  Future<List<Topic>> getTopics() async {
-    final json = await _get('/topics') as List;
-    return json.map((e) => Topic.fromJson(e as Map<String, dynamic>)).toList();
+  /// 내가 찜한 장소 번호 전부. 최근에 찜한 것이 먼저.
+  /// 하트를 그리려면 전부가 필요해서 next_cursor 가 null 이 될 때까지 50개씩 이어 받습니다. (찜은 200곳까지)
+  Future<List<int>> getSavedPlaces(String token) async {
+    final ids = <int>[];
+    int? cursor;
+    for (var i = 0; i < 20; i++) { // 서버가 잘못돼 끝나지 않을 때를 막는 안전장치
+      final query = {'size': '50', if (cursor != null) 'cursor': '$cursor'};
+      final json = await _get('/me/saved-places', query: query, headers: _auth(token, null)) as Map<String, dynamic>;
+      ids.addAll([for (final item in json['items'] as List) ((item as Map)['place_id'] as num).toInt()]);
+      final next = (json['next_cursor'] as num?)?.toInt();
+      if (next == null || next == cursor) break;
+      cursor = next;
+    }
+    return ids;
   }
 
-  Future<CoastTour> getCoastTour() async => CoastTour.fromJson(await _get('/topics/coast') as Map<String, dynamic>);
-
-  /// [lang]: en · ja · zh. 서버가 모르는 값은 영어로 돌려줍니다.
-  Future<GlobalGuide> getGlobalGuide({String lang = 'en'}) async =>
-      GlobalGuide.fromJson(await _get('/topics/global', query: {'lang': lang}) as Map<String, dynamic>);
-
-  /// [month] 가 null 이면 서버가 이번 달로 정합니다.
-  Future<LocalGuide> getLocalGuide({int? month}) async => LocalGuide.fromJson(
-      await _get('/topics/local', query: {if (month != null) 'month': '$month'}) as Map<String, dynamic>);
-
-  // ---- 로그인이 필요한 주소 ----
-
-  Future<Map<String, dynamic>> getMe() async => await _get('/me') as Map<String, dynamic>;
-
-  /// 내 AI 사용량(최근 [days] 일). 로그인이 필요합니다.
-  Future<UsageReport> getMyAiUsage({int days = 30}) async =>
-      UsageReport.fromJson(await _get('/me/ai-usage', query: {'days': '$days'}) as Map<String, dynamic>);
-
-  /// 찜한 곳 한 묶음. 정지된 계정은 403 + 서버 문구가 ApiException 으로 나옵니다.
-  Future<CursorPage<Spot>> getFavorites({int? cursor, int size = 20}) async {
-    final json = await _get('/me/favorites', query: _cursorQuery(cursor, size)) as Map<String, dynamic>;
-    return CursorPage.fromJson(json, Spot.fromJson);
+  /// 찜하기 (이미 찜했으면 그대로). 너무 많으면 code "too_many" 인 ApiException
+  Future<void> savePlace(String token, int placeId) async {
+    final uri = Uri.parse('$baseUrl/me/saved-places/$placeId');
+    await _send(() => _client.put(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
   }
 
-  /// 이 한 곳을 찜했는지. 찜 목록은 나뉘어 오므로 목록에서 찾지 않고 따로 묻습니다.
-  Future<bool> hasFavorite(int spotId) async {
-    final json = await _get('/me/favorites/$spotId') as Map<String, dynamic>;
-    return json['favorite'] == true;
+  Future<void> unsavePlace(String token, int placeId) async {
+    final uri = Uri.parse('$baseUrl/me/saved-places/$placeId');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 20));
   }
 
-  Future<void> addFavorite(int spotId) async {
-    await _send('POST', '/me/favorites', body: {'spot_id': spotId});
+  // ---- 개인정보 수집·이용 동의 (로그인 필요, docs/api.md 의 /me/consent) ----
+
+  /// 지금 동의서 버전과 내가 마지막으로 동의한 버전
+  Future<ServerConsent> getConsent(String token) async =>
+      ServerConsent.fromJson(await _get('/me/consent', headers: _auth(token, null)) as Map<String, dynamic>);
+
+  /// 동의 기록 남기기 (같은 버전을 다시 보내도 한 번만 남음). 옛 버전이면 code "old_version" 인 ApiException
+  Future<ServerConsent> putConsent(String token, String version) async {
+    final uri = Uri.parse('$baseUrl/me/consent');
+    final headers = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ..._auth(token, null)};
+    final json = await _send(() => _client.put(uri, headers: headers, body: utf8.encode(jsonEncode({'version': version}))), const Duration(seconds: 20));
+    return ServerConsent.fromJson(json as Map<String, dynamic>);
   }
 
-  Future<void> removeFavorite(int spotId) async {
-    await _send('DELETE', '/me/favorites/$spotId');
+  // ---- 계정 삭제 · 탈퇴 (로그인 필요, docs/api.md 의 DELETE /me) ----
+
+  /// 내 기록과 로그인 계정을 모두 지웁니다. 실패하면 code "delete_failed" 인 ApiException
+  Future<void> deleteAccount(String token) async {
+    final uri = Uri.parse('$baseUrl/me');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token, null)}), const Duration(seconds: 30));
   }
 
-  /// 저장한 일정 한 묶음(최근 저장한 순).
-  Future<CursorPage<Trip>> getTrips({int? cursor, int size = 20}) async {
-    final json = await _get('/me/trips', query: _cursorQuery(cursor, size)) as Map<String, dynamic>;
-    return CursorPage.fromJson(json, Trip.fromJson);
-  }
-
-  Map<String, String> _cursorQuery(int? cursor, int size) => {
-        if (cursor != null) 'cursor': '$cursor',
-        'size': '$size',
+  Map<String, String> _auth(String token, String? aiKey) => {
+        'Authorization': 'Bearer $token',
+        if (aiKey != null) 'X-Gemini-Key': aiKey,
       };
-
-  Future<Trip> saveTrip({required String title, required List<ItineraryDay> itinerary}) async {
-    final body = {'title': title, 'itinerary': itinerary.map((d) => d.toJson()).toList()};
-    return Trip.fromJson(await _send('POST', '/me/trips', body: body) as Map<String, dynamic>);
-  }
-
-  Future<void> deleteTrip(int id) async {
-    await _send('DELETE', '/me/trips/$id');
-  }
 
   // ---- 공통 처리 ----
 
-  Future<dynamic> _get(String path, {Map<String, String>? query}) => _send('GET', path, query: query);
-
-  Future<dynamic> _send(
-    String method,
-    String path, {
-    Map<String, String>? query,
-    Object? body,
-    Map<String, String>? headers,
-  }) async {
+  Future<dynamic> _get(String path, {Map<String, String>? query, Map<String, String>? headers}) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: (query == null || query.isEmpty) ? null : query);
-    final request = http.Request(method, uri);
-    request.headers['Accept'] = 'application/json';
-    if (headers != null) request.headers.addAll(headers);
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json; charset=utf-8';
-      request.body = jsonEncode(body);
-    }
-    // 로그인 상태면 토큰을 붙입니다. 공개 주소에 붙어도 서버는 무시합니다.
-    final token = tokenProvider?.call();
-    if (token != null && token.isNotEmpty) {
-      request.headers['Authorization'] = 'Bearer $token';
-    }
+    return _send(() => _client.get(uri, headers: {'Accept': 'application/json', ...?headers}), const Duration(seconds: 30));
+  }
 
+  Future<dynamic> _post(String path, Object? body, {required Duration timeout, Map<String, String>? headers}) {
+    final uri = Uri.parse('$baseUrl$path');
+    final all = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ...?headers};
+    return _send(() => _client.post(uri, headers: all, body: body == null ? null : utf8.encode(jsonEncode(body))), timeout);
+  }
+
+  Future<dynamic> _send(Future<http.Response> Function() request, Duration timeout) async {
     final http.Response response;
     try {
-      response = await http.Response.fromStream(await _client.send(request).timeout(const Duration(seconds: 60)));
+      response = await request().timeout(timeout);
     } catch (_) {
       // 서버가 꺼져 있거나 주소가 틀린 경우. 앱이 죽지 않고 안내 문구를 보여 주게 합니다.
       throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
@@ -208,10 +191,19 @@ class ApiClient {
     // 한글이 깨지지 않도록 바이트를 직접 UTF-8 로 풉니다.
     final text = utf8.decode(response.bodyBytes);
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      if (response.statusCode == 204 || text.isEmpty) return null;
-      return jsonDecode(text);
+      return text.isEmpty ? null : jsonDecode(text);
     }
-    throw ApiException(_detailOf(text, response.statusCode), statusCode: response.statusCode);
+    final status = response.statusCode;
+    throw ApiException(_detailOf(text, status), statusCode: status, code: status == 401 ? 'login' : _codeOf(text));
+  }
+
+  /// 오류 본문 `{detail: {code, message}}` 의 code (docs/api.md). 없으면 null.
+  String? _codeOf(String text) {
+    try {
+      final json = jsonDecode(text);
+      if (json is Map && json['detail'] is Map && json['detail']['code'] is String) return json['detail']['code'] as String;
+    } catch (_) {}
+    return null;
   }
 
   /// 오류 본문 `{detail: "..."}` 에서 설명을 꺼냅니다. 모양이 다르면 기본 문구.
@@ -219,8 +211,8 @@ class ApiClient {
     try {
       final json = jsonDecode(text);
       if (json is Map && json['detail'] is String) return json['detail'] as String;
+      if (json is Map && json['detail'] is Map && json['detail']['message'] is String) return json['detail']['message'] as String;
     } catch (_) {}
-    if (status == 401) return '로그인이 필요해요.';
     if (status == 404) return '찾을 수 없어요.';
     if (status == 503) return '지금은 이 기능을 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';
     return '문제가 생겼어요. (오류 $status)';

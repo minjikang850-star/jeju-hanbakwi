@@ -1,29 +1,24 @@
 "use client";
 
-// 이 파일이 하는 일: 로그인 상태(토큰·이메일)를 앱 전체에 나눠 주고 구글 로그인·로그아웃을 실행하는 React context 입니다.
-// 보여 주기만 하는 컴포넌트가 아니라 "기능이 본질"인 예외입니다(Supabase 호출은 로그인에만 씁니다).
+// 로그인 상태(토큰·이메일)를 화면 전체에 나눠 주고 구글 로그인·로그아웃을 실행합니다. (main 브랜치와 같은 방식)
+// 바당 도우미는 계정마다 무료 3번을 세야 해서 로그인이 필요합니다. Supabase 호출은 로그인에만 씁니다.
+// 구글 로그인(가입) 앞뒤에 개인정보 수집·이용 동의를 받습니다 (hooks/useConsentGate, docs/privacy.md).
+// 화면들은 signInWithGoogle 만 부르면 동의 창이 필요할 때 알아서 먼저 뜹니다.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { useMe } from "@/hooks/useMe";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
-import type { Me } from "@/lib/types";
+import { ConsentDialog } from "./ConsentDialog";
+import { useConsentGate } from "@/hooks/useConsentGate";
 
 type AuthState = {
   /** 세션을 아직 확인하는 중이면 true */
   loading: boolean;
-  /** Supabase 설정 값이 있는지(없으면 로그인 버튼 대신 안내를 보여 줍니다) */
+  /** Supabase 설정 값이 있는지 (없으면 로그인 버튼 대신 안내) */
   configured: boolean;
   email: string | null;
-  /** API 요청의 Authorization: Bearer 에 넣을 토큰. 로그인 전이면 null */
+  /** 서버 요청의 Authorization: Bearer 에 넣을 토큰. 로그인 전이면 null */
   token: string | null;
-  /** 서버가 알려 준 내 정보(/me: 관리자인지 · 이용 정지인지). 로그인 전이거나 아직 못 받았으면 null */
-  me: Me | null;
-  /** 로그인했는데 /me 를 아직 기다리는 중이면 true */
-  meLoading: boolean;
-  /** /me 를 불러오지 못했을 때의 문구 */
-  meError: string | null;
-  reloadMe: () => void;
-  /** next: 로그인을 마치고 돌아올 경로(기본 "/my"). Supabase 대시보드의 Redirect URLs 에도 등록돼 있어야 합니다. */
+  /** next: 로그인을 마치고 돌아올 경로. Supabase 의 Redirect URLs 에도 등록돼 있어야 합니다. */
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -38,8 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase) return;
-
-    // 처음 열 때의 세션(구글에서 돌아온 직후 주소의 토큰도 여기서 처리됩니다)
+    // 처음 열 때의 세션 (구글에서 돌아온 직후 주소의 토큰도 여기서 처리됨)
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
@@ -49,45 +43,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const signInWithGoogle = useCallback(async (next: string = "/my") => {
+  // 동의를 받은 뒤 실제로 구글 로그인을 시작하는 함수 (화면에는 아래 gate.requestSignIn 을 나눠 줌)
+  const startGoogle = useCallback(async (next: string) => {
     const supabase = getSupabase();
     if (!supabase) return;
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + next },
-    });
+    await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + next } });
   }, []);
 
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
-    // Supabase 에 닿지 못하면(네트워크 끊김 등) 로그인 정보가 이 기기에 그대로 남습니다.
-    // 그때는 이 기기에 저장된 것만이라도 지워, 로그아웃을 눌렀는데 계속 로그인돼 있는 일이 없게 합니다.
+    // Supabase 에 닿지 못하면 이 기기에 저장된 로그인 정보만이라도 지웁니다.
     if (error) await supabase.auth.signOut({ scope: "local" });
   }, []);
 
-  const token = session?.access_token ?? null;
-  // 관리자 여부·정지 여부는 Supabase 가 아니라 우리 서버(/me)가 정합니다. 그래서 로그인 뒤 한 번 더 물어봅니다.
-  const { me, loading: meLoading, error: meError, reload: reloadMe } = useMe(token, session?.user.id ?? null);
+  const gate = useConsentGate({
+    userId: session?.user.id ?? null,
+    token: session?.access_token ?? null,
+    signIn: startGoogle,
+    signOut,
+  });
+  const { requestSignIn } = gate;
+  const signInWithGoogle = useCallback((next: string = "/chat") => requestSignIn(next), [requestSignIn]);
 
   const value = useMemo<AuthState>(
     () => ({
       loading,
       configured: supabaseConfigured,
       email: session?.user.email ?? null,
-      token,
-      me,
-      meLoading,
-      meError,
-      reloadMe,
+      token: session?.access_token ?? null,
       signInWithGoogle,
       signOut,
     }),
-    [loading, session, token, me, meLoading, meError, reloadMe, signInWithGoogle, signOut],
+    [loading, session, signInWithGoogle, signOut],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {gate.mode && (
+        <ConsentDialog
+          // 창을 새로 열 때마다 체크를 비웁니다.
+          key={gate.mode.kind}
+          kind={gate.mode.kind}
+          error={gate.error}
+          busy={gate.busy}
+          onAgree={gate.agree}
+          onDecline={gate.decline}
+        />
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthState {

@@ -8,33 +8,6 @@
 - 사진이 있는 곳 55 / 전체 68. 알맞은 공개 사진을 찾지 못한 곳은 대체 그림으로 나옵니다.
 - 내 주제로 바꿀 때는 직접 찍은 사진이나 TourAPI 사진(한국관광공사, 공공누리 조건 확인)을 쓰세요.
 
-## 편의 시설의 분류별 대표 사진
-
-편의 시설(숙소 · 게스트하우스 · 병원 · 약국 · 편의점 · 교통)은 곳마다 사진을 구할 수 없어, 분류마다 한 장을 함께 씁니다. 파일은 `api/static/photos/places/` 에 있습니다(가로 960px 이하, 원본을 고치지 않고 크기만 줄인 것). 그 곳의 실제 모습이 아니라 분류를 대표하는 예시 사진입니다. 자세한 것은 [places.md](places.md).
-
-| 파일 | 분류 | 사진의 내용 | 저작자 | 라이선스 | 원본 |
-|---|---|---|---|---|---|
-| `places/lodging.jpg` | 숙소 | 제주의 호텔 건물 | Abasaa | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Ramada_Plaza_Jeju_Hotel.JPG) |
-| `places/guesthouse.jpg` | 게스트하우스 | 한옥 게스트하우스 | Korea.net / Korean Culture and Information Service (Jeon Han) | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Korea_Hanok_GuestHouse_01_(7596121988).jpg) |
-| `places/hospital.jpg` | 병원 | 제주의 병원 건물 | thddbwnd | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_National_University_Hospital_2.JPG) |
-| `places/pharmacy.jpg` | 약국 | 약국의 진열창 | Andrewssi2 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:YakPharmacy.jpg) |
-| `places/store.jpg` | 편의점 | 편의점 입구 | LandAndTree | CC0 | [보기](https://commons.wikimedia.org/wiki/File:GS25_Okcheon_Museong_Branch_20240730.jpg) |
-| `places/transit.jpg` | 교통 | 제주 시내의 버스 정류장과 버스 | 제주특별자치도청 대중교통과 | 공공누리 제1유형(출처 표시) | [보기](https://commons.wikimedia.org/wiki/File:Island_Bus_Stop_and_Double-door_Bus_in_Jeju_City_Korea.jpg) |
-
-## 추천 식당의 분류별 대표 사진
-
-추천 식당(한식 · 해산물 · 고기구이 · 국수 · 카페)도 분류마다 한 장을 함께 씁니다. 파일은 `api/static/photos/places/food_*.jpg` 입니다(800×600 으로 가운데를 잘라 줄인 것). 그 식당의 실제 모습이 아니라 분류를 대표하는 예시 사진입니다. 자세한 것은 [restaurants.md](restaurants.md).
-
-| 파일 | 분류 | 사진 | 저작자 | 라이선스 | 원본 |
-|---|---|---|---|---|---|
-| `places/food_korean.jpg` | 한식 | 한정식 상차림 | egg (Hong, Yun Seon) | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_cuisine-Hanjeongsik-03.jpg) |
-| `places/food_seafood.jpg` | 해산물 | 회 한 접시 | littlepepper | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hoe_(raw_fish).jpg) |
-| `places/food_bbq.jpg` | 고기구이 | 석쇠 위의 고기 | eommina | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_BBQ.jpg) |
-| `places/food_noodle.jpg` | 국수 | 제주 고기국수 | 신동혁 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gogi-guksu.jpg) |
-| `places/food_cafe.jpg` | 카페 | 커피 한 잔 | Julius Schorzman | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG) |
-
-## 관광지 사진
-
 | 파일 | 관광지 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|---|
 | `S001.jpg` | 성산일출봉 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg) |
@@ -93,109 +66,66 @@
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
 
-## 추천 식당 한 곳마다의 사진 (100장, 2026-11-26 추가)
+## 메인 배너 사진 (my-jeju 브랜치)
 
-추천 식당 100곳은 사진이 모두 다릅니다. 분류마다 20장씩 위키미디어 공용의 공개 라이선스 음식 사진을 골라 식당마다 한 장씩 주었습니다. **그 식당을 찍은 사진이 아니라, 같은 종류 음식의 예시 사진입니다.** 파일은 `api/static/photos/places/food/` 에 있고(640×480 으로 가운데를 잘라 줄인 것), 목록은 `api/data/food_photos.json` 입니다. 상표 · 가격표가 크게 보이는 사진과 서로 겹치는 사진은 눈으로 보고 뺐습니다.
+`web/src/lib/brand.ts` 의 `HERO_IMAGE`. 후보 20장(위키미디어 CC0·퍼블릭 도메인 8 + Unsplash 12, 모두 촬영 위치가 제주인지 사진 쪽에서 확인) 중 사용자가 고른 사진입니다. 배너 오른쪽 아래에 "사진: 에메랄드빛 제주 바다 · Jieun Lim · Unsplash" 를 원본 링크와 함께 보여 줍니다.
 
-| 파일 | 분류 | 저작자 | 라이선스 | 원본 |
-|---|---|---|---|---|
-| `places/food/korean_01.jpg` | 한식 | Uwe Brodrecht | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:1667_-_Nordkorea_2015_-_von_K%C3%A4song_nach_Pj%C3%B6ngjang_(22967399002).jpg) |
-| `places/food/korean_02.jpg` | 한식 | Marufish from Alor Setar, Malaysia | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:2003_1114CZ_(2699639951).jpg) |
-| `places/food/korean_03.jpg` | 한식 | sangmins | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Haejangguk_(hangover_soup).jpg) |
-| `places/food/korean_04.jpg` | 한식 | Arumdaum | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gugil_Ttaro_gukbap.jpg) |
-| `places/food/korean_05.jpg` | 한식 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:20150508%EC%B5%9C%EA%B4%91%EB%AA%A8DSC09689.JPG) |
-| `places/food/korean_06.jpg` | 한식 | Jinho Jung | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Hwangtae-haejang-guk.jpg) |
-| `places/food/korean_07.jpg` | 한식 | Dr 방원장 | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Gul-gukbap.jpg) |
-| `places/food/korean_08.jpg` | 한식 | 최광모 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:20150214-20150219%EC%B5%9C%EA%B4%91%EB%AA%A8C58.JPG) |
-| `places/food/korean_09.jpg` | 한식 | egg (Hong, Yun Seon) | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_soup-Bogeo_haejangguk-01.jpg) |
-| `places/food/korean_10.jpg` | 한식 | Mar del Este | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_soup_Sundae_gukbap_01.jpg) |
-| `places/food/korean_11.jpg` | 한식 | egg (Hong, Yun Seon) | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_soup-Gukbap-01.jpg) |
-| `places/food/korean_12.jpg` | 한식 | Suez (sophia) | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Cuisine_of_North_Korea_01.jpg) |
-| `places/food/korean_13.jpg` | 한식 | by lwy | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_soup-Gulgukbap-01.jpg) |
-| `places/food/korean_14.jpg` | 한식 | Korea.net / Korean Culture and Information Service (Jeon Han | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Gimhaesi_City_41.jpg) |
-| `places/food/korean_15.jpg` | 한식 | Jun Seita from Palo Alto, CA, U.S. | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Asiana_Airlines_NRT_to_ICN_Business_Class_Lunch-_Bibimbap_(8300647291).jpg) |
-| `places/food/korean_16.jpg` | 한식 | pcamp | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_soup-Sundae_gukbap-01.jpg) |
-| `places/food/korean_17.jpg` | 한식 | Korea.net / Korean Culture and Information Service (Jeon Han | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KORAIL_Gangjin_Gun_05.jpg) |
-| `places/food/korean_18.jpg` | 한식 | Jirka Matousek | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bibim-bap_2.jpg) |
-| `places/food/korean_19.jpg` | 한식 | No machine-readable author provided. Warszk assumed (based o | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Korea_style_meal.jpg) |
-| `places/food/korean_20.jpg` | 한식 | Mar del Este This photo was taken with Samsung Galaxy S4 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_cuisine_hanjeongsik_Damyang_South_Korea.jpg) |
-| `places/food/seafood_01.jpg` | 해산물 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2015%EB%85%84_3%EC%9B%94_20%EC%9D%BC_%EB%B4%89%ED%8F%AC%EB%A8%B8%EA%B5%AC%EB%A6%AC%EC%A7%91_%EB%AC%BC%ED%9A%8C_DSC07477.jpg) |
-| `places/food/seafood_02.jpg` | 해산물 | 김형찬 | CC BY 2.0 kr | [보기](https://commons.wikimedia.org/wiki/File:Jaridom-mulhoe.jpg) |
-| `places/food/seafood_03.jpg` | 해산물 | 사람냄새 | CC BY 2.0 kr | [보기](https://commons.wikimedia.org/wiki/File:Jeonbok-mulhoe_2.jpg) |
-| `places/food/seafood_04.jpg` | 해산물 | by Tong-Seob Kim at Flickr from Incheon, South Korea | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_cuisine-Jeju-Jari_mulhoe-Sliced_raw_damselfish_with_spicy_sauce-01.jpg) |
-| `places/food/seafood_05.jpg` | 해산물 | 대경라이프 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Mulhoe_1.jpg) |
-| `places/food/seafood_06.jpg` | 해산물 | 대경라이프 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Mulhoe_2.jpg) |
-| `places/food/seafood_07.jpg` | 해산물 | 사람냄새 | CC BY 2.0 kr | [보기](https://commons.wikimedia.org/wiki/File:Mulhoe.jpg) |
-| `places/food/seafood_08.jpg` | 해산물 | by LWY at flickr | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.cuisine-Hoe-01.jpg) |
-| `places/food/seafood_09.jpg` | 해산물 | Gaël Chardon | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_cuisine-Hoe-03.jpg) |
-| `places/food/seafood_10.jpg` | 해산물 | Rhett Sutphin | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_cuisine-Hoe-04.jpg) |
-| `places/food/seafood_11.jpg` | 해산물 | by karendotcom127 | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.cuisine-Saengseon_gui-01.jpg) |
-| `places/food/seafood_12.jpg` | 해산물 | Brücke-Osteuropa | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Haemultang.jpg) |
-| `places/food/seafood_13.jpg` | 해산물 | Jaydub666 | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Home_Made_Haemultang.jpg) |
-| `places/food/seafood_14.jpg` | 해산물 | by &lt;==Manji==&gt; at Flickr | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_grilled_abalone-Jeonbok_gui-01.jpg) |
-| `places/food/seafood_15.jpg` | 해산물 | Daniel Moskowitz | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Godeungeo-gui.jpg) |
-| `places/food/seafood_16.jpg` | 해산물 | by david&amp;alina at Flickr | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_cuisine-Godeungeo_gui-01.jpg) |
-| `places/food/seafood_17.jpg` | 해산물 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Ganjang-gejang_1.jpg) |
-| `places/food/seafood_18.jpg` | 해산물 | Jordi Sanchez | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jogae-gui.jpg) |
-| `places/food/seafood_19.jpg` | 해산물 | bryan... | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Jogae-gui_4.jpg) |
-| `places/food/seafood_20.jpg` | 해산물 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_maeuntang,_spicy_fish_soup_(5035733642).jpg) |
-| `places/food/bbq_01.jpg` | 고기구이 | 毒島みるく | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Roasted_beef_ribs_on_rice_lunch_box_of_NewDays.jpg) |
-| `places/food/bbq_02.jpg` | 고기구이 | Judgefloro | CC0 | [보기](https://commons.wikimedia.org/wiki/File:6685Baliuag_Bulacan_Landmarks_during_the_2020_coronavirus_pandemic_07.jpg) |
-| `places/food/bbq_03.jpg` | 고기구이 | Minseong Kim | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Beef_Bulgogi(BBQ).jpg) |
-| `places/food/bbq_04.jpg` | 고기구이 | Debbie Tingzon | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bul-gogi.jpg) |
-| `places/food/bbq_05.jpg` | 고기구이 | pelican from Tokyo, Japan | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_(32834714011).jpg) |
-| `places/food/bbq_06.jpg` | 고기구이 | pelican from Tokyo, Japan | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_(5019171427).jpg) |
-| `places/food/bbq_07.jpg` | 고기구이 | 국립국어원 | CC BY-SA 2.0 kr | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_2.jpg) |
-| `places/food/bbq_08.jpg` | 고기구이 | anokarina | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_5.jpg) |
-| `places/food/bbq_09.jpg` | 고기구이 | anokarina | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_6.jpg) |
-| `places/food/bbq_10.jpg` | 고기구이 | stu_spivack | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_8.jpg) |
-| `places/food/bbq_11.jpg` | 고기구이 | Graham Hills | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_9.jpg) |
-| `places/food/bbq_12.jpg` | 고기구이 | Cinnamontrees | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_cooked.jpg) |
-| `places/food/bbq_13.jpg` | 고기구이 | Brücke-Osteuropa | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Bulgogi_in_Seoul.jpg) |
-| `places/food/bbq_14.jpg` | 고기구이 | by hellochris | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.cuisine-Samgyeopsal-01.jpg) |
-| `places/food/bbq_15.jpg` | 고기구이 | jinsoo jang | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Samgyeopsal-gui.jpg) |
-| `places/food/bbq_16.jpg` | 고기구이 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Samgyeopsal_2.jpg) |
-| `places/food/bbq_17.jpg` | 고기구이 | star5112 (a flickr user) | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.food-Galbi-01.jpg) |
-| `places/food/bbq_18.jpg` | 고기구이 | ayustety (a flickr user) | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean.food-Galbi-03.jpg) |
-| `places/food/bbq_19.jpg` | 고기구이 | mino park | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Moksal-gui_2.jpg) |
-| `places/food/bbq_20.jpg` | 고기구이 | me | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_barbecue-Samgyeopsal-08.jpg) |
-| `places/food/noodle_01.jpg` | 국수 | Seefooddiet | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Gogi-guksu_2024.jpg) |
-| `places/food/noodle_02.jpg` | 국수 | chomjong | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Kong-guksu_1.jpg) |
-| `places/food/noodle_03.jpg` | 국수 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:20150912%EC%B5%9C%EA%B4%91%EB%AA%A8DSC02772.JPG) |
-| `places/food/noodle_04.jpg` | 국수 | 신동혁 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gogi-guksu.jpg) |
-| `places/food/noodle_05.jpg` | 국수 | chomjong | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Kong-guksu_2.jpg) |
-| `places/food/noodle_06.jpg` | 국수 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:20151003%EB%A7%89%EA%B5%AD%EC%88%98RX10DSC03107.jpg) |
-| `places/food/noodle_07.jpg` | 국수 | Ksait | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Gogiguksu_gulmak.jpg) |
-| `places/food/noodle_08.jpg` | 국수 | Uri Tours | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:PIFF_2014_Opening_Ceremony_Dinner_for_Festival_Delegates_(15170795648).jpg) |
-| `places/food/noodle_09.jpg` | 국수 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Kong-guksu_3.jpg) |
-| `places/food/noodle_10.jpg` | 국수 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:20151003%EC%B5%9C%EA%B4%91%EB%AA%A8RX10DSC03105.JPG) |
-| `places/food/noodle_11.jpg` | 국수 | 채지형 | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC%EB%8F%84_%EA%B3%A0%EA%B8%B0%EA%B5%AD%EC%88%98_12.jpg) |
-| `places/food/noodle_12.jpg` | 국수 | KKPCW | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%E4%B8%B8%E6%BA%90%E5%86%B7%E9%BA%BA.jpg) |
-| `places/food/noodle_13.jpg` | 국수 | Hyeonyoung Lee 21 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Kong-guksu_made_from_Paju_Jangdan_Beans.jpg) |
-| `places/food/noodle_14.jpg` | 국수 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Kong-guksu.jpg) |
-| `places/food/noodle_15.jpg` | 국수 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:20151003%EC%B5%9C%EA%B4%91%EB%AA%A8RX10DSC03108.JPG) |
-| `places/food/noodle_16.jpg` | 국수 | vedanti | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Kongguksu_(soybean_cold_noodle).jpg) |
-| `places/food/noodle_17.jpg` | 국수 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Deul-gireum-mak-guksu_1.jpg) |
-| `places/food/noodle_18.jpg` | 국수 | lazy fri13th | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Deul-gireum-mak-guksu.jpg) |
-| `places/food/noodle_19.jpg` | 국수 | by Junho Jung at Flickr from South Korea | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Korea-Gangneung-Makguksu-Cold_buckwheat_noodle_dish-01.jpg) |
-| `places/food/noodle_20.jpg` | 국수 | pcamp | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_noodles-Makguksu-01.jpg) |
-| `places/food/cafe_01.jpg` | 카페 | Mykim0918 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%22a_cup_of_cpffee_at_munsan_coffee_cafe_2021_from145.jpg%22.jpg) |
-| `places/food/cafe_02.jpg` | 카페 | 국립국어원 | CC BY-SA 2.0 kr | [보기](https://commons.wikimedia.org/wiki/File:Bingsu_2.jpg) |
-| `places/food/cafe_03.jpg` | 카페 | Kuba Bożanowski from Warsaw, Poland | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:And_another!_(3146040967).jpg) |
-| `places/food/cafe_04.jpg` | 카페 | Laliv g | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Bingsu_dessert_Tel_Aviv.jpg) |
-| `places/food/cafe_05.jpg` | 카페 | 森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.) | CC BY 3.0 | [보기](https://commons.wikimedia.org/wiki/File:1958_CoffeeSet_Masahiro-Mori.jpg) |
-| `places/food/cafe_06.jpg` | 카페 | Fastily | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Apple_latte_art_2_2024-02-02.jpg) |
-| `places/food/cafe_07.jpg` | 카페 | Gerard van de Bruinhorst | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:ASC_Leiden_-_Rwanda_2021_-_056_-_A_decorative_white_tree_of_cream_in_a_cup_of_coffee_-_Kigali.jpg) |
-| `places/food/cafe_08.jpg` | 카페 | Peachyeung316 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:A_Cappuccino_at_Amante.jpg) |
-| `places/food/cafe_09.jpg` | 카페 | Tmannya | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Bingsu.jpg) |
-| `places/food/cafe_10.jpg` | 카페 | Photograph by Mike Peel (www.mikepeel.net). | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:At_Vienna_2025_480.jpg) |
-| `places/food/cafe_11.jpg` | 카페 | Peachyeung316 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:A_cup_of_coffee_in_Mohk.jpg) |
-| `places/food/cafe_12.jpg` | 카페 | Infrogmation of New Orleans | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Black_Sesame_Bingsu_Terrytown_LA.JPG) |
-| `places/food/cafe_13.jpg` | 카페 | Athena Lam thecupandtheroad | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Athena_Lam_2016_(Unsplash).jpg) |
-| `places/food/cafe_14.jpg` | 카페 | Geun young Kim | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Cheese-bingsu.jpg) |
-| `places/food/cafe_15.jpg` | 카페 | Shixart1985 | CC BY 2.0 | [보기](https://commons.wikimedia.org/wiki/File:A_person_holds_a_cup_of_cappuccino_featuring_intricate_latte_art,_sitting_at_a_caf%C3%A9_table.jpg) |
-| `places/food/cafe_16.jpg` | 카페 | CYAN | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Chocolate_bingsu_0a.jpg) |
-| `places/food/cafe_17.jpg` | 카페 | Koperczak (talk) 12:35, 8 March 2009 (UTC) | Public domain | [보기](https://commons.wikimedia.org/wiki/File:19th_century_tea-_and_coffee-cups_anaglyph.jpg) |
-| `places/food/cafe_18.jpg` | 카페 | Guillaume Blum | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:BC_trip_(9533284911).jpg) |
-| `places/food/cafe_19.jpg` | 카페 | bryan... from Taipei, Taiwan | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Food_(31881044841).jpg) |
-| `places/food/cafe_20.jpg` | 카페 | Pemba.mpimaji | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Bem_Vindo_1.jpg) |
+- **Unsplash 라이선스**: 허락이나 출처 표시 없이 무료로 쓸 수 있습니다(상업적 이용 포함). 단, 사진을 그대로 되팔거나 같은 사진 서비스를 만드는 데는 쓸 수 없습니다. CC0 와 달리 저작권 자체를 포기한 것은 아니라서 출처를 적어 둡니다.
+- 가로 사진(에메랄드 물빛 바다에서 노는 사람들). 후보를 고를 때 촬영 위치가 제주인지 사진 쪽에서 확인했습니다.
+- 주소는 `images.unsplash.com` 을 바로 불러오며 `next.config.ts` 의 `images.remotePatterns` 에 허용해 두었습니다.
+
+| 쓰는 곳 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|
+| 메인 배너 (에메랄드 물빛에서 노는 사람들) | Jieun Lim | Unsplash 라이선스 | [보기](https://unsplash.com/photos/Jk5gUfIaiu4) |
+
+## 해안·포구 카드 사진 (my-jeju 브랜치)
+
+`web/src/lib/coast-sample.json` 의 `image` 칸(DB 시드 `supabase/seed_coast.sql` 에도 같은 값). 이 화면에는 **저작권 걱정 없는 사진(CC0 · 퍼블릭 도메인)** 과 **공공누리 제1유형** 사진(공공기관 사진, 출처를 밝히면 상업적 이용까지 자유)만 썼습니다. 파일을 저장소에 넣지 않고 위키미디어 공용의 가로 960px 주소를 바로 불러옵니다(`next.config.ts` 의 `images.remotePatterns`). 카드에 "사진: 저작자 · 라이선스" 를 원본 링크와 함께 보여 줍니다.
+
+사진이 있는 곳 15 / 전체 47 (2026-12-01 에 6곳 추가). 나머지 32곳은 위키미디어 공용의 해당 분류(예: Category:Hyeopjae Beach)에 CC BY · CC BY-SA 사진만 있거나 사진이 없어 대체 그림으로 나옵니다.
+
+더 찾아본 곳과 결과 (2026-12-01):
+
+- 공공데이터: 한국관광공사 TourAPI · 관광사진 정보는 인증키가 있어야 해서(`api/.env` 의 `TOUR_API_KEY` 가 비어 있음) 쓰지 못함 → 키를 받으면 가장 많이 채울 수 있는 길입니다.
+- 위키미디어 공용: 장소마다 분류(Category)와 `hastemplate:KOGL` · `Cc-zero` · `PD-self` 검색. 대한민국역사박물관 현대사아카이브의 공공누리 제1유형 제주 사진(2019)에서 3곳을 찾음.
+- Unsplash: 위치가 비어 있거나 다른 지역(속초) 사진이 섞여 나와 장소를 확인할 수 없어 쓰지 않음. (해녀 동상 CC0 사진도 세화가 아닌 제주시 것이라 세화 해녀 식당가에 쓰지 않음)
+
+| 장소 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|
+| 함덕해수욕장 | Hong Da Hyeon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg) |
+| 성산일출봉 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg) |
+| 용머리해안 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Yongmeori_Coast.jpg) |
+| 대포동 주상절리대 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_01.jpg) |
+| 용두암 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Yongduam_in_jeju.jpg) |
+| 서귀포항 · 새연교 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Saeyeongyo_Bridge_01.jpg) |
+| 성산항 | Abasaa | Public domain | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Harbor.JPG) |
+| 곽지해수욕장 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Gwakji_Beach_in_Jeju_Island,_2022.jpg) |
+| 중문색달해수욕장 | 대한민국역사박물관 현대사아카이브 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%EC%A4%91%EB%AC%B8%EA%B4%80%EA%B4%91%EB%8B%A8%EC%A7%80_%EC%83%89%EB%8B%AC%ED%95%B4%EB%B3%80.jpg) |
+| 애월항 | Jeong seolah | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju.jpg) |
+
+맛집 사진 (2026-12-04, 맛집 16곳으로 바꾸며 예전 맛집 사진 5장은 뺌): TourAPI 음식점 정보에 공공누리 사진이 있는 10곳은 그 사진(한국관광공사 · 공공누리 제1·3유형, 화면에 출처 표시)을 쓰고, 없는 6곳(순옥이네명가 · 오드랑베이커리 · 미영이네 · 해변횟집 · 화순한가네식당 · 허그인 제주)은 사진 없이 둡니다. 가게 블로그·지도 앱 사진은 쓰지 않습니다. 같은 날 음식 종류별로 60곳(90~149)을 더하며, TourAPI 공공누리 사진이 있는 48곳도 같은 방법으로 넣었습니다.
+
+맛집 사진 비짓제주로 바꿈 (2026-12-04): 예시 사진 17곳 중 비짓제주에 같은 가게(이름·도로명 주소로 대조)가 있는 10곳은 비짓제주 대표 사진으로 바꿨습니다 — 순옥이네명가 · 오드랑베이커리 · 미영이네 · 수눌음 · 산지해장국 성산점 · 금능해장국 · 맨도롱해장국 · 애월그때그집 · 카고크루즈 · 칠분의오. 근거: 제주관광공사가 같은 사진을 "비짓제주 관광정보 오픈 API" 로 공공데이터포털에 열어 두었고 이용허락범위가 "제한 없음" 입니다 (https://www.data.go.kr/data/15076361/openapi.do). 화면 출처는 "제주관광공사(비짓제주) · 공공데이터 이용허락 제한 없음", 원본 링크는 비짓제주 장소 쪽. 비짓제주 누리집 약관은 누리집 콘텐츠의 무단 복제를 막으므로, 오픈 API 로 연 사진만 씁니다. 비짓제주에 없는 7곳(해변횟집 · 화순한가네식당 · 허그인 제주 · 몰래물밥상 · 큰갯물횟집 · 그시절그짬뽕 · 떡하니문어떡볶이)은 아래 CC0 예시 사진을 그대로 둡니다.
+
+맛집 사진 채움 (2026-12-04): 공공데이터 사진이 없던 18곳을 모두 채웠습니다. 서귀피안 베이커리는 TourAPI 에 새로 찾은 공공누리 제3유형 사진(한국관광공사)을 쓰고, 나머지 17곳은 가게 사진이 공공데이터에 없어 위키미디어 공용의 **CC0 음식 사진**(그 가게의 음식과 같은 종류)을 씁니다. 실제 가게 사진이 아니라서 화면의 출처에 "(음식 예시 사진)" 이라고 적습니다.
+
+| 장소 | 지은이 | 라이선스 | 원본 |
+|---|---|---|---|
+| 순옥이네명가 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2015%EB%85%84_3%EC%9B%94_20%EC%9D%BC_%EB%B4%89%ED%8F%AC%EB%A8%B8%EA%B5%AC%EB%A6%AC%EC%A7%91_%EB%AC%BC%ED%9A%8C_DSC07477.jpg) |
+| 오드랑베이커리 | cocoparisienne | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Baguette-246424.jpg) |
+| 미영이네 (모슬포) | littlepepper | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hoe_(raw_fish).jpg) |
+| 해변횟집 (애월) | Choi Kwang-mo | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2020-03-17_18.27.35_Korean_Hoe.jpg) |
+| 화순한가네식당 | Choikwangmo9 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:%ED%99%8D%EC%B2%9C%EA%B5%B0_%EB%93%A4%EA%BD%83%EC%8C%88%EB%B0%A5_%EC%82%AC%EA%B3%A8%EC%9A%B0%EA%B1%B0%EC%A7%80%EA%B5%AD_%EB%B0%98%EC%B0%AC_%EB%B0%A5_Wild_Flower_Ssambap_Banchan_IMG_0310.jpg) |
+| 허그인 제주 | mcfoodie | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Coffee_cup_and_coffee_bean.jpg) |
+| 몰래물밥상 | hide pose | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Haemul-jeongol.jpg) |
+| 수눌음 (모슬포) | hyun chun kim | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Baendaengi-hoe-muchim.jpg) |
+| 큰갯물횟집 | 최광모 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:2015%EB%85%84_3%EC%9B%94_20%EC%9D%BC_%EB%B4%89%ED%8F%AC%EB%A8%B8%EA%B5%AC%EB%A6%AC%EC%A7%91_%EB%AC%BC%ED%9A%8C_DSC07481.jpg) |
+| 산지해장국 성산점 | sangmins | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Haejangguk_(hangover_soup).jpg) |
+| 금능해장국 | 최규민 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Kongnamul-haejang-guk.jpg) |
+| 맨도롱 해장국 | 박진영 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Ppyeo-haejang-guk.jpg) |
+| 애월그때그집 | 이동원 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Samgyeopsal_table.jpg) |
+| 그시절그짬뽕 | Jungyeon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Jjamppong_(Korean_Chines_seafood_noodle_soup).jpg) |
+| 카고크루즈 | Andy Li | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Smoked_salmon_pasta_-_Figaros,_Brighton_2024-04-19.jpg) |
+| 칠분의오 | Petey21 | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hamburger_and_fries.jpg) |
+| 떡하니문어떡볶이 | Fumikas Sagisavas | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Korean_rice_cake_(tteokbokki).jpg) |
+

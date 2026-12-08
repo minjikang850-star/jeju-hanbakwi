@@ -4,25 +4,34 @@
 => DB 가 바뀌어도 이 파일만 고치면 되고, 테스트에서는 가짜(tests/fakes.py)로 바꿔 끼울 수 있습니다.
 
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
-  list_spots(q, theme, area, category, indoor, after_id, size, include_hidden, hidden) → (목록, 전체 개수 또는 None)
-  get_spot(spot_id, include_hidden) → 한 곳 또는 None
-  list_by_categories(categories) / list_by_titles(titles) → 목록
-  add_spot(row) / update_spot(spot_id, changes) → 한 줄 (없으면 None)
-  upsert_spots(rows) → 넣은 개수
-  list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
-  list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
-  is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  list_spots(page, size) → (목록, 전체 개수)
+  get_spot(spot_id) → 한 곳 또는 None
+  list_coast(area, kind, tag) → 해안·포구 목록 (조건이 None 이면 거르지 않음)
+  get_coast_place(place_id) → 해안·포구 한 곳 또는 None
+  get_coast_places(ids) → 그 번호들의 해안·포구 (순서는 상관없음, 없는 번호는 빠짐)
+  add_chat_usage(user_id, key_source) → 바당 도우미 답 하나를 기록 (키·질문은 적지 않음)
+  count_chat_usage(user_id, since=None, key_source=None) → 그 사람의 기록 수 (since: 시각 글자 이후만)
+  list_my_courses(user_id, before_id=None, size=None) → 그 사람의 바당길 [{id, title, place_ids, created_at}] (최근 순 = id 큰 순)
+  add_my_course(user_id, title, place_ids) → 저장한 바당길 하나
+  delete_my_course(user_id, course_id) → 지웠으면 True, 내 것이 아니거나 없으면 False
+  list_saved_places(user_id, before_id=None, size=None) → 그 사람이 찜한 곳 [{id, place_id, created_at}] (최근 순, id 는 커서용 줄 번호)
+    (before_id: 커서 — 이 번호보다 작은 것만, size: 몇 개까지. 둘 다 None 이면 전부)
+  add_saved_place(user_id, place_id, title) → 찜한 곳 {place_id, created_at}
+  delete_saved_place(user_id, place_id) → 찜 풀기 (없어도 그대로)
+  get_consent(user_id) / add_consent(user_id, version) → 개인정보 동의 기록
+  delete_user_records(user_id) → 그 사람의 trips · chat_usage 기록을 모두 지움
+  delete_auth_user(user_id) → Supabase 로그인 계정을 지움 (탈퇴)
+  (관리자) admin_list_coast(q, area, kind, hidden, after_id, size) → 숨긴 곳까지 id 순서로, after_id 다음부터 size 개
+  (관리자) admin_get_coast(id) / admin_add_coast(row) / admin_update_coast(id, changes) → 한 곳 (없으면 None)
 
-목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
+공개 질의(list_coast · get_coast_place · get_coast_places)는 숨긴 곳(hidden)을 뺍니다.
 """
 
-import re
 from functools import lru_cache
 
 from supabase import Client, create_client
 
 from config import settings
-from constants import SIDE_CATEGORIES
 
 
 @lru_cache
@@ -33,190 +42,176 @@ def get_client() -> Client:
     return create_client(settings.supabase_url, settings.supabase_service_role_key)
 
 
-def clean_email_word(q: str) -> str:
-    """이메일 검색어에는 @ . _ - 까지만 더 허용합니다."""
-    return re.sub(r"[^0-9A-Za-z@._\-]", "", q).strip()[:50]
-
-
-def clean_search_word(q: str) -> str:
-    """검색어에서 필터 문법에 쓰이는 기호를 지웁니다. (검색어로 필터를 조작하지 못하게)"""
-    return re.sub(r"[^0-9A-Za-z가-힣ㄱ-ㅎ·\- ]", "", q).strip()[:30]
-
-
 class SupabaseRepo:
     def __init__(self, client: Client):
         self.db = client
 
     # ---------- 관광지 ----------
-    def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,
-                   after_id=None, size=20, include_hidden=False, hidden=None):
-        """조건에 맞는 관광지를 번호(id) 작은 순으로 돌려줍니다. → (목록, 전체 개수)
+    def list_spots(self, page=1, size=20):
+        """관광지를 id 순서로 쪽을 나눠 돌려줍니다. → (목록, 전체 개수)"""
+        query = self.db.table("spots").select("*", count="exact")
+        start = (page - 1) * size
+        result = query.order("id").range(start, start + size - 1).execute()
+        return result.data, result.count or 0
 
-        after_id 는 커서입니다. 주면 "그 번호 다음부터" size 개를 가져옵니다.
-        쪽 번호(3쪽 = 앞의 40개를 건너뛰기)와 달리, 뒤로 갈수록 느려지지 않고
-        중간에 줄이 더해지거나 빠져도 같은 줄을 두 번 주거나 건너뛰지 않습니다.
-        전체 개수는 첫 묶음(after_id 없음)에서만 셉니다. 이어지는 묶음에서는 None 입니다.
-        """
-        first = after_id is None
-        query = self.db.table("spots").select("*", count="exact" if first else None)
-        word = clean_search_word(q) if q else ""
-        if word:
-            # 이름 또는 한 줄 소개에 검색어가 들어 있는 것 (* 는 "아무 글자")
-            query = query.or_(f"title.ilike.*{word}*,one_liner.ilike.*{word}*")
-        if theme:
-            query = query.contains("theme_tags", [theme])
+    def get_spot(self, spot_id: int):
+        result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    # ---------- 해안·포구 (내 주제) ----------
+    # 화면에 꼭 필요한 칸만 고릅니다. (source·updated_at 은 관리용이라 내보내지 않음)
+    COAST_COLUMNS = "id,title,kind,area,address,lat,lng,one_liner,tags,image_url,image_credit,image_source_url"
+
+    def list_coast(self, area=None, kind=None, tag=None):
+        """해안·포구를 id 순서로 돌려줍니다. 50곳이 안 되어 쪽을 나누지 않습니다."""
+        query = self.db.table("coast_places").select(self.COAST_COLUMNS).eq("hidden", False)
         if area:
             query = query.eq("area", area)
-        if category:
-            query = query.eq("category", category)
-        elif not include_hidden:
-            # 분류를 고르지 않았으면 편의 시설(숙소 · 병원 …)과 추천 식당은 뺍니다. 홈 추천과 AI 일정에 약국이 섞이면 안 되니까요.
-            query = query.not_.in_("category", SIDE_CATEGORIES)
-        if indoor is not None:
-            query = query.eq("indoor", indoor)
-        if not include_hidden:
-            query = query.eq("hidden", False)   # 관리자 화면이 아니면 숨긴 곳은 빼고
-        elif hidden is not None:
+        if kind:
+            query = query.eq("kind", kind)
+        if tag:
+            query = query.contains("tags", [tag])   # tags 배열에 이 태그가 들어 있는 곳
+        return query.order("id").execute().data
+
+    def get_coast_place(self, place_id: int):
+        result = (
+            self.db.table("coast_places").select(self.COAST_COLUMNS)
+            .eq("id", place_id).eq("hidden", False).limit(1).execute()
+        )
+        return result.data[0] if result.data else None
+
+    def get_coast_places(self, ids: list[int]):
+        return self.db.table("coast_places").select(self.COAST_COLUMNS).in_("id", ids).eq("hidden", False).execute().data
+
+    # ---------- 관리자: 해안·포구 관리 (숨긴 곳까지 봄) ----------
+    ADMIN_COLUMNS = COAST_COLUMNS + ",hidden,source,updated_at"
+
+    def admin_list_coast(self, q=None, area=None, kind=None, hidden=None, after_id=None, size=21):
+        """커서 페이징: id 가 after_id 보다 큰 곳을 id 순서로 size 개. q 는 이름·주소 일부 (services 가 다듬은 값)"""
+        query = self.db.table("coast_places").select(self.ADMIN_COLUMNS)
+        if q:
+            query = query.or_(f"title.ilike.%{q}%,address.ilike.%{q}%")
+        if area:
+            query = query.eq("area", area)
+        if kind:
+            query = query.eq("kind", kind)
+        if hidden is not None:
             query = query.eq("hidden", hidden)
-        if not first:
+        if after_id is not None:
             query = query.gt("id", after_id)
-        result = query.order("id").limit(size).execute()
-        return result.data, (result.count or 0) if first else None
+        return query.order("id").limit(size).execute().data
 
-    def list_by_categories(self, categories: list[str], limit: int = 500) -> list[dict]:
-        """주어진 분류에 드는 곳을 모두 돌려줍니다(숨긴 곳 제외). 근처 추천 식당의 후보를 받을 때 씁니다."""
-        result = (self.db.table("spots").select("*").in_("category", categories)
-                  .eq("hidden", False).order("id").limit(limit).execute())
-        return result.data
-
-    def list_by_titles(self, titles: list[str]) -> list[dict]:
-        """이름이 정확히 같은 곳들(숨긴 곳 제외). 기업 주제의 외국인용 소개가 고른 곳의 사진 · 번호를 찾을 때 씁니다."""
-        if not titles:
-            return []
-        result = self.db.table("spots").select("*").in_("title", titles).eq("hidden", False).order("id").execute()
-        return result.data
-
-    def get_spot(self, spot_id: int, include_hidden=False):
-        query = self.db.table("spots").select("*").eq("id", spot_id)
-        if not include_hidden:
-            query = query.eq("hidden", False)
-        result = query.limit(1).execute()
+    def admin_get_coast(self, place_id: int):
+        result = self.db.table("coast_places").select(self.ADMIN_COLUMNS).eq("id", place_id).limit(1).execute()
         return result.data[0] if result.data else None
 
-    def add_spot(self, row: dict):
-        return self.db.table("spots").insert(row).execute().data[0]
+    def admin_add_coast(self, row: dict):
+        saved = self.db.table("coast_places").insert(row).execute().data[0]
+        return self.admin_get_coast(saved["id"])
 
-    def update_spot(self, spot_id: int, changes: dict):
-        """고친 뒤의 한 줄을 돌려줍니다. 없는 번호면 None."""
-        result = self.db.table("spots").update(changes).eq("id", spot_id).execute()
-        return result.data[0] if result.data else None
+    def admin_update_coast(self, place_id: int, changes: dict):
+        changes = {**changes, "updated_at": "now()"}
+        result = self.db.table("coast_places").update(changes).eq("id", place_id).execute()
+        return self.admin_get_coast(place_id) if result.data else None
 
-    def upsert_spots(self, rows: list[dict]) -> int:
-        """같은 원본(source, source_id)이 이미 있으면 고치고, 없으면 새로 넣습니다."""
+    # ---------- 바당 도우미 사용 기록 (무료 3번 · 속도 제한) ----------
+    # user_id 는 언제나 서버가 토큰으로 확인한 값입니다. (서버는 비밀 키로 접속해 RLS 를 건너뛰므로 꼭 조건을 붙임)
+    def add_chat_usage(self, user_id: str, key_source: str) -> None:
+        self.db.table("chat_usage").insert({"user_id": user_id, "key_source": key_source}).execute()
+
+    def count_chat_usage(self, user_id: str, since: str | None = None, key_source: str | None = None) -> int:
+        query = self.db.table("chat_usage").select("id", count="exact", head=True).eq("user_id", user_id)
+        if since:
+            query = query.gte("created_at", since)
+        if key_source:
+            query = query.eq("key_source", key_source)
+        return query.execute().count or 0
+
+
+    # ---------- 나만의 바당길 (trips 표, itinerary = {"kind": "badagil", "place_ids": [...]}) ----------
+    # 서버는 비밀 키로 RLS 를 건너뛰므로 모든 질의에 user_id 조건을 붙입니다.
+    MY_COURSE_KIND = "badagil"
+
+    @staticmethod
+    def _to_course(row: dict) -> dict:
+        return {"id": row["id"], "title": row["title"], "place_ids": row["itinerary"]["place_ids"], "created_at": row["created_at"]}
+
+    def _page(self, query, before_id, size):
+        """커서 페이징: 최근 것(id 큰 것)부터, before_id 보다 작은 것만 size 개. (id 는 넣은 순서대로 커짐)"""
+        if before_id is not None:
+            query = query.lt("id", before_id)
+        query = query.order("id", desc=True)
+        return (query.limit(size) if size else query).execute().data
+
+    def list_my_courses(self, user_id: str, before_id=None, size=None):
+        query = (
+            self.db.table("trips").select("id,title,itinerary,created_at")
+            .eq("user_id", user_id).eq("itinerary->>kind", self.MY_COURSE_KIND)
+        )
+        return [self._to_course(r) for r in self._page(query, before_id, size)]
+
+    def add_my_course(self, user_id: str, title: str, place_ids: list[int]):
+        row = {"user_id": user_id, "title": title, "itinerary": {"kind": self.MY_COURSE_KIND, "place_ids": place_ids}}
+        return self._to_course(self.db.table("trips").insert(row).execute().data[0])
+
+    def delete_my_course(self, user_id: str, course_id: int) -> bool:
+        result = (
+            self.db.table("trips").delete()
+            .eq("id", course_id).eq("user_id", user_id).eq("itinerary->>kind", self.MY_COURSE_KIND).execute()
+        )
+        return bool(result.data)
+
+    # ---------- 찜한 곳 (trips 표, itinerary = {"kind": "saved_place", "place_id": 7}) ----------
+    SAVED_PLACE_KIND = "saved_place"
+
+    def list_saved_places(self, user_id: str, before_id=None, size=None):
+        query = (
+            self.db.table("trips").select("id,itinerary,created_at")
+            .eq("user_id", user_id).eq("itinerary->>kind", self.SAVED_PLACE_KIND)
+        )
+        rows = self._page(query, before_id, size)
+        return [{"id": r["id"], "place_id": r["itinerary"]["place_id"], "created_at": r["created_at"]} for r in rows]
+
+    def add_saved_place(self, user_id: str, place_id: int, title: str):
+        row = {"user_id": user_id, "title": title, "itinerary": {"kind": self.SAVED_PLACE_KIND, "place_id": place_id}}
+        saved = self.db.table("trips").insert(row).execute().data[0]
+        return {"place_id": place_id, "created_at": saved["created_at"]}
+
+    def delete_saved_place(self, user_id: str, place_id: int) -> None:
+        (
+            self.db.table("trips").delete()
+            .eq("user_id", user_id).eq("itinerary->>kind", self.SAVED_PLACE_KIND)
+            .eq("itinerary->>place_id", str(place_id)).execute()
+        )
+
+
+    # ---------- 개인정보 동의 기록 (trips 표, itinerary = {"kind": "consent", "version": "2026-12-04"}) ----------
+    CONSENT_KIND = "consent"
+
+    def get_consent(self, user_id: str):
+        """가장 최근 동의 기록 {version, agreed_at} (없으면 None)"""
+        rows = (
+            self.db.table("trips").select("itinerary,created_at")
+            .eq("user_id", user_id).eq("itinerary->>kind", self.CONSENT_KIND)
+            .order("created_at", desc=True).limit(1).execute().data
+        )
         if not rows:
-            return 0
-        result = self.db.table("spots").upsert(rows, on_conflict="source,source_id").execute()
-        return len(result.data)
-
-    # ---------- 찜 ----------
-    def list_favorites(self, user_id: str, before_id=None, size=20):
-        """최근에 찜한 순. → [(찜 번호, 관광지), ...]  before_id 는 커서(그 번호보다 먼저 찜한 것부터)."""
-        # favorites 와 연결된 spots 를 한 번에 가져옵니다. 숨긴 곳은 뺍니다(!inner = 짝이 있는 것만).
-        query = (
-            self.db.table("favorites")
-            .select("id, spots!inner(*)")
-            .eq("user_id", user_id)
-            .eq("spots.hidden", False)
-        )
-        if before_id is not None:
-            query = query.lt("id", before_id)
-        result = query.order("id", desc=True).limit(size).execute()
-        return [(row["id"], row["spots"]) for row in result.data if row.get("spots")]
-
-    def has_favorite(self, user_id: str, spot_id: int) -> bool:
-        """이 한 곳을 찜했는가. 목록이 나뉘어 오므로 화면이 목록을 다 받아 찾지 않게 따로 묻습니다."""
-        result = (
-            self.db.table("favorites").select("spot_id").eq("user_id", user_id).eq("spot_id", spot_id).limit(1).execute()
-        )
-        return bool(result.data)
-
-    def add_favorite(self, user_id: str, spot_id: int) -> None:
-        self.db.table("favorites").upsert(
-            {"user_id": user_id, "spot_id": spot_id}, on_conflict="user_id,spot_id"
-        ).execute()
-
-    def remove_favorite(self, user_id: str, spot_id: int) -> None:
-        self.db.table("favorites").delete().eq("user_id", user_id).eq("spot_id", spot_id).execute()
-
-    # ---------- 저장한 일정 ----------
-    # 모든 질의에 user_id 조건을 붙입니다. 서버는 비밀 키로 접속해 RLS 를 건너뛰므로,
-    # "내 것만" 보이게 하는 책임은 이 조건에 있습니다.
-    def list_trips(self, user_id: str, before_id=None, size=20):
-        """최근에 저장한 순. before_id 는 커서(그 번호보다 먼저 저장한 것부터)."""
-        query = self.db.table("trips").select("id, title, itinerary, created_at").eq("user_id", user_id)
-        if before_id is not None:
-            query = query.lt("id", before_id)
-        return query.order("id", desc=True).limit(size).execute().data
-
-    def add_trip(self, user_id: str, title: str, itinerary: list[dict]):
-        result = (
-            self.db.table("trips")
-            .insert({"user_id": user_id, "title": title, "itinerary": itinerary})
-            .execute()
-        )
-        row = result.data[0]
-        return {k: row[k] for k in ("id", "title", "itinerary", "created_at")}
-
-    def delete_trip(self, user_id: str, trip_id: int) -> bool:
-        """지웠으면 True. 내 일정이 아니거나 없으면 False."""
-        result = self.db.table("trips").delete().eq("user_id", user_id).eq("id", trip_id).execute()
-        return bool(result.data)
-
-    # ---------- 사용자 (이용 정지 · 관리자 화면) ----------
-    def is_suspended(self, user_id: str) -> bool:
-        result = self.db.table("profiles").select("suspended").eq("id", user_id).limit(1).execute()
-        return bool(result.data and result.data[0]["suspended"])
-
-    def list_users(self, q=None, before_no=None, size=20):
-        """최근에 가입한 순. 찜 수 · 일정 수는 admin_users 보기(view)가 한 번에 세어 줍니다."""
-        query = self.db.table("admin_users").select("*")
-        word = clean_email_word(q) if q else ""
-        if word:
-            query = query.ilike("email", f"*{word}*")
-        if before_no is not None:
-            query = query.lt("no", before_no)
-        return query.order("no", desc=True).limit(size).execute().data
-
-    def set_suspended(self, user_id: str, suspended: bool):
-        """고친 뒤의 한 줄을 돌려줍니다. 없는 사용자면 None."""
-        changed = self.db.table("profiles").update({"suspended": suspended}).eq("id", user_id).execute()
-        if not changed.data:
             return None
-        result = self.db.table("admin_users").select("*").eq("id", user_id).limit(1).execute()
-        return result.data[0] if result.data else None
+        return {"version": rows[0]["itinerary"]["version"], "agreed_at": rows[0]["created_at"]}
 
-    # ---------- AI 사용량 ----------
-    def add_ai_usage(self, row: dict) -> None:
-        """일정 짜기 한 번을 한 줄로 적습니다. (요청 글 · 일정 내용 · 키는 적지 않습니다)"""
-        self.db.table("ai_usage").insert(row).execute()
+    def add_consent(self, user_id: str, version: str):
+        row = {"user_id": user_id, "title": "개인정보 수집·이용 동의", "itinerary": {"kind": self.CONSENT_KIND, "version": version}}
+        saved = self.db.table("trips").insert(row).execute().data[0]
+        return {"version": version, "agreed_at": saved["created_at"]}
 
-    def list_ai_usage(self, since: str, user_id: str | None = None, limit: int = 1000) -> list[dict]:
-        """since(시각 글자) 뒤의 기록을 최근 것부터. user_id 를 주면 그 사람 것만."""
-        query = (
-            self.db.table("ai_usage")
-            .select("user_id,mode,key_source,tokens_in,tokens_out,tokens_total,created_at")
-            .gte("created_at", since)
-        )
-        if user_id:
-            query = query.eq("user_id", user_id)
-        return query.order("id", desc=True).limit(limit).execute().data
+    # ---------- 계정 삭제 (탈퇴) ----------
+    def delete_user_records(self, user_id: str) -> None:
+        """표마다 on delete cascade 가 있지만, 로그인 계정을 지우기 전에 user_id 로 직접 지워 둡니다."""
+        self.db.table("trips").delete().eq("user_id", user_id).execute()
+        self.db.table("chat_usage").delete().eq("user_id", user_id).execute()
 
-    def profile_emails(self, user_ids: list[str]) -> dict[str, str]:
-        """사용자 번호 → 이메일. (사용량 표에 이름을 붙이는 데 씁니다)"""
-        if not user_ids:
-            return {}
-        rows = self.db.table("profiles").select("id,email").in_("id", user_ids).execute().data
-        return {row["id"]: row["email"] for row in rows}
+    def delete_auth_user(self, user_id: str) -> None:
+        self.db.auth.admin.delete_user(user_id)
 
 
 def get_repo() -> SupabaseRepo:

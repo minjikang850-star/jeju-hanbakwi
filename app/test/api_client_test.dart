@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
-import 'package:jeju_hanbakwi/models/itinerary.dart';
 
 import 'support.dart';
 
@@ -16,294 +15,201 @@ http.Response jsonResponse(Object body, [int status = 200]) => http.Response.byt
     );
 
 void main() {
-  group('내 AI 키', () {
-    const key = 'AIzaUserKey_1234567890-abcdefghij';
-    final planBody = {'mode': 'ai', 'answer': '좋아요', 'itinerary': <Object>[], 'sources': <Object>[], 'notice': '안내 글'};
-
-    test('plan: 키가 있으면 X-Gemini-Key 헤더로 보내고, notice 를 읽는다', () async {
-      late http.BaseRequest seen;
+  group('GET /coast', () {
+    test('목록을 읽고, 사진 출처 "지은이 · 라이선스" 를 둘로 나눈다', () async {
+      late Uri seen;
       final api = ApiClient(
         baseUrl: 'http://fake',
-        aiKeyProvider: () => key,
         client: MockClient((req) async {
-          seen = req;
-          return jsonResponse(planBody);
+          seen = req.url;
+          final items = sampleCoastJson();
+          return jsonResponse({'items': items, 'total': items.length});
         }),
       );
-      final result = await api.plan(message: '바다');
-      expect(seen.headers['X-Gemini-Key'], key);
-      expect(result.notice, '안내 글');
+      final places = await api.getCoastPlaces();
+      expect(seen.toString(), 'http://fake/coast');
+      expect(places, hasLength(sampleCoastJson().length));
+      final hamdeok = placeByTitle(places, '함덕해수욕장');
+      expect(hamdeok.image?.author, 'Hong Da Hyeon');
+      expect(hamdeok.image?.license, 'CC0');
+      expect(hamdeok.image?.page, startsWith('https://commons.wikimedia.org/wiki/File:'));
+      // 공공데이터(TourAPI) 사진: "한국관광공사 · 공공누리 제1유형"
+      final hyeopjae = placeByTitle(places, '협재해수욕장');
+      expect(hyeopjae.image?.author, '한국관광공사');
+      expect(hyeopjae.image?.license, '공공누리 제1유형');
+      // 비짓제주 오픈 API(공공데이터포털, 이용허락범위 제한 없음) 사진
+      final soonok = placeByTitle(places, '순옥이네명가');
+      expect(soonok.image?.author, '제주관광공사(비짓제주)');
+      expect(soonok.image?.license, '공공데이터 이용허락 제한 없음');
+      // 공공데이터 어디에도 사진이 없는 맛집은 저작권 없는(CC0) 음식 사진을 "예시 사진" 이라고 밝혀 씀
+      final haebyeon = placeByTitle(places, '해변횟집 (애월)');
+      expect(haebyeon.image?.author, endsWith('(음식 예시 사진)'));
+      expect(haebyeon.image?.license, 'CC0');
     });
 
-    test('plan: 키가 없으면 헤더를 보내지 않고, 다른 주소에는 키를 붙이지 않는다', () async {
-      final seen = <http.BaseRequest>[];
-      String? current;
+    test('좌표가 없는 곳은 뺀다 (지도·거리 계산을 못 해서)', () async {
       final api = ApiClient(
         baseUrl: 'http://fake',
-        aiKeyProvider: () => current,
-        client: MockClient((req) async {
-          seen.add(req);
-          if (req.url.path == '/agent/plan') return jsonResponse({...planBody, 'notice': null});
-          return jsonResponse({'items': <Object>[], 'next_cursor': null, 'total': 0, 'size': 20});
-        }),
+        client: MockClient((req) async => jsonResponse({
+              'items': [
+                {'id': 1, 'title': '좌표 있음', 'kind': '해변', 'area': '동부', 'lat': 33.5, 'lng': 126.6, 'tags': <String>[]},
+                {'id': 2, 'title': '좌표 없음', 'kind': '해변', 'area': '동부', 'lat': null, 'lng': null, 'tags': <String>[]},
+              ],
+              'total': 2,
+            })),
       );
-      final result = await api.plan(message: '바다');
-      expect(seen.last.headers.containsKey('X-Gemini-Key'), isFalse);
-      expect(result.notice, isNull);
-
-      current = key;
-      await api.getSpots();
-      expect(seen.last.headers.containsKey('X-Gemini-Key'), isFalse);
-    });
-
-    test('checkAiKey: 헤더로 키를 보내고 ok · message 를 읽는다', () async {
-      late http.BaseRequest seen;
-      final api = ApiClient(
-        baseUrl: 'http://fake',
-        client: MockClient((req) async {
-          seen = req;
-          return jsonResponse({'ok': false, 'message': '쓸 수 없는 키예요.'});
-        }),
-      );
-      final result = await api.checkAiKey(key);
-      expect(seen.method, 'POST');
-      expect(seen.url.path, '/agent/key-check');
-      expect(seen.headers['X-Gemini-Key'], key);
-      expect(result.ok, isFalse);
-      expect(result.message, '쓸 수 없는 키예요.');
+      final places = await api.getCoastPlaces();
+      expect(places.map((p) => p.title), ['좌표 있음']);
     });
   });
 
-  test('getSpots: 비어 있는 조건은 빼고 쿼리 문자열을 만든다', () async {
+  test('여행 정보: GET /coast/{id}/info 를 부르고 없는 칸은 null', () async {
+    late Uri asked;
+    final api = ApiClient(baseUrl: 'http://fake', client: MockClient((req) async {
+      asked = req.url;
+      return jsonResponse(infoJson(7));
+    }));
+    final info = await api.getPlaceInfo(7);
+    expect(asked.path, '/coast/7/info');
+    expect(info.hasFields, isTrue);
+    expect(info.fields['hours'], '07:00~19:00');
+    expect(info.fields['fee'], isNull);
+    expect(info.updated, '2026-11-24');
+  });
+
+  test('GET /coast/sun: 일출·일몰 시각을 읽는다', () async {
+    final api = ApiClient(baseUrl: 'http://fake', client: MockClient((req) async => jsonResponse(sunJson)));
+    final sun = await api.getSunTimes();
+    expect([sun.sunrise, sun.sunset, sun.date], ['07:24', '17:25', '2026-12-01']);
+  });
+
+  test('GET /coast/route: ids 를 쉼표로 이어 보내고 구간·경로 선을 읽는다', () async {
     late Uri seen;
     final api = ApiClient(
       baseUrl: 'http://fake',
       client: MockClient((req) async {
         seen = req.url;
-        return jsonResponse({'items': [spotJson()], 'next_cursor': 16, 'total': null, 'size': 8});
-      }),
-    );
-    final page = await api.getSpots(q: ' 폭포 ', theme: '바다', area: '', indoor: true, cursor: 8, size: 8);
-    expect(seen.path, '/spots');
-    expect(seen.queryParameters, {'q': '폭포', 'theme': '바다', 'indoor': 'true', 'cursor': '8', 'size': '8'});
-    expect(page.items.single.title, '성산일출봉');
-    expect(page.nextCursor, 16);
-    expect(page.total, isNull);
-  });
-
-  test('getSpots: 처음에는 cursor 를 보내지 않고 page 도 보내지 않는다', () async {
-    late Uri seen;
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async {
-        seen = req.url;
-        return jsonResponse({'items': <Object>[], 'next_cursor': null, 'total': 0, 'size': 20});
-      }),
-    );
-    await api.getSpots();
-    expect(seen.queryParameters, {'size': '20'});
-  });
-
-  test('getFavorites·getTrips: 묶음 응답을 읽고 cursor·size 를 보낸다', () async {
-    final seen = <Uri>[];
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      tokenProvider: () => 't',
-      client: MockClient((req) async {
-        seen.add(req.url);
-        if (req.url.path == '/me/favorites') {
-          return jsonResponse({'items': [spotJson(id: 5)], 'next_cursor': 31});
-        }
         return jsonResponse({
-          'items': [
-            {'id': 3, 'title': '제목', 'itinerary': [], 'created_at': '2026-12-01T03:00:00+00:00'},
+          'source': 'osrm',
+          'legs': [
+            {'from_id': 12, 'to_id': 9, 'km': 24.5, 'minutes': 28},
           ],
-          'next_cursor': null,
+          'path': [
+            [33.4, 126.3],
+            [33.39, 126.31],
+          ],
+          'total_km': 24.5,
+          'total_minutes': 28,
         });
       }),
     );
-    final favs = await api.getFavorites(cursor: 12, size: 10);
-    final trips = await api.getTrips();
-    expect(seen[0].queryParameters, {'cursor': '12', 'size': '10'});
-    expect(seen[1].queryParameters, {'size': '20'});
-    expect(favs.items.single.id, 5);
-    expect(favs.nextCursor, 31);
-    expect(trips.items.single.id, 3);
-    expect(trips.nextCursor, isNull);
+    final route = await api.getCoastRoute([12, 9]);
+    expect(seen.path, '/coast/route');
+    expect(seen.queryParameters['ids'], '12,9');
+    expect(route.legs.single.km, 24.5);
+    expect(route.path.first.latitude, 33.4);
   });
 
-  test('이용 정지(403): 서버가 준 detail 문구가 그대로 ApiException 에 담긴다', () async {
-    const text = '이용이 정지된 계정입니다. 관리자에게 문의해 주세요.';
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async => jsonResponse({'detail': text}, 403)),
-    );
-    for (final call in [api.getFavorites(), api.getTrips()]) {
-      await expectLater(
-        call,
-        throwsA(isA<ApiException>().having((e) => e.message, 'message', text).having((e) => e.statusCode, 'status', 403)),
+  group('오류', () {
+    test('서버가 준 detail 을 그대로 메시지로', () async {
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async => jsonResponse({'detail': '일출·일몰 시각을 지금 가져올 수 없습니다.'}, 503)),
       );
-    }
+      await expectLater(
+        api.getSunTimes(),
+        throwsA(isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 503)
+            .having((e) => e.message, 'message', '일출·일몰 시각을 지금 가져올 수 없습니다.')),
+      );
+    });
+    test('서버에 닿지 못하면 statusCode 없이 안내 문구', () async {
+      final api = ApiClient(baseUrl: 'http://fake', client: MockClient((req) async => throw http.ClientException('down')));
+      await expectLater(
+        api.getCoastPlaces(),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', isNull)),
+      );
+    });
   });
 
-  test('로그인 상태면 Authorization: Bearer 헤더를 붙인다', () async {
-    String? header;
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      tokenProvider: () => 'abc123',
-      client: MockClient((req) async {
-        header = req.headers['Authorization'];
-        return jsonResponse({'id': 'u1', 'email': 'a@b.com'});
-      }),
-    );
-    final me = await api.getMe();
-    expect(header, 'Bearer abc123');
-    expect(me['email'], 'a@b.com');
+  group('나만의 바당길 /me/courses', () {
+    test('목록 · 저장 · 지우기(본문 없는 204)에 토큰을 붙이고, 넘치면 too_many', () async {
+      final seen = <String>[];
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          seen.add('${req.method} ${req.url.path} ${req.headers['Authorization']}');
+          final item = {'id': 3, 'title': '동쪽 바다', 'place_ids': [1, 7], 'created_at': '2026-12-04T09:00:00+00:00'};
+          if (req.method == 'GET') return jsonResponse({'items': [item]});
+          if (req.method == 'DELETE') return http.Response('', 204);
+          final body = jsonDecode(utf8.decode(req.bodyBytes)) as Map;
+          if ((body['place_ids'] as List).length > 2) {
+            return jsonResponse({'detail': {'code': 'too_many', 'message': '바당길은 30개까지 저장할 수 있어요.'}}, 400);
+          }
+          return jsonResponse({...item, 'title': body['title'], 'place_ids': body['place_ids']}, 201);
+        }),
+      );
+      final page = await api.getMyCourses('tok');
+      expect(page.items.single.placeIds, [1, 7]);
+      expect(page.nextCursor, isNull);
+      final saved = await api.saveMyCourse('tok', '서쪽', [2, 9]);
+      expect(saved.title, '서쪽');
+      expect(saved.placeIds, [2, 9]);
+      await api.deleteMyCourse('tok', 3);
+      expect(seen, ['GET /me/courses Bearer tok', 'POST /me/courses Bearer tok', 'DELETE /me/courses/3 Bearer tok']);
+      await expectLater(
+        api.saveMyCourse('tok', '많이', [1, 2, 3]),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'too_many')),
+      );
+    });
   });
 
-  test('토큰이 없으면 Authorization 헤더를 붙이지 않는다', () async {
-    Map<String, String>? headers;
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async {
-        headers = req.headers;
-        return jsonResponse({'themes': <String>[], 'areas': <String>[], 'categories': <String>[]});
-      }),
-    );
-    await api.getMeta();
-    expect(headers!.containsKey('Authorization'), false);
-  });
-
-  test('getNearbyRestaurants: 주소와 개수를 보내고 거리가 붙은 목록을 읽는다', () async {
-    Uri? called;
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async {
-        called = req.url;
-        return jsonResponse([
-          {...spotJson(id: 7, title: '올래국수'), 'distance_km': 0.3},
-        ]);
-      }),
-    );
-    final foods = await api.getNearbyRestaurants(3, size: 2);
-    expect(called!.path, '/spots/3/restaurants');
-    expect(called!.queryParameters['size'], '2');
-    expect(foods.single.spot.title, '올래국수');
-    expect(foods.single.distanceKm, 0.3);
-  });
-
-  test('오류 응답의 {detail} 을 ApiException 으로 던진다', () async {
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async => jsonResponse({'detail': '관광지를 찾을 수 없어요'}, 404)),
-    );
-    await expectLater(
-      api.getSpot(999),
-      throwsA(
-        isA<ApiException>()
-            .having((e) => e.message, 'message', '관광지를 찾을 수 없어요')
-            .having((e) => e.statusCode, 'status', 404),
-      ),
-    );
-  });
-
-  test('401 은 isUnauthorized', () async {
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async => jsonResponse({'detail': '로그인이 필요해요'}, 401)),
-    );
-    await expectLater(api.getFavorites(), throwsA(isA<ApiException>().having((e) => e.isUnauthorized, 'unauthorized', true)));
-  });
-
-  test('서버에 닿지 못하면 안내 문구가 담긴 ApiException', () async {
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async => throw http.ClientException('연결 거부')),
-    );
-    await expectLater(
-      api.getMeta(),
-      throwsA(
-        isA<ApiException>()
-            .having((e) => e.message, 'message', contains('서버에 연결할 수 없어요'))
-            .having((e) => e.statusCode, 'status', isNull),
-      ),
-    );
-  });
-
-  test('POST /agent/plan: 요청 본문과 응답 파싱', () async {
-    late Map<String, dynamic> body;
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async {
-        expect(req.method, 'POST');
-        expect(req.url.path, '/agent/plan');
-        body = jsonDecode(utf8.decode(req.bodyBytes)) as Map<String, dynamic>;
-        return jsonResponse({'mode': 'ai', 'answer': '좋아요', 'itinerary': [], 'sources': []});
-      }),
-    );
-    final plan = await api.plan(message: '부모님과 제주', days: 3, companions: '부모님', startDate: '2026-12-01');
-    expect(body, {'message': '부모님과 제주', 'days': 3, 'companions': '부모님', 'start_date': '2026-12-01'});
-    expect(plan.mode, 'ai');
-  });
-
-  test('찜 추가·삭제, 일정 저장·삭제의 주소와 방법', () async {
-    final calls = <String>[];
-    final api = ApiClient(
-      baseUrl: 'http://fake',
-      tokenProvider: () => 't',
-      client: MockClient((req) async {
-        calls.add('${req.method} ${req.url.path}');
-        if (req.method == 'DELETE') return http.Response('', 204);
-        if (req.url.path == '/me/favorites') return jsonResponse({'spot_id': 12}, 201);
-        return jsonResponse({'id': 3, 'title': '제목', 'itinerary': [], 'created_at': '2026-12-01T03:00:00+00:00'}, 201);
-      }),
-    );
-    await api.addFavorite(12);
-    await api.removeFavorite(12);
-    final trip = await api.saveTrip(title: '제목', itinerary: <ItineraryDay>[]);
-    await api.deleteTrip(3);
-    expect(trip.id, 3);
-    expect(calls, ['POST /me/favorites', 'DELETE /me/favorites/12', 'POST /me/trips', 'DELETE /me/trips/3']);
-  });
-
-  group('기업 주제', () {
-    final urls = <Uri>[];
-    ApiClient make(Object Function(Uri) body) => ApiClient(
-      baseUrl: 'http://fake',
-      client: MockClient((req) async {
-        urls.add(req.url);
-        return jsonResponse(body(req.url));
-      }),
-    );
-
-    setUp(urls.clear);
-
-    test('getTopics: /topics 를 읽는다', () async {
-      final topics = await make((_) => topicsJson()).getTopics();
-      expect(urls.single.path, '/topics');
-      expect(topics.map((t) => t.id), ['coast', 'global', 'local']);
+  group('커서 페이징 (docs/api.md 의 /me/courses · /me/saved-places)', () {
+    test('바당길은 cursor · size 를 보내고 next_cursor 를 돌려준다', () async {
+      final queries = <Map<String, String>>[];
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((req) async {
+          queries.add(req.url.queryParameters);
+          final item = {'id': 41, 'title': '한 바퀴', 'place_ids': [1], 'created_at': '2026-12-07T09:00:00+00:00'};
+          return jsonResponse({'items': [item], 'next_cursor': 41});
+        }),
+      );
+      final first = await api.getMyCourses('tok');
+      expect(first.nextCursor, 41);
+      await api.getMyCourses('tok', cursor: 41);
+      expect(queries, [{'size': '20'}, {'size': '20', 'cursor': '41'}]);
     });
 
-    test('getCoastTour: /topics/coast', () async {
-      final tour = await make((_) => coastJson()).getCoastTour();
-      expect(urls.single.path, '/topics/coast');
-      expect(tour.items.length, 3);
+    test('찜은 next_cursor 가 null 이 될 때까지 이어 받아 전부 모은다', () async {
+      final asked = <String?>[];
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((req) async {
+          final cursor = req.url.queryParameters['cursor'];
+          asked.add(cursor);
+          return switch (cursor) {
+            null => jsonResponse({'items': [{'place_id': 9}, {'place_id': 7}], 'next_cursor': 30}),
+            '30' => jsonResponse({'items': [{'place_id': 3}], 'next_cursor': null}),
+            _ => jsonResponse({'items': [], 'next_cursor': null}),
+          };
+        }),
+      );
+      expect(await api.getSavedPlaces('tok'), [9, 7, 3]);
+      expect(asked, [null, '30']);
     });
 
-    test('getGlobalGuide: lang 쿼리를 붙인다(기본 en)', () async {
-      final api = make((u) => globalJson(lang: u.queryParameters['lang']!));
-      expect((await api.getGlobalGuide()).lang, 'en');
-      expect((await api.getGlobalGuide(lang: 'ja')).lang, 'ja');
-      expect(urls.map((u) => u.queryParameters['lang']), ['en', 'ja']);
-    });
-
-    test('getLocalGuide: month 가 있을 때만 쿼리에 붙인다', () async {
-      final api = make((u) => localJson(month: int.parse(u.queryParameters['month'] ?? '11')));
-      await api.getLocalGuide();
-      expect(urls.last.queryParameters.containsKey('month'), isFalse);
-      final g = await api.getLocalGuide(month: 3);
-      expect(urls.last.queryParameters['month'], '3');
-      expect(g.month, 3);
+    test('서버가 같은 커서를 계속 주어도 멈춘다', () async {
+      var calls = 0;
+      final api = ApiClient(
+        baseUrl: 'http://test',
+        client: MockClient((req) async {
+          calls += 1;
+          return jsonResponse({'items': [{'place_id': 1}], 'next_cursor': 5});
+        }),
+      );
+      await api.getSavedPlaces('tok');
+      expect(calls, 2);
     });
   });
 }

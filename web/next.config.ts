@@ -2,9 +2,24 @@ import type { NextConfig } from "next";
 
 // 교재용으로 설정을 최소로 유지합니다.
 const nextConfig: NextConfig = {
-  // 개발 서버(npm run dev)를 안드로이드 에뮬레이터의 웹뷰(주소 10.0.2.2)에서도 열 수 있게 허용합니다.
-  // 앱이 3D 지도 화면(/embed/map3d)을 웹뷰로 띄울 때 필요합니다. 배포한 웹에는 영향이 없습니다.
-  allowedDevOrigins: ["10.0.2.2"],
+  // 해안 카드 사진을 next/image 로 불러오기 위해 허용합니다.
+  images: {
+    remotePatterns: [
+      // 위키미디어 공용의 CC0·퍼블릭 도메인 사진
+      { protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" },
+      // 한국관광공사 TourAPI(공공데이터) 사진, 공공누리 제1·3유형 (출처 표시)
+      { protocol: "https", hostname: "tong.visitkorea.or.kr", pathname: "/cms/**" },
+      // 제주관광공사 비짓제주 관광정보 오픈 API(공공데이터포털, 이용허락범위 제한 없음)의 사진 — 출처 표시
+      { protocol: "https", hostname: "api.cdn.visitjeju.net", pathname: "/photomng/**" },
+      // 메인 배너 · 공공데이터 사진이 없는 곳 (Unsplash 라이선스)
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
+    ],
+  },
+  // 메인(/)이 해안·포구 화면이 되었으므로, 예전 주소(/coast)로 들어와도 메인으로 보냅니다.
+  // 코스 짜기(/coast/course)는 주소 그대로입니다.
+  async redirects() {
+    return [{ source: "/coast", destination: "/", permanent: false }];
+  },
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정 (create-next-app 이 만들어 준 그대로)
   turbopack: {
     rules: {

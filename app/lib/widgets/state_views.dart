@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../logic/keep_all.dart';
 
 /// 불러오는 중.
 class LoadingView extends StatelessWidget {
@@ -16,7 +17,7 @@ class LoadingView extends StatelessWidget {
           const CircularProgressIndicator(),
           if (message != null) ...[
             const SizedBox(height: 16),
-            Text(message!, style: const TextStyle(color: AppColors.muted)),
+            Text(keepAll(message!), style: const TextStyle(color: AppColors.muted)),
           ],
         ],
       ),
@@ -40,7 +41,7 @@ class ErrorView extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(keepAll(message), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
           ],
@@ -66,7 +67,7 @@ class EmptyView extends StatelessWidget {
           children: [
             Icon(icon, size: 48, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+            Text(keepAll(message), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
           ],
         ),
       ),
@@ -85,32 +86,6 @@ class CenteredBody extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
-    );
-  }
-}
-
-/// 알약 모양 검색바. 입력 후 키보드의 확인을 누르면 [onSubmitted] 가 불립니다.
-class SearchPill extends StatelessWidget {
-  const SearchPill({super.key, required this.controller, required this.hint, required this.onSubmitted});
-  final TextEditingController controller;
-  final String hint;
-  final ValueChanged<String> onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      textInputAction: TextInputAction.search,
-      onSubmitted: onSubmitted,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: IconButton(
-          tooltip: '검색',
-          icon: const Icon(Icons.arrow_forward),
-          onPressed: () => onSubmitted(controller.text),
-        ),
-      ),
     );
   }
 }

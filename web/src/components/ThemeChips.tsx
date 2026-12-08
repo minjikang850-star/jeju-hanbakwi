@@ -1,13 +1,13 @@
-// 테마 칩. selected 가 있으면 그 칩이 주황색으로 표시됩니다.
-// 어느 폭에서든 줄을 바꿔 모두 보여 줍니다.
-// (옆으로 넘기는 한 줄은 마우스로 넘길 수 없고, 폰에서도 뒤 칩이 화면 끝에서 잘려 보입니다)
+
+// 테마 칩 가로 스크롤(◀ ▶ 버튼은 ChipRow). selected 가 있으면 그 칩이 주황색으로 표시됩니다.
+import { ChipRow } from "./ChipRow";
 import { chip } from "./ui";
 
 type Props = { themes: string[]; selected?: string; onSelect: (theme: string) => void };
 
 export function ThemeChips({ themes, selected, onSelect }: Props) {
   return (
-    <div className="flex flex-wrap gap-2 py-1" role="group" aria-label="테마">
+    <ChipRow label="테마">
       {themes.map((theme) => (
         <button
           key={theme}
@@ -20,6 +20,6 @@ export function ThemeChips({ themes, selected, onSelect }: Props) {
           {theme}
         </button>
       ))}
-    </div>
+    </ChipRow>
   );
 }

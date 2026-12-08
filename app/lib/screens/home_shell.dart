@@ -3,22 +3,21 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
-import 'explore_screen.dart';
-import 'home_screen.dart';
-import 'my_trips_screen.dart';
-import 'planner_screen.dart';
-import 'topics/topics_screen.dart';
+import '../widgets/island_mark.dart';
+import 'chat_screen.dart';
+import 'coast_screen.dart';
+import 'course_screen.dart';
+import 'my_course_screen.dart';
 
-/// 탭 5개를 담는 틀. 좁은 화면은 하단 탭, 넓은 화면(웹)은 왼쪽 메뉴.
+/// 탭 4개를 담는 틀. 좁은 화면은 하단 탭(짧은 이름), 넓은 화면(웹)은 왼쪽 메뉴. (웹의 Header 와 같은 네 메뉴)
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   static const _tabs = [
-    (icon: Icons.home_outlined, selected: Icons.home, label: '홈'),
-    (icon: Icons.explore_outlined, selected: Icons.explore, label: '탐색'),
-    (icon: Icons.auto_awesome_outlined, selected: Icons.auto_awesome, label: 'AI 플래너'),
-    (icon: Icons.business_outlined, selected: Icons.business, label: '기업 주제'),
-    (icon: Icons.luggage_outlined, selected: Icons.luggage, label: '내 여행'),
+    (icon: Icons.waves_outlined, selected: Icons.waves, label: CoastText.menu, short: CoastText.menu),
+    (icon: Icons.route_outlined, selected: Icons.route, label: CourseText.menu, short: CourseText.short),
+    (icon: Icons.add_location_alt_outlined, selected: Icons.add_location_alt, label: MyCourseText.menu, short: MyCourseText.short),
+    (icon: Icons.chat_bubble_outline, selected: Icons.chat_bubble, label: ChatText.menu, short: ChatText.menu),
   ];
 
   @override
@@ -27,11 +26,8 @@ class HomeShell extends StatelessWidget {
     return ListenableBuilder(
       listenable: shell,
       builder: (context, _) {
-        // IndexedStack: 탭을 바꿔도 각 화면이 상태(검색 결과, 입력 중인 글)를 유지합니다.
-        final body = IndexedStack(
-          index: shell.tab,
-          children: const [HomeScreen(), ExploreScreen(), PlannerScreen(), TopicsScreen(), MyTripsScreen()],
-        );
+        // IndexedStack: 탭을 바꿔도 각 화면이 상태(고른 조건, 스크롤 위치)를 유지합니다.
+        final body = IndexedStack(index: shell.tab, children: const [CoastScreen(), CourseScreen(), MyCourseScreen(), ChatScreen()]);
         final wide = MediaQuery.sizeOf(context).width >= 768;
         if (wide) {
           return Scaffold(
@@ -42,10 +38,7 @@ class HomeShell extends StatelessWidget {
                   onDestinationSelected: shell.goTab,
                   labelType: NavigationRailLabelType.all,
                   backgroundColor: AppColors.surface,
-                  leading: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text(Brand.name, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
-                  ),
+                  leading: const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: BrandLogo()),
                   destinations: [
                     for (final t in _tabs)
                       NavigationRailDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: Text(t.label)),
@@ -64,7 +57,7 @@ class HomeShell extends StatelessWidget {
             onDestinationSelected: shell.goTab,
             destinations: [
               for (final t in _tabs)
-                NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.label),
+                NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selected), label: t.short, tooltip: t.label),
             ],
           ),
         );
@@ -72,3 +65,28 @@ class HomeShell extends StatelessWidget {
     );
   }
 }
+
+/// 로고: 제주 섬 + 한라산 + 바닷길 그림(widgets/island_mark.dart), 옆에 이름과 한 줄 소개. (웹 components/BrandLogo.tsx 와 같은 모양)
+class BrandLogo extends StatelessWidget {
+  const BrandLogo({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IslandMark(width: 52),
+        SizedBox(width: 8),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(Brand.name, style: TextStyle(fontSize: 18, height: 1.15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            Text(Brand.tagline, style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w500, color: AppColors.muted)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+

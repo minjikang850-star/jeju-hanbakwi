@@ -1,115 +1,98 @@
 "use client";
 
-// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 5개 (관리자면 "관리자"가 하나 더 붙어 6개)
+// 넓은 화면: 위쪽 메뉴 / 768px 미만: 아래쪽 탭 4개
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Building2,
-  Compass,
-  Heart,
-  Home,
-  Settings,
-  Shield,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
-import { ADMIN_NAV_ITEM, BRAND, NAV_ITEMS } from "@/lib/brand";
-import { useAuth } from "./AuthProvider";
+import { MapPinPlusInside, MessageCircle, Route, ShieldCheck, Waves, type LucideIcon } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+import { BrandLogo } from "@/components/BrandLogo";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { ADMIN_TEXT, NAV_ITEMS } from "@/lib/brand";
 
-type NavItem = (typeof NAV_ITEMS)[number] | typeof ADMIN_NAV_ITEM;
-
-const ICONS: Record<NavItem["icon"], LucideIcon> = {
-  home: Home,
-  compass: Compass,
-  sparkles: Sparkles,
-  building: Building2,
-  heart: Heart,
-  shield: Shield,
+const ICONS: Record<(typeof NAV_ITEMS)[number]["icon"], LucideIcon> = {
+  waves: Waves,
+  route: Route,
+  pin: MapPinPlusInside,
+  chat: MessageCircle,
 };
 
 // 지금 주소가 메뉴의 href 에 해당하는지("/" 는 정확히 같을 때만)
-function isActive(pathname: string, href: string) {
-  return href === "/"
-    ? pathname === "/"
-    : pathname === href || pathname.startsWith(href + "/");
+function matches(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
+
+// 맞는 메뉴가 여럿이면 가장 긴 주소 하나만 켭니다. (메뉴가 늘어도 두 개가 함께 켜지지 않게)
+function activeHref(pathname: string) {
+  return NAV_ITEMS.map((i) => i.href as string)
+    .filter((href) => matches(pathname, href))
+    .sort((a, b) => b.length - a.length)[0];
 }
 
 export function Header() {
   const pathname = usePathname();
-  const { me } = useAuth();
-  // /me 가 관리자라고 알려 줄 때만 "관리자" 메뉴를 더합니다(로그인 전·확인 전에는 보이지 않음).
-  const items: readonly NavItem[] = me?.is_admin
-    ? [...NAV_ITEMS, ADMIN_NAV_ITEM]
-    : NAV_ITEMS;
+  const current = activeHref(pathname);
+  // 관리자 링크는 서버가 관리자라고 답한 사람에게만 보입니다. (막는 일은 서버가 함)
+  const isAdmin = useIsAdmin(useAuth().token).state === "yes";
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="text-lg font-extrabold text-primary">
-            {BRAND.name}
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <Link href="/" className="shrink-0">
+            {/* 로고: 제주 섬 + 한라산 + 바닷길 (components/BrandLogo.tsx) */}
+            <BrandLogo />
           </Link>
-          <div className="flex items-center gap-1">
-            {/* 넓은 화면에서만 보이는 상단 메뉴 */}
-            <nav aria-label="주요 메뉴" className="hidden gap-1 md:flex">
-              {items.map((item) => {
-                const active = isActive(pathname, item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
-                      active
-                        ? "bg-primary text-white"
-                        : "text-ink hover:bg-sand"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-            {/* 설정은 모든 폭에서 오른쪽 위 톱니바퀴로 엽니다(아래 탭의 칸 수를 늘리지 않으려고). */}
+          {isAdmin && (
             <Link
-              href="/settings"
-              aria-label="설정"
-              aria-current={
-                isActive(pathname, "/settings") ? "page" : undefined
-              }
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-pill transition-colors ${
-                isActive(pathname, "/settings")
-                  ? "bg-primary text-white"
-                  : "text-ink hover:bg-sand"
-              }`}
+              href="/admin"
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
+              className="ml-auto mr-2 inline-flex items-center gap-1 rounded-pill border border-line px-3 py-1.5 text-xs font-bold text-ink hover:bg-sand md:order-last md:ml-2 md:mr-0"
             >
-              <Settings size={20} aria-hidden="true" />
+              <ShieldCheck size={14} aria-hidden="true" />
+              {ADMIN_TEXT.link}
             </Link>
-          </div>
+          )}
+          {/* 넓은 화면에서만 보이는 상단 메뉴 */}
+          <nav aria-label="주요 메뉴" className="hidden gap-1 md:flex">
+            {NAV_ITEMS.map((item) => {
+              const active = item.href === current;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
+                    active ? "bg-ink text-white" : "text-ink hover:bg-sand"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      {/* 좁은 화면에서만 보이는 하단 탭. Tailwind 는 글자 그대로 적힌 클래스만 만들므로 grid-cols-6 / grid-cols-5 를 통째로 고릅니다. */}
+      {/* 좁은 화면에서만 보이는 하단 탭 */}
       <nav
         aria-label="하단 메뉴"
-        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-surface md:hidden ${
-          items.length === 6 ? "grid-cols-6" : "grid-cols-5"
-        }`}
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-surface md:hidden"
       >
-        {items.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon];
-          const active = isActive(pathname, item.href);
+          const active = item.href === current;
           return (
             <Link
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 whitespace-nowrap py-2 text-[11px] font-semibold ${
+              aria-label={item.label}
+              className={`flex flex-col items-center gap-0.5 py-2 text-xs font-semibold ${
                 active ? "text-primary" : "text-muted"
               }`}
             >
               <Icon size={22} aria-hidden="true" />
-              {item.label}
+              {item.short}
             </Link>
           );
         })}

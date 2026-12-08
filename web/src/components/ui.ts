@@ -5,6 +5,8 @@ const base =
 
 export const btnPrimary = `${base} bg-primary text-white hover:bg-primary-dark`;
 export const btnOutline = `${base} border border-line bg-surface text-ink hover:bg-sand`;
+/** 되돌릴 수 없는 일(계정 삭제)에만 씁니다. 바다색 버튼과 헷갈리지 않게 돌색 */
+export const btnDanger = `${base} bg-secondary text-white hover:bg-jejustone`;
 
 /** 칩(테마·필터 선택). selected 면 주황색으로 채워집니다. */
 export function chip(selected: boolean) {
@@ -14,10 +16,6 @@ export function chip(selected: boolean) {
       : "border-line bg-surface text-ink hover:border-primary"
   }`;
 }
-
-/** 표 안처럼 좁은 곳에 쓰는 작은 테두리 버튼(관리자 화면) */
-export const btnSmall =
-  "inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-pill border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50";
 
 export const card = "rounded-card border border-line bg-surface";
 export const inputClass =

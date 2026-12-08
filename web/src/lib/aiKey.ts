@@ -1,18 +1,18 @@
-// 사용자가 설정 화면에 넣은 자기 AI(Gemini) 키를 이 브라우저에 보관하는 순수 함수입니다.
-// 키는 이 브라우저의 localStorage 에만 두고, 일정 요청 때 X-Gemini-Key 헤더로 서버에 보냅니다.
-// 서버는 그 요청에만 쓰고 저장하지 않습니다(docs/api.md). 저장소는 인자로 받아 테스트에서 가짜를 넣습니다.
+// 사용자가 넣은 자기 AI(Gemini) 키를 이 브라우저에 보관하는 순수 함수입니다. (main 브랜치와 같은 규칙)
+// 키는 이 브라우저의 localStorage 에만 두고, 바당 도우미에게 물을 때 X-Gemini-Key 헤더로 서버에 보냅니다.
+// 서버는 그 요청에만 쓰고 저장하지 않습니다 (docs/api.md). 저장소는 인자로 받아 테스트에서 가짜를 넣습니다.
 
 /** localStorage 중 이 파일이 쓰는 3가지 함수만 요구합니다. */
 export type KeyStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export const AI_KEY_STORAGE = "jeju-hanbakwi:ai-key";
 
-/** 서버가 받는 모양과 같습니다: 영문 · 숫자 · _ · - · . 20~200자(마침표는 새 형식의 키에 들어 있습니다). 맞는 키인지는 "확인" 단추가 서버에 묻습니다. */
+/** 서버가 받는 모양과 같습니다: 영문 · 숫자 · _ · - · . 20~200자. 맞는 키인지는 "키 확인" 이 서버에 묻습니다. */
 export function isKeyShape(key: string): boolean {
   return /^[A-Za-z0-9_.-]{20,200}$/.test(key);
 }
 
-/** 화면에 보여 줄 때는 앞 4자와 뒤 4자만. 키 전체를 화면에 다시 그리지 않습니다. */
+/** 화면에는 앞 4자와 뒤 4자만. 키 전체를 화면에 다시 그리지 않습니다. */
 export function maskKey(key: string): string {
   return key.length >= 12 ? `${key.slice(0, 4)}…${key.slice(-4)}` : "…";
 }

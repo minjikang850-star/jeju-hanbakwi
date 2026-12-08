@@ -1,107 +1,85 @@
-"""날씨: Open-Meteo(무료, 키 없음)에서 받아 우리 화면에 맞는 모양으로 바꿉니다."""
+"""제주 지금 날씨 (오늘의 바당 추천에서 씀). Open-Meteo 의 현재 날씨를 서버에서 묻습니다.
+
+- 키가 필요 없는 공개 서비스입니다. 화면은 이 서비스를 직접 부르지 않고 서버 주소만 부릅니다.
+- 10분 동안은 기억해 두었다가 다시 묻지 않습니다. (방문할 때마다 바깥 서비스를 부르지 않게)
+- 못 받으면 WeatherUnavailable → 추천은 날씨 없이 계절 · 시각만으로 합니다.
+"""
 
 import time
 
 import httpx
 
-# 날씨를 볼 두 곳 (위도, 경도)
-PLACES = {"제주시": (33.4996, 126.5312), "서귀포시": (33.2541, 126.5600)}
+OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+SOURCE = "Open-Meteo"
+SOURCE_URL = "https://open-meteo.com/"
+# 제주시 바닷가 (제주국제공항 근처). 섬 전체 날씨를 한 점으로 어림합니다.
+JEJU = {"latitude": 33.51, "longitude": 126.52}
+CACHE_SECONDS = 600
 
-URL = "https://api.open-meteo.com/v1/forecast"
-CACHE_SECONDS = 600  # 10분 동안은 다시 묻지 않습니다 (속도 + 상대 서버 배려)
-_cache: dict = {"at": 0.0, "value": None}
-
-# 연결은 한 번만 만들어 두 지역을 이어서 받습니다. (매번 새로 만들면 지역마다 1초쯤 걸립니다)
-# 응답이 5초 넘게 없으면 포기합니다. 날씨가 없어도 일정은 짤 수 있기 때문입니다.
-_http = httpx.Client(timeout=5)
+# WMO 날씨 코드 → 한국어 (https://open-meteo.com/en/docs 의 WMO Weather interpretation codes)
+WEATHER_TEXT = {
+    0: "맑음", 1: "대체로 맑음", 2: "구름 조금", 3: "흐림", 45: "안개", 48: "안개",
+    51: "이슬비", 53: "이슬비", 55: "이슬비", 56: "어는 이슬비", 57: "어는 이슬비",
+    61: "약한 비", 63: "비", 65: "강한 비", 66: "어는 비", 67: "어는 비",
+    71: "약한 눈", 73: "눈", 75: "강한 눈", 77: "싸락눈",
+    80: "소나기", 81: "소나기", 82: "강한 소나기", 85: "눈 소나기", 86: "눈 소나기",
+    95: "뇌우", 96: "뇌우", 99: "뇌우",
+}
+WET_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99}
 
 
 class WeatherUnavailable(Exception):
-    """날씨 서비스가 응답하지 않을 때."""
+    """날씨 서비스가 답하지 않음 → 추천은 날씨 없이"""
 
 
-def describe(code: int) -> tuple[str, str]:
-    """날씨 번호(WMO 코드) → (한글 이름, 아이콘 이름)"""
-    if code == 0:
-        return "맑음", "sun"
-    if code == 1:
-        return "대체로 맑음", "sun"
-    if code == 2:
-        return "구름 조금", "cloud"
-    if code == 3:
-        return "흐림", "cloud"
-    if code in (45, 48):
-        return "안개", "fog"
-    if 51 <= code <= 57:
-        return "이슬비", "rain"
-    if 61 <= code <= 67:
-        return "비", "rain"
-    if 71 <= code <= 77 or code in (85, 86):
-        return "눈", "snow"
-    if 80 <= code <= 82:
-        return "소나기", "rain"
-    if code >= 95:
-        return "뇌우", "rain"
-    return "흐림", "cloud"
-
-
-def parse_days(data: dict) -> list[dict]:
-    """Open-Meteo 응답(날짜별 배열 여러 개) → 날짜 하나에 값이 모인 목록"""
-    daily = data["daily"]
-    days = []
-    for i, day in enumerate(daily["time"]):
-        label, icon = describe(int(daily["weather_code"][i]))
-        rain = daily.get("precipitation_probability_max", [None] * len(daily["time"]))[i]
-        days.append(
-            {
-                "date": day,
-                "label": label,
-                "icon": icon,
-                "temp_min": daily["temperature_2m_min"][i],
-                "temp_max": daily["temperature_2m_max"][i],
-                "rain_prob": int(rain) if rain is not None else None,
-            }
-        )
-    return days
-
-
-def is_rainy(day: dict) -> bool:
-    """비·눈이 오거나 강수 확률이 60% 이상이면 "실내가 좋은 날"로 봅니다."""
-    return day["icon"] in ("rain", "snow") or (day.get("rain_prob") or 0) >= 60
-
-
-def build_weather(areas: list[dict]) -> dict:
-    today = [area["days"][0] for area in areas if area["days"]]
-    rainy = any(is_rainy(day) for day in today)
-    if rainy:
-        message = "오늘 제주는 비 소식이 있어요. 실내 코스를 추천해요."
-    else:
-        label = today[0]["label"] if today else "알 수 없음"
-        message = f"오늘 제주는 {label}. 바깥 나들이 하기 좋아요."
-    return {"rainy_today": rainy, "message": message, "areas": areas}
-
-
-def get_weather() -> dict:
-    """제주시·서귀포시 오늘부터 4일 날씨."""
-    if _cache["value"] and time.time() - _cache["at"] < CACHE_SECONDS:
-        return _cache["value"]
-    areas = []
+def fetch_open_meteo() -> dict:
+    """한 번 묻고 JSON 을 돌려줍니다. 테스트에서는 이 함수만 가짜로 바꿉니다."""
+    params = {
+        **JEJU,
+        "current": "temperature_2m,weather_code,wind_speed_10m,precipitation",
+        "wind_speed_unit": "ms",
+        "timezone": "Asia/Seoul",
+    }
     try:
-        for name, (lat, lng) in PLACES.items():
-            response = _http.get(
-                URL,
-                params={
-                    "latitude": lat,
-                    "longitude": lng,
-                    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-                    "timezone": "Asia/Seoul",
-                    "forecast_days": 4,
-                },
-            )
-            response.raise_for_status()
-            areas.append({"area": name, "days": parse_days(response.json())})
-    except (httpx.HTTPError, KeyError, ValueError) as error:
-        raise WeatherUnavailable(str(error)) from error
-    value = build_weather(areas)
-    _cache.update(at=time.time(), value=value)
+        response = httpx.get(OPEN_METEO_URL, params=params, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except (httpx.HTTPError, ValueError) as error:
+        raise WeatherUnavailable(f"날씨 서비스에 묻지 못했습니다: {error}") from error
+
+
+def parse_weather(data: dict) -> dict:
+    """Open-Meteo 응답 → {summary, temp, wind, rain, wet}. 모양이 다르면 WeatherUnavailable."""
+    try:
+        now = data["current"]
+        code = int(now["weather_code"])
+        temp = round(float(now["temperature_2m"]))
+        wind = round(float(now["wind_speed_10m"]), 1)
+        rain = float(now.get("precipitation") or 0)
+    except (KeyError, TypeError, ValueError) as error:
+        raise WeatherUnavailable("날씨 응답 모양이 다릅니다.") from error
+    return {
+        "summary": WEATHER_TEXT.get(code, "날씨 정보"),
+        "temp": temp,                         # ℃ (반올림)
+        "wind": wind,                         # m/s
+        "rain": rain > 0 or code in WET_CODES,  # 비 · 눈이 오는 중인가
+        "source": SOURCE,
+        "source_url": SOURCE_URL,
+    }
+
+
+_cache: dict = {"at": 0.0, "value": None}
+
+
+def current_weather(now: float | None = None) -> dict:
+    """지금 제주 날씨. 10분 안에 다시 부르면 기억한 값. 실패는 기억하지 않습니다."""
+    now = time.time() if now is None else now
+    if _cache["value"] is not None and now - _cache["at"] < CACHE_SECONDS:
+        return _cache["value"]
+    value = parse_weather(fetch_open_meteo())
+    _cache.update(at=now, value=value)
     return value
+
+
+def clear_cache() -> None:
+    _cache.update(at=0.0, value=None)

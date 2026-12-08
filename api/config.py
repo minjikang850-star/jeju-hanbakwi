@@ -18,27 +18,31 @@ def _env(name: str, default: str = "") -> str:
 
 
 class Settings:
-    # Supabase (DB + 로그인 확인)
+    # Supabase (DB)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
     supabase_service_role_key = _env("SUPABASE_SERVICE_ROLE_KEY")
-
-    # AI (없으면 규칙으로 일정을 짭니다)
-    gemini_api_key = _env("GEMINI_API_KEY")
-    gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
-
-    # 한국관광공사 TourAPI (데이터 가져오기 도구에서만 씁니다)
-    tour_api_key = _env("TOUR_API_KEY")
-    tour_api_base = _env("TOUR_API_BASE", "https://apis.data.go.kr/B551011/KorService2").rstrip("/")
-
-    # 이 서버의 공개 주소. 보통은 비워 둡니다(요청이 들어온 주소를 그대로 씀).
-    # 배포 후 사진 주소가 http 로 잘못 나올 때만 "https://내서버.vercel.app" 처럼 넣습니다.
-    public_api_url = _env("PUBLIC_API_URL").rstrip("/")
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
-    # 관리자 이메일(쉼표로 구분). 이 이메일로 구글 로그인한 사람만 /admin 주소를 쓸 수 있습니다.
-    # 비밀 값은 아니지만 서버에만 둡니다(화면이 "나는 관리자"라고 우기지 못하게 서버가 판단).
+    # 배포할 때마다 바뀌는 화면 주소(Vercel 미리보기·배포별 주소)를 허용하는 정규식. 비우면 쓰지 않습니다.
+    # 예: ^https://jeju-hanbakwi-[a-z0-9-]+-내계정\.vercel\.app$  (내 계정 주소만 맞도록 끝을 계정 이름으로 고정)
+    allowed_origin_regex = _env("ALLOWED_ORIGIN_REGEX")
+
+    # 한국천문연구원 출몰시각(공공데이터포털) 인증키 — 비밀 값. Decoding 인증키를 넣습니다.
+    kasi_api_key = _env("KASI_API_KEY")
+
+    # 바당 도우미 챗봇(POST /coast/chat) — Google AI Studio 에서 받은 Gemini 키. 비밀 값.
+    gemini_api_key = _env("GEMINI_API_KEY")
+    gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+    # 기본 모델이 붐빌 때(503·429) 한 번 넘어가 묻는 가벼운 모델. 비우면 넘어가지 않습니다.
+    gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
+
+    # 도로 경로(길찾기) 서버. 비밀 값이 아니라서 기본값을 둡니다. (공개 시험 서버 — 학습용)
+    osrm_url = _env("OSRM_URL", "https://router.project-osrm.org").rstrip("/")
+
+    # 관리자 이메일(쉼표로 구분). 이 이메일로 구글 로그인한 사람만 /admin 주소를 씁니다.
+    # 비밀 값은 아니지만 서버에만 둡니다 — 화면이 "나는 관리자"라고 우겨도 서버가 판단하게.
     admin_emails = [e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()]
 
 

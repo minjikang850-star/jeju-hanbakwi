@@ -1,0 +1,5 @@
+# Vercel 에 올리지 않을 것. 서버 주소 등은 Vercel 환경변수로 따로 넣습니다.
+.env*
+!.env.local.example
+node_modules
+.next

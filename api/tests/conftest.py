@@ -8,24 +8,17 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import main  # noqa: E402
-from auth import get_current_user  # noqa: E402
 from config import settings  # noqa: E402
 from repo import get_repo  # noqa: E402
-from schemas import User  # noqa: E402
-from tests.fakes import FakeRepo, make_weather  # noqa: E402
-
-ALICE = User(id="00000000-0000-0000-0000-00000000000a", email="alice@example.com")
-BOB = User(id="00000000-0000-0000-0000-00000000000b", email="bob@example.com")
-ADMIN = User(id="00000000-0000-0000-0000-0000000000ad", email="admin@example.com")
+from tests.fakes import FakeRepo  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def no_real_keys(monkeypatch):
-    """테스트는 진짜 AI·Supabase 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
-    monkeypatch.setattr(settings, "gemini_api_key", "")
+    """테스트는 진짜 Supabase 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
     monkeypatch.setattr(settings, "supabase_url", "")
     monkeypatch.setattr(settings, "supabase_service_role_key", "")
-    monkeypatch.setattr(settings, "admin_emails", ["admin@example.com"])
+    monkeypatch.setattr(settings, "gemini_api_key", "")  # 진짜 Gemini 도 부르지 않습니다
 
 
 @pytest.fixture
@@ -36,16 +29,19 @@ def repo():
 @pytest.fixture
 def client(repo):
     main.app.dependency_overrides[get_repo] = lambda: repo
-    main.app.dependency_overrides[main.get_weather_service] = lambda: make_weather(first_day_rainy=False)
     yield TestClient(main.app)
     main.app.dependency_overrides.clear()
 
 
+TEST_USER_ID = "00000000-0000-0000-0000-000000000001"
+
+
 @pytest.fixture
 def login():
-    """login(ALICE) 처럼 부르면 그 사용자로 로그인한 것으로 칩니다."""
+    """로그인한 것으로 (토큰 확인을 건너뛰고 이 사용자로). 로그아웃은 테스트가 끝나면 저절로."""
+    from auth import get_current_user
+    from schemas import User
 
-    def _login(user: User):
-        main.app.dependency_overrides[get_current_user] = lambda: user
-
-    return _login
+    main.app.dependency_overrides[get_current_user] = lambda: User(id=TEST_USER_ID, email="tester@example.com")
+    yield TEST_USER_ID
+    main.app.dependency_overrides.pop(get_current_user, None)
