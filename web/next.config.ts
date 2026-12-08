@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/securityHeaders";
 
 // 교재용으로 설정을 최소로 유지합니다.
 const nextConfig: NextConfig = {
@@ -17,6 +18,15 @@ const nextConfig: NextConfig = {
   },
   // 메인(/)이 해안·포구 화면이 되었으므로, 예전 주소(/coast)로 들어와도 메인으로 보냅니다.
   // 코스 짜기(/coast/course)는 주소 그대로입니다.
+  // 모든 화면에 보안 헤더(CSP · 클릭재킹 막기 등). 값은 src/lib/securityHeaders.ts 에서 만듭니다.
+  async headers() {
+    const headers = securityHeaders({
+      apiUrl: process.env.NEXT_PUBLIC_API_URL,
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      dev: process.env.NODE_ENV !== "production",
+    });
+    return [{ source: "/:path*", headers }];
+  },
   async redirects() {
     return [{ source: "/coast", destination: "/", permanent: false }];
   },

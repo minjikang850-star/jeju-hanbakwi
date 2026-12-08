@@ -77,6 +77,7 @@
 | DB · 앞단 오류 → 500 | `main.py` 에서 Supabase 오류(`APIError` · 연결 오류)를 503 + 짧은 안내로, 내용은 로그에만 | pytest · 로컬 서버에서 `/coast?tag=' or 1=1--` → 503 |
 | 운영 `/docs` 공개 · 운영 localhost CORS | `config.py` 의 `show_docs` · `allow_localhost` — Vercel(`VERCEL=1`)에서는 기본으로 끔, 필요하면 `SHOW_DOCS=1` · `ALLOW_LOCALHOST=1` | pytest · `VERCEL=1` 로 켠 로컬 서버에서 `/docs` · `/openapi.json` 404, `localhost:5050` 허용 헤더 없음 |
 | 키 확인 · 길찾기 속도 제한 없음 | `services/rate_limit.py` (서버 메모리에서 셈): 키 확인 한 사람 1분 5번, `/coast/route` 같은 IP 1분 30번 → 429 + `Retry-After` | pytest (6번째 키 확인 429, 31번째 길찾기 429, 다른 IP 는 따로) |
+| 웹 보안 헤더 없음 (중간) | `web/src/lib/securityHeaders.ts`(순수 함수) → `next.config.ts` 의 `headers()`: CSP(스크립트 · 글꼴 · 연결 허용 목록, `frame-ancestors 'none'`, `object-src 'none'`) · `X-Frame-Options: DENY` · `X-Content-Type-Options: nosniff` · `Referrer-Policy` · `Permissions-Policy` | vitest 4건, 운영 빌드(`next start`)에서 헤더 확인, 메인 · 장소 정보 · 추천코스 · 나만의 바당길 · 바당 도우미 · 오늘의 추천에서 콘솔 오류 0 · 깨진 사진 0 · 지도 타일 · Pretendard 글꼴 정상 |
 
 > 운영에 반영하려면 서버를 다시 배포해야 합니다. 운영 서버가 localhost 를 허용하지 않으므로, 앱 웹 빌드(localhost:5050)로 운영 서버를 확인하던 방식은 로컬 서버로 확인하거나 잠깐 `ALLOW_LOCALHOST=1` 을 넣어야 합니다. (휴대폰 앱은 CORS 와 상관없음)
 

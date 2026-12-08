@@ -425,6 +425,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 발견: 웹 보안 헤더 없음(중간), /docs 공개 · 큰 번호 · 앞단 403 이 500 으로 · 운영 localhost CORS · 속도 제한(낮음) | ⏳ 고치기 전 — security-check.md "고칠 것" 표 |
 | 서버 · 앱 의존성 검사, 자동 스캐너(ZAP), 실제 휴대폰 | ⏳ 도구 설치가 필요하거나 기기가 없어 안 함 |
 | 고침(서버): 번호 범위 422 · DB 오류 503 · 운영 /docs · localhost CORS 끔 · 키 확인 1분 5번 · 길찾기 IP 1분 30번 (docs/api.md 먼저 고침) | ✅ pytest 222건(새 15건), 로컬 서버(개발 · VERCEL=1 운영 흉내)에서 직접 요청 / ⏳ 운영 배포 전 |
+| 고침(웹): 보안 헤더 — CSP · X-Frame-Options · nosniff · Referrer-Policy · Permissions-Policy (`lib/securityHeaders.ts` → `next.config.ts`) | ✅ lint · tsc · test 168건(새 4건) · build, 운영 빌드를 로컬에서 켜서 헤더 · 6쪽 콘솔 오류 0 · 사진 · 지도 · 글꼴 확인 / ⏳ 운영 배포 전 |
 
 ### my-jeju — 발표 전 운영 배포 · 점검 (2026-12-08)
 
