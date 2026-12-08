@@ -11,12 +11,12 @@ main 브랜치의 `portfolio/jeju_portfolio.pdf`(수업 샘플 「제주 한 바
 | [badang_talk.mp4](badang_talk.mp4) | **발표 영상 2분 58초** (2026-12-08, 1920×1080, 약 18MB — 영상 780kbps · 소리 64kbps 로 다시 압축, 목소리 = edge-tts 한국어 SunHi, Pretendard 자막 — 화면 아래쪽에 작게) — PPT 7장 흐름 그대로. 시연은 운영 웹을 실제로 누르며 녹화: 메인 첫 화면 → 오늘의 바당 추천 카드 → 추천 장소, 메인 장소 카드(테마 · 권역 · 물놀이 → 카드를 눌러 상세 정보), 추천코스(서부 · 연인과 · 풍경 → 카드 → 장소 정보), 식당(로맨틱새우)에서 찜하기 → 나만의 바당길에서 찜한 곳(한담 산책로 · 곽지 · 식당) 넣기 · 검색으로 넣기 · 출발 시각, 바당 도우미 질문 → 답의 장소 카드 → 장소 정보 (로그인한 Chrome 전체 화면, 이메일 · 키 표시는 가림). 자막 파일 [badang_talk.srt](badang_talk.srt) |
 | [badang_intro.mp4](badang_intro.mp4) | 기능 소개 영상 1분 6초 (2026-12-08, 1920×1080, 소리 없음, Pretendard 자막 — 화면 아래쪽에 작게) — 운영 웹(메인 · 추천코스 · 장소 정보 · 나만의 바당길 · 바당 도우미), 태블릿 가로 1024×600, 현재 앱 3화면. 새로 고친 장면은 NEW 표시 |
 | [qr_web.png](qr_web.png) | 배포 웹 주소 QR |
-| [badang_portfolio.pdf](badang_portfolio.pdf) | A4 19쪽. 개요 · 목적 · 도입 배경 · 아키텍처 · 도구 · 유스케이스 · 흐름도 · 기능 명세 · 화면 명세 · DB · API · 주요 기능 · 테스트 · 배포 · 한계 |
+| [badang_portfolio.pdf](badang_portfolio.pdf) | **A4 20쪽 (2026-12-08 다시 만듦)**. 개요 · 목적 · 도입 배경 · 아키텍처 · 도구 · 유스케이스 · 흐름도 · 기능 명세 · 화면 명세 · DB · API · 주요 기능 · 테스트 · 품질 · 보안 · 배포 · 한계와 다음 단계. 장소 135곳 · API 26개 · 테스트 599건(서버 222 · 웹 164 · 앱 213), 오늘의 바당 추천 · 여행 정보 · 바다 상태 · 나만의 바당길 · 찜 · 바당 도우미 · 로그인 · 관리자 · OWASP 점검 · 막힌 것과 해결 반영 |
 | [badang_portfolio.html](badang_portfolio.html) | PDF 의 원본. 글을 고치려면 이 파일을 고친 뒤 아래 방법으로 PDF 를 다시 만듭니다 |
-| `img/` | 화면 캡처 — `readme-*` 2026-12-08 배포 웹(1280px, README · 7장 PPT 에 씀), `web-*` 배포 웹(1280px), `m-*` 배포 웹(휴대폰 폭 390px), `app-*` 안드로이드 에뮬레이터 앱(배포 서버 연결) |
+| `img/` | 화면 캡처 (모두 2026-12-08) — `readme-*` 운영 웹(1280px, README 에 씀), `web2-*` 운영 웹(1280px, PDF), `m2-*` 운영 웹(휴대폰 폭 390px, PDF), `app-now-*` 현재 앱(PDF) |
 
 - 배포 주소: 웹 <https://jeju-hanbakwi-web-five.vercel.app> · 서버 <https://jeju-hanbakwi-api-nine.vercel.app/docs>
-- PDF 의 화면은 2026-12-02 에 배포 서버에 연결해 캡처했습니다. PDF 의 숫자(테스트 184건, 장소 47곳)도 그날 기준이고, 지금 숫자는 PPT 를 봅니다.
+- PDF 의 웹 화면은 2026-12-08 에 운영 주소에서 캡처했고(바당 도우미는 발표 영상 녹화 때 로그인한 화면), 숫자도 그날 기준입니다. 17장 PPT(`badang_portfolio.pptx`)는 2026-12-04 기준 그대로입니다.
 
 ## PDF 다시 만들기 (Windows, 크롬)
 

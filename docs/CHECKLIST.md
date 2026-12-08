@@ -418,7 +418,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 
 | 항목 | 확인 |
 |---|---|
-| 인수인계 문서 `docs/HANDOFF.md` (상태 · 오늘 한 일 · 남은 일 · 알아 둘 것 · 커밋 목록) | ✅ git log · 테스트 수(서버 222 · 웹 168 · 앱 213) · 배포 상태와 맞춰 봄 |
+| 인수인계 문서 `docs/HANDOFF.md` (상태 · 오늘 한 일 · 남은 일 · 알아 둘 것 · 커밋 목록) | ✅ git log · 테스트 수(서버 222 · 웹 164 · 앱 213 — 처음에 168 로 잘못 적어 2026-12-08 바로잡음) · 배포 상태와 맞춰 봄 |
 | 보안 고침(e5a67c0 · de1a8ae) 운영 배포 | ✅ 사용자는 "지금은 그대로" 로 정했지만, main 푸시 때 Vercel 자동 배포로 반영됨(자동 배포가 연결돼 있는 것을 잘못 안내했음) — 운영 정상 확인 |
 | 보안 고침 · 인수인계 문서 main 반영 | ✅ 사용자 확인 뒤 main 을 5830593 으로 맞춤 |
 | 예상 질문 Q4~Q13 을 presentation.md 에 | ⏳ 채팅으로만 전달, Q11(실제 사용자 테스트)은 사용자가 사실을 채워야 함 |
@@ -427,6 +427,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 영상 · PPT 만드는 스크립트를 저장소로 옮기기 | ⏳ 지금은 임시 폴더에만 있음 (결과물만 portfolio/) |
 | 노션 한 장 공개 주소 `https://flashy-balmoral-c4d.notion.site/430c0183651080bab1abd1da1e099731` — README · portfolio/README · HANDOFF 에 기록 | ✅ 로그인하지 않은 브라우저에서 처음부터 링크 모음까지 열림, 이메일 · 전화번호 · 키 없음 / ✅ 사용자가 노션에서 링크 두 줄을 고침 — 공개 주소에서 누르면 발표 영상(badang_talk.mp4) · GitHub docs/api.md 로 가는 것 확인(둘 다 200). 화면에 보이는 글자는 예전 주소 그대로 |
 | GitHub 의 빨간 ✗ "Deployment rate limited — retry in 24 hours" | ✅ 원인: 푸시마다 Vercel 프로젝트 3개가 빌드해 무료 등급 하루 배포 한도를 다 씀. 실패한 것은 저녁 문서 커밋뿐이라 운영 영향 없음. `api/vercel.json` · `web/vercel.json` 에 `ignoreCommand`(그 폴더가 안 바뀌면 건너뜀) — 로컬에서 문서 커밋 exit 0(건너뜀) · 보안 커밋 exit 1(빌드) 확인 / ⏳ 세 번째 프로젝트 `jeju-hanbakwi` 는 어느 폴더를 빌드하는지 몰라 Vercel 화면에서 확인 필요 |
+| 포트폴리오 PDF 다시 만들기 `portfolio/badang_portfolio.html` → `.pdf` (A4 20쪽, 12-02 기준 → 12-08 기준) | ✅ 운영 API 로 숫자 확인(장소 135 · 종류 · 권역 · 태그 · 사진 출처, today · info · route · sun 응답), 테스트 다시 셈(서버 222 · 웹 164 · 앱 213), 운영 웹 새 캡처(1280px · 390px), 쪽마다 A4 넘침 없음(20쪽) 확인 · 새 PDF 에서 안 쓰는 옛 캡처 16장 지움 / ⏳ 앱 화면은 메인 · 추천코스 · 나만의 바당길 3장뿐(오늘의 추천 · 상세 · 도우미 앱 화면 캡처 없음) |
 
 ### my-jeju — OWASP 보안 점검 (2026-12-08)
 
@@ -441,7 +442,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 발견: 웹 보안 헤더 없음(중간), /docs 공개 · 큰 번호 · 앞단 403 이 500 으로 · 운영 localhost CORS · 속도 제한(낮음) | ⏳ 고치기 전 — security-check.md "고칠 것" 표 |
 | 서버 · 앱 의존성 검사, 자동 스캐너(ZAP), 실제 휴대폰 | ⏳ 도구 설치가 필요하거나 기기가 없어 안 함 |
 | 고침(서버): 번호 범위 422 · DB 오류 503 · 운영 /docs · localhost CORS 끔 · 키 확인 1분 5번 · 길찾기 IP 1분 30번 (docs/api.md 먼저 고침) | ✅ pytest 222건(새 15건), 로컬 서버(개발 · VERCEL=1 운영 흉내)에서 직접 요청 / ✅ main 푸시(5830593) 자동 배포로 운영 반영 — 운영 /docs 404 · 큰 번호 422 |
-| 고침(웹): 보안 헤더 — CSP · X-Frame-Options · nosniff · Referrer-Policy · Permissions-Policy (`lib/securityHeaders.ts` → `next.config.ts`) | ✅ lint · tsc · test 168건(새 4건) · build, 운영 빌드를 로컬에서 켜서 헤더 · 6쪽 콘솔 오류 0 · 사진 · 지도 · 글꼴 확인 / ✅ main 푸시 자동 배포로 운영 반영 — 운영 CSP 헤더, 추천코스 · 장소 정보 콘솔 오류 0 · 깨진 사진 0 · 지도 타일 |
+| 고침(웹): 보안 헤더 — CSP · X-Frame-Options · nosniff · Referrer-Policy · Permissions-Policy (`lib/securityHeaders.ts` → `next.config.ts`) | ✅ lint · tsc · test 164건(새 4건 포함 — 처음에 168 로 잘못 적음) · build, 운영 빌드를 로컬에서 켜서 헤더 · 6쪽 콘솔 오류 0 · 사진 · 지도 · 글꼴 확인 / ✅ main 푸시 자동 배포로 운영 반영 — 운영 CSP 헤더, 추천코스 · 장소 정보 콘솔 오류 0 · 깨진 사진 0 · 지도 타일 |
 
 ### my-jeju — 발표 전 운영 배포 · 점검 (2026-12-08)
 
