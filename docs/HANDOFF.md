@@ -8,11 +8,11 @@
 | 항목 | 상태 |
 |---|---|
 | 작업 브랜치 | `my-jeju` — 모든 작업이 여기 있고 GitHub 에 푸시됨 |
-| `main` | 2026-12-08 15:13 에 `my-jeju` 를 합침(파일 내용 = my-jeju). 저녁에 보안 고침 · 인수인계 문서(5830593)까지 반영 (코드만 같고, 운영 배포는 아래처럼 아직) |
-| 운영 서버 | <https://jeju-hanbakwi-api-nine.vercel.app> — 오늘 오전 배포본. **보안 고침(e5a67c0) 배포 안 됨** |
-| 운영 웹 | <https://jeju-hanbakwi-web-five.vercel.app> — 오늘 오전 배포본(추천코스 카드 → 장소 정보까지). **보안 헤더(de1a8ae) 배포 안 됨** |
+| `main` | 2026-12-08 15:13 에 `my-jeju` 를 합침(파일 내용 = my-jeju). 저녁에 보안 고침 · 인수인계 문서까지 반영 — main 푸시로 운영에도 자동 배포됨(아래) |
+| 운영 서버 | <https://jeju-hanbakwi-api-nine.vercel.app> — **보안 고침 들어간 배포본** (main 5830593 푸시 때 자동 배포. `/docs` 404 · 큰 번호 422 확인) |
+| 운영 웹 | <https://jeju-hanbakwi-web-five.vercel.app> — **보안 헤더 들어간 배포본** (같은 자동 배포. CSP 헤더 · 추천코스 · 장소 정보 화면 콘솔 오류 0 확인) |
 | 앱 | 스토어 출시 계획 없음. 로컬 · 앱 웹 빌드로만 확인 |
-| 배포 방식 | Vercel CLI 로 직접 배포 (GitHub 자동 배포는 연결돼 있지 않음 — main 에 푸시해도 배포되지 않음) |
+| 배포 방식 | **GitHub 에 푸시하면 Vercel 이 자동으로 빌드** (main = 운영, 다른 브랜치 = 미리보기). Vercel 프로젝트 3개(`jeju-hanbakwi-api` · `jeju-hanbakwi-web` · `jeju-hanbakwi`)가 연결돼 있음. CLI 로 직접 배포도 됨. 무료 등급은 하루 배포 횟수 제한이 있어서, `api/vercel.json` · `web/vercel.json` 의 `ignoreCommand` 로 그 폴더가 안 바뀐 푸시는 건너뜀 |
 | 테스트 수 | 서버 222 · 웹 168 · 앱 213 = **603** (발표 자료 · 영상에는 보안 고침 전 숫자 **580**) |
 
 ## 2. 오늘 한 일
@@ -37,7 +37,7 @@
 - 나만의 바당길 지도 점: 확대 정도에 따라 크기 조절, 선택한 점은 더 크게
 - 세 지도(나만의 바당길 · 추천코스 · 장소)에 확대 · 축소 버튼 (`MapZoomButtons`)
 
-### 보안 (오후, 배포 안 함)
+### 보안 (오후 — main 푸시로 운영에 자동 배포됨)
 - OWASP Top 10 · Mobile Top 10 점검 → [security-check.md](security-check.md) (높음 0 · 중간 1 · 낮음 5)
 - 서버 고침: 번호 범위 422 · DB 오류 503 · 운영에서 `/docs` 와 localhost CORS 끄기 · 키 확인(1분 5번) · 길찾기(IP 1분 30번) 속도 제한
 - 웹 고침: CSP · X-Frame-Options · nosniff · Referrer-Policy · Permissions-Policy 헤더
@@ -50,7 +50,7 @@
 
 | 순서 | 할 일 | 메모 |
 |---|---|---|
-| 1 | 보안 고침을 운영에 배포할지 정하기 | 배포하면 운영 서버가 localhost 를 허용하지 않음 → 앱 웹 빌드(localhost:5050)로 운영 서버를 보던 확인은 로컬 서버로 하거나 잠깐 `ALLOW_LOCALHOST=1` |
+| 1 | (배포됨) 보안 고침 운영 반영 | main 푸시로 자동 배포됨. 이제 운영 서버가 localhost 를 허용하지 않음 → 앱 웹 빌드(localhost:5050)로 운영 서버를 보던 확인은 로컬 서버로 하거나 Vercel 환경변수에 잠깐 `ALLOW_LOCALHOST=1`. 2026-12-08 저녁 문서 커밋들은 하루 배포 한도로 GitHub 에 빨간 ✗(코드 변화 없어 운영 영향 없음) |
 | 2 | (끝남) `main` 에 보안 고침 · 이 문서 반영 | ✅ 2026-12-08 저녁 반영. 앞으로도 main 직접 푸시는 사용자에게 먼저 물어보기(전역 규칙) |
 | 3 | 예상 질문 Q4~Q13 을 `presentation.md` 에 넣을지 | Q11 "실제 사용자에게 써 보게 했나요?" 는 사실을 사용자가 채워야 함 |
 | 4 | 발표 영상 소리를 처음부터 끝까지 들어 보기 | 사람이 직접 (장면 화면은 확인함) |
