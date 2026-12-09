@@ -428,6 +428,7 @@ step-2 를 합친 뒤, 웹의 임시 데이터 32곳을 DB 테이블 `coast_plac
 | 노션 한 장 공개 주소 `https://flashy-balmoral-c4d.notion.site/430c0183651080bab1abd1da1e099731` — README · portfolio/README · HANDOFF 에 기록 | ✅ 로그인하지 않은 브라우저에서 처음부터 링크 모음까지 열림, 이메일 · 전화번호 · 키 없음 / ✅ 사용자가 노션에서 링크 두 줄을 고침 — 공개 주소에서 누르면 발표 영상(badang_talk.mp4) · GitHub docs/api.md 로 가는 것 확인(둘 다 200). 화면에 보이는 글자는 예전 주소 그대로 |
 | GitHub 의 빨간 ✗ "Deployment rate limited — retry in 24 hours" | ✅ 원인: 푸시마다 Vercel 프로젝트 3개가 빌드해 무료 등급 하루 배포 한도를 다 씀. 실패한 것은 저녁 문서 커밋뿐이라 운영 영향 없음. `api/vercel.json` · `web/vercel.json` 에 `ignoreCommand`(그 폴더가 안 바뀌면 건너뜀) — 로컬에서 문서 커밋 exit 0(건너뜀) · 보안 커밋 exit 1(빌드) 확인 / ⏳ 세 번째 프로젝트 `jeju-hanbakwi` 는 어느 폴더를 빌드하는지 몰라 Vercel 화면에서 확인 필요 |
 | 포트폴리오 PDF 다시 만들기 `portfolio/badang_portfolio.html` → `.pdf` (A4 20쪽, 12-02 기준 → 12-08 기준) | ✅ 운영 API 로 숫자 확인(장소 135 · 종류 · 권역 · 태그 · 사진 출처, today · info · route · sun 응답), 테스트 다시 셈(서버 222 · 웹 164 · 앱 213), 운영 웹 새 캡처(1280px · 390px), 쪽마다 A4 넘침 없음(20쪽) 확인 · 새 PDF 에서 안 쓰는 옛 캡처 16장 지움 / ⏳ 앱 화면은 메인 · 추천코스 · 나만의 바당길 3장뿐(오늘의 추천 · 상세 · 도우미 앱 화면 캡처 없음) |
+| 17장 PPT 고치기 `portfolio/badang_portfolio.pptx` (12-04 기준 → 12-09) | ✅ 디자인은 그대로 두고 글자 · 그림만 바꿈 — 테스트 599(막대 길이도), 기능 1 · 2 · 4 문구, 구조 · 기술에 공공데이터, OWASP 점검, 배포 슬라이드 서버 주소(운영 /docs 꺼짐 → docs/api.md), 다음 단계(스토어 출시 → 영어 화면 · 물때 코스), 웹 5장 · 앱 3장 새 캡처. PowerPoint 로 17장을 그림으로 내보내 글자 넘침 없음 확인 / ⏳ 앱 바당 도우미 화면과 개인정보 동의 화면은 12-04 캡처 그대로 |
 
 ### my-jeju — OWASP 보안 점검 (2026-12-08)
 
